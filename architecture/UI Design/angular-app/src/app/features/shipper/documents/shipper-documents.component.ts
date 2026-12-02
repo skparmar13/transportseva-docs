@@ -42,7 +42,7 @@ export class ShipperDocumentsComponent {
   protected readonly status = signal<PodDocumentStatus | 'all'>('all');
   protected readonly search = signal('');
   protected readonly page = signal(1);
-  protected readonly statuses = ['all', 'pending_approval', 'approved', 'rejected', 'other'] as const;
+  protected readonly statuses = ['all', 'pending_approval', 'approved', 'approved_with_exceptions', 'under_exception_review', 'rejected', 'other'] as const;
   constructor() { this.load(); }
 
   protected load(page = 1): void {

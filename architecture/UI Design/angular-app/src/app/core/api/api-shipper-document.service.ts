@@ -3,9 +3,10 @@ import { map } from 'rxjs';
 import { ApiClientService } from './api-client.service';
 import { ConsignmentReference } from './api-consignment.service';
 
-export const POD_DOCUMENT_STATUSES = ['pending_approval', 'approved', 'rejected', 'other'] as const;
+export const POD_DOCUMENT_STATUSES = ['pending_approval', 'approved', 'approved_with_exceptions', 'under_exception_review', 'rejected', 'other'] as const;
 export type PodDocumentStatus = typeof POD_DOCUMENT_STATUSES[number];
 export interface ShipperPodDocument {
+  delivery?: import('./api-delivery.service').DeliverySummary | null;
   transport_documents?:import('./api-transport-document.service').TransportDocumentReference[];
   consignment?: ConsignmentReference | null;
   booking_uuid: string; booking_reference: string; load_uuid: string | null; load_reference: string | null;

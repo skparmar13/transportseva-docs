@@ -1,0 +1,72 @@
+<section class="consignment" data-booking-recovery [attr.aria-busy]="!!busy()">
+ <div class="heading"><h2>{{ tr('Cancellation and assignment history','रद्दीकरण और वाहन-चालक इतिहास') }}</h2><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="load()">{{ tr('Refresh history','इतिहास रीफ़्रेश करें') }}</button></div>
+ @if(busy()){<p role="status"><span class="spinner" aria-hidden="true"></span>{{ tr('Processing…','प्रक्रिया जारी…') }}</p>}
+ @if(error()&&!mode){<p class="error" role="alert">{{ error() }}</p>}@if(notice()){<p class="success" role="status">{{ notice() }}</p>}
+ @if(view();as v){
+  <p class="hint">{{ tr('Cancellation remains an admin decision. Re-awards start a separate load and booking. The booked carrier remains responsible for approved replacements and handovers.','रद्दीकरण एडमिन का निर्णय है। पुनः आवंटन के लिए नया लोड और बुकिंग बनती है। स्वीकृत प्रतिस्थापन और हस्तांतरण की जिम्मेदारी बुक किए गए वाहक की रहती है।') }}</p>
+  @if(v.predecessor;as link){<p data-recovery-predecessor>{{ tr('Re-awarded after cancellation of','रद्द होने के बाद पुनः आवंटित') }} {{ link.source_booking_reference }}.
+   @if(link.source_booking_uuid){<a [routerLink]="bookingPath()" [queryParams]="{booking:link.source_booking_uuid}">{{ tr('View original booking','मूल बुकिंग देखें') }}</a>}
+  </p>}
+  @if(v.reaward;as link){<p data-recovery-reaward>{{ tr('Linked new load','जुड़ा नया लोड') }}: <a [routerLink]="loadPath(link.load_uuid)">{{ link.load_reference }}</a> · {{ dateTime(link.created_at) }}</p><p class="hint">{{ tr('Old payments, security tokens, applications and assignments remain with the original booking.','पुराने भुगतान, सुरक्षा टोकन, आवेदन और आवंटन मूल बुकिंग में सुरक्षित हैं।') }}</p>}
+  @for(r of entries(v.cancellation_requests);track $index){<p>{{ tr('Cancellation requested','रद्दीकरण अनुरोध') }} · {{ dateTime(r.requested_at) }}<br>{{ r.reason }}</p>}
+  @for(d of entries(v.decisions);track $index){<article class="history" data-recovery-admin-decision><strong>{{ tr('Admin decision','एडमिन का निर्णय') }}: {{ d.booking_decision==='cancel'?tr('Cancel booking','बुकिंग रद्द करें'):tr('Continue booking','बुकिंग जारी रखें') }}</strong><p>{{ d.summary }} · {{ dateTime(d.recorded_at) }}</p></article>}
+  @if(v.can_reaward&&mode!=='reaward'){<button type="button" class="btn btn-outline" [disabled]="!!busy()" (click)="beginReaward()">{{ tr('Create linked new load','जुड़ा नया लोड बनाएँ') }}</button>}
+  @if(v.hold_uuid&&v.eligible){<p class="error" role="status" data-recovery-hold>{{ tr('Replacement hold: update LR/GR and any vehicle-specific supporting documents, then record resumption below. Delivery stays blocked until resumption.','प्रतिस्थापन पर रोक: LR/GR और वाहन संबंधी दस्तावेज़ अपडेट करें, फिर नीचे यात्रा फिर शुरू करना दर्ज करें। तब तक डिलीवरी बंद है।') }}</p>}
+  @if(v.can_propose&&!mode){<button type="button" class="btn btn-outline" [disabled]="!!busy()" (click)="begin()">{{ tr('Propose vehicle / driver change','वाहन / चालक परिवर्तन प्रस्तावित करें') }}</button>}
+  @for(c of v.changes;track c.uuid){
+   <article class="history" [attr.data-assignment-change]="c.uuid"><h3>{{ kind(c.kind) }} · {{ status(c.status) }}</h3><p>{{ c.reason }} · {{ dateTime(c.submitted_at) }}</p>
+    <p data-recovery-assignment>{{ tr('Previous','पिछला') }}: {{ c.before.vehicle_assignment.vehicle_reg_number }} · {{ c.before.driver_assignment.driver_name }}<br>{{ tr('Proposed / approved','प्रस्तावित / स्वीकृत') }}: {{ c.proposed.vehicle_assignment.vehicle_reg_number }} · {{ c.proposed.vehicle_assignment.vehicle_type }} · {{ c.proposed.driver_assignment.driver_name }}</p>
+    @if(c.handover.event_at){<p data-recovery-handover>{{ dateTime(c.handover.event_at) }} · {{ c.handover.location }}<br>{{ c.handover.note }} @if(c.handover.package_count){ · {{ c.handover.package_count }} {{ tr('packages accounted for','पैकेज का हिसाब दर्ज') }} }</p>}
+    @if(c.evidence_available){<button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="evidence(c)">@if(busy()==='evidence:'+c.uuid){<span class="spinner"></span>}{{ tr('Download replacement evidence','प्रतिस्थापन प्रमाण डाउनलोड करें') }}</button>}
+    @else{<p class="error">{{ tr('Evidence unavailable','प्रमाण उपलब्ध नहीं है') }}</p>}
+    @if(c.decision_note){<p>{{ c.decision_note }} · {{ dateTime(c.decided_at) }}</p>}
+    @if(c.approval){<p class="hint">{{ tr('Reviewed load / permitted payload','समीक्षित भार / अनुमत क्षमता') }}: {{ c.approval.load_weight_kg }} / {{ c.approval.permitted_payload_kg }} kg</p>}
+    @if(c.status==='approved'&&c.source_status==='confirmed'){<p class="hint">{{ tr('Loading must be recorded and confirmed again, with an amended LR/GR, before departure.','प्रस्थान से पहले लोडिंग दोबारा दर्ज और पुष्ट करें तथा LR/GR संशोधित करें।') }}</p>}
+    @if(c.resumed_at){<p class="success" data-recovery-resumed>{{ tr('Journey resumed','यात्रा फिर शुरू') }} · {{ dateTime(c.resumed_at) }} · {{ tr('LR/GR version','LR/GR संस्करण') }} {{ c.resume?.consignment?.version }}</p>}
+    @if(c.status==='pending'&&v.eligible&&v.side!=='reviewer'){
+     <label>{{ tr('Decision note (at least 10 characters)','निर्णय टिप्पणी (कम से कम 10 अक्षर)') }}<textarea class="input" [attr.data-recovery-note]="c.uuid" [name]="'recovery-note-'+c.uuid" [(ngModel)]="notes[c.uuid]" minlength="10" maxlength="1000" [disabled]="!!busy()"></textarea></label>
+     @if(v.side==='owner'){
+      <button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()" (click)="decide(c,'approved')">@if(busy()==='decision:'+c.uuid+':approved'){<span class="spinner"></span>}{{ tr('Approve replacement','प्रतिस्थापन स्वीकृत करें') }}</button>
+      <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="decide(c,'rejected')">@if(busy()==='decision:'+c.uuid+':rejected'){<span class="spinner"></span>}{{ tr('Reject proposal','प्रस्ताव अस्वीकार करें') }}</button>
+     }@else{
+      <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="decide(c,'withdrawn')">@if(busy()==='decision:'+c.uuid+':withdrawn'){<span class="spinner"></span>}{{ tr('Withdraw proposal','प्रस्ताव वापस लें') }}</button>
+     }
+    }
+    @if(v.side==='provider'&&v.eligible&&v.hold_uuid===c.uuid){
+     <label>{{ tr('Route and document check','मार्ग और दस्तावेज़ जाँच') }}<textarea class="input" [attr.data-resume-note]="c.uuid" [name]="'resume-note-'+c.uuid" [(ngModel)]="resumeNotes[c.uuid]" minlength="10" maxlength="500" [disabled]="!!busy()"></textarea></label>
+     <label><input type="checkbox" [name]="'resume-attested-'+c.uuid" [(ngModel)]="resumeAttested[c.uuid]" [disabled]="!!busy()">{{ tr('I checked current LR/GR, cargo, vehicle documents and route authorisation before resuming.','पुनः शुरू करने से पहले मैंने वर्तमान LR/GR, माल, वाहन दस्तावेज़ और मार्ग अनुमति जाँची है।') }}</label>
+     <button type="button" class="btn btn-primary" [disabled]="!!busy()||!resumeAttested[c.uuid]" (click)="resume(c)">@if(busy()==='resume:'+c.uuid){<span class="spinner"></span>}{{ tr('Record journey resumption','यात्रा फिर शुरू करना दर्ज करें') }}</button>
+    }
+   </article>
+  }@empty{<p>{{ tr('No vehicle or driver replacement has been recorded.','वाहन या चालक का कोई प्रतिस्थापन दर्ज नहीं है।') }}</p>}
+  @if(v.last_page>1){<div class="actions"><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||v.page<=1" (click)="load(v.page-1)">{{ tr('Previous','पिछला') }}</button><span>{{ v.page }} / {{ v.last_page }}</span><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||v.page>=v.last_page" (click)="load(v.page+1)">{{ tr('Next','अगला') }}</button></div>}
+  @if(mode==='proposal'){
+   <form (ngSubmit)="submit()" #proposalForm="ngForm" data-recovery-form><fieldset [disabled]="!!busy()"><h3>{{ tr('Propose assignment change','वाहन-चालक परिवर्तन प्रस्ताव') }}</h3>
+    <p class="hint">{{ tr('Only registered assets of the booked carrier are selectable. Documents and availability are rechecked at approval and dispatch/resumption.','केवल बुक किए गए वाहक के पंजीकृत वाहन और चालक चुने जा सकते हैं। स्वीकृति और प्रस्थान/पुनः शुरू करने पर दस्तावेज़ और उपलब्धता फिर जाँची जाती है।') }}</p>
+    <div class="grid"><label>{{ tr('Change type','परिवर्तन प्रकार') }}<select class="input" name="recovery-kind" [(ngModel)]="form['kind']"><option [value]="v.in_transit?'transshipment':'vehicle_replacement'">{{ kind(v.in_transit?'transshipment':'vehicle_replacement') }}</option><option value="driver_change">{{ kind('driver_change') }}</option></select></label>
+     <label>{{ tr('Registered vehicle','पंजीकृत वाहन') }}<select class="input" name="recovery-vehicle" [(ngModel)]="form['vehicle_uuid']" required><option value="">{{ tr('Select vehicle','वाहन चुनें') }}</option>@for(asset of vehicles();track asset.uuid){<option [value]="asset.uuid" [disabled]="unavailableVehicle(asset)">{{ asset.registration_number }} · {{ asset.vehicle_type }} @if(unavailableVehicle(asset)){ · {{ tr('Unavailable','अनुपलब्ध') }} }</option>}</select></label>
+     <label>{{ tr('Registered driver','पंजीकृत चालक') }}<select class="input" name="recovery-driver" [(ngModel)]="form['driver_uuid']" required><option value="">{{ tr('Select driver','चालक चुनें') }}</option>@for(asset of drivers();track asset.uuid){<option [value]="asset.uuid" [disabled]="unavailableDriver(asset)">{{ asset.name }} · {{ asset.phone }} @if(unavailableDriver(asset)){ · {{ tr('Unavailable','अनुपलब्ध') }} }</option>}</select></label>
+    </div>
+    <label>{{ tr('Reason for the change','परिवर्तन का कारण') }}<textarea class="input" name="recovery-reason" [(ngModel)]="form['reason']" minlength="10" maxlength="2000" required></textarea></label>
+    @if(v.in_transit){<div class="grid"><label>{{ tr('Handover time (IST)','हस्तांतरण समय (IST)') }}<input class="input" type="datetime-local" name="recovery-time" [(ngModel)]="form['event_at']" required></label><label>{{ tr('Handover location','हस्तांतरण स्थान') }}<input class="input" name="recovery-location" [(ngModel)]="form['location']" minlength="3" maxlength="300" required></label>
+      @if(form['kind']==='transshipment'){@if(v.delivery_handover;as cargo){<label>{{ tr('Remaining cargo transferred','हस्तांतरित शेष माल') }} ({{ cargo.unit }})<input class="input" type="number" name="recovery-cargo-quantity" [(ngModel)]="form['cargo_quantity']" [step]="cargo.basis==='kg'?0.001:1" min="0.001" required></label><p>{{ tr('All remaining cargo','पूरा शेष माल') }}: {{ cargo.quantity }} {{ cargo.unit }}</p>}@else{<label>{{ tr('Packages transferred (all LR/GR packages)','हस्तांतरित पैकेज (LR/GR के सभी पैकेज)') }}<input class="input" type="number" name="recovery-packages" [(ngModel)]="form['package_count']" min="1" max="10000000" required></label>}}
+     </div><label>{{ tr('Cargo condition, seals and handover note','माल की स्थिति, सील और हस्तांतरण टिप्पणी') }}<textarea class="input" name="recovery-cargo" [(ngModel)]="form['handover_note']" minlength="10" maxlength="1500" required></textarea></label>
+     <label><input type="checkbox" name="recovery-accounted" [(ngModel)]="form['all_cargo_accounted']" required>{{ tr('All cargo is accounted for. Any shortage or partial handover must be raised as a dispute.','सभी माल का हिसाब है। कमी या आंशिक हस्तांतरण पर विवाद दर्ज करना होगा।') }}</label>}
+    <label>{{ tr('Replacement / handover evidence PDF/JPG/PNG, up to 5 MB','प्रतिस्थापन / हस्तांतरण प्रमाण PDF/JPG/PNG, अधिकतम 5 MB') }}<input type="file" accept="application/pdf,image/jpeg,image/png" (change)="choose($event)" required></label>
+    <label><input type="checkbox" name="recovery-attested" [(ngModel)]="attested" required>{{ tr('I checked the actual assignment, replacement and attached evidence. The booked carrier remains responsible.','मैंने वास्तविक आवंटन, प्रतिस्थापन और संलग्न प्रमाण जाँचा है। बुक किए गए वाहक की जिम्मेदारी बनी रहती है।') }}</label>
+    @if(error()){<p class="error" role="alert">{{ error() }}</p>}
+    <div class="actions"><button type="button" class="btn btn-outline" (click)="mode=null">{{ tr('Cancel','रद्द करें') }}</button><button type="submit" class="btn btn-primary" [disabled]="proposalForm.invalid||!file||!attested">@if(busy()==='propose'){<span class="spinner"></span>}{{ tr('Submit replacement proposal','प्रतिस्थापन प्रस्ताव जमा करें') }}</button></div>
+   </fieldset></form>
+  }
+  @if(mode==='reaward'){
+   <form (ngSubmit)="reaward()" #reawardForm="ngForm" data-reaward-form><fieldset [disabled]="!!busy()"><h3>{{ tr('Create linked new load','जुड़ा नया लोड बनाएँ') }}</h3>
+    <p class="hint">{{ tr('Copies the original goods, route and weight into a new load. Review the date and budget; fresh applications and commercial agreement are required.','मूल माल, मार्ग और भार नए लोड में कॉपी होंगे। तारीख और बजट जाँचें; नए आवेदन और व्यावसायिक समझौते की जरूरत होगी।') }}</p>
+    <div class="grid"><label>{{ tr('New pickup date','नई पिकअप तारीख') }}<input class="input" type="date" name="reaward-date" [(ngModel)]="form['pickup_date']" required></label><label>{{ tr('New budget (₹)','नया बजट (₹)') }}<input class="input" type="number" name="reaward-budget" [(ngModel)]="form['budget']" min="1" max="10000000" step="0.01" required></label></div>
+    <label>{{ tr('Reason for re-award','पुनः आवंटन का कारण') }}<textarea class="input" name="reaward-reason" [(ngModel)]="form['reason']" minlength="10" maxlength="2000" required></textarea></label>
+    <label><input type="checkbox" name="reaward-acknowledged" [(ngModel)]="attested" required>{{ tr('I understand that old balances and token/refund decisions remain separate. No applications or money are transferred.','पुराना बकाया और टोकन/रिफंड निर्णय अलग रहेंगे। आवेदन या पैसा हस्तांतरित नहीं होगा।') }}</label>
+    @if(error()){<p class="error" role="alert">{{ error() }}</p>}
+    <div class="actions"><button type="button" class="btn btn-outline" (click)="mode=null">{{ tr('Cancel','रद्द करें') }}</button><button type="submit" class="btn btn-primary" [disabled]="reawardForm.invalid||!attested">@if(busy()==='reaward'){<span class="spinner"></span>}{{ tr('Post linked load','जुड़ा लोड पोस्ट करें') }}</button></div>
+   </fieldset></form>
+  }
+ }
+</section>

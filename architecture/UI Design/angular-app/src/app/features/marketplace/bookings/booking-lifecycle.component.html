@@ -6,7 +6,7 @@
         @if (v.trip.blocked_by_dispute) { <p class="attention">{{ tr('Actions paused for dispute review', 'विवाद समीक्षा हेतु कार्रवाई रुकी है') }}</p> }
       </article>
       <article data-life-group="pod"><h3>{{ tr('Delivery proof', 'डिलीवरी प्रमाण') }}</h3><strong>{{ label(v.pod.status) }}</strong>@if (v.pod.reviewed_at) { <p>{{ date(v.pod.reviewed_at) }}</p> }</article>
-      <article data-life-group="freight"><h3>{{ tr('Direct freight', 'सीधा भाड़ा') }}</h3><strong>{{ label(v.freight.status) }}</strong>
+      <article data-life-group="freight">@if(v.delivery?.financial_hold){<p class="attention">{{ tr('Reporting held for cargo review','माल समीक्षा के लिए रिपोर्टिंग पर रोक') }}</p>}<h3>{{ tr('Direct freight', 'सीधा भाड़ा') }}</h3><strong>{{ label(v.freight.status) }}</strong>
         <p>{{ tr('Recipient confirmed', 'प्राप्तकर्ता ने पुष्ट किया') }}: <b>{{ money(v.freight.confirmed) }}</b></p>
         <p>{{ tr('Freight remaining', 'शेष भाड़ा') }}: <b>{{ money(v.freight.unpaid) }}</b></p>
         @if (v.freight.awaiting_confirmation) { <p>{{ tr('Awaiting confirmation', 'पुष्टि लंबित') }}: {{ money(v.freight.awaiting_confirmation) }}</p> }

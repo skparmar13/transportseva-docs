@@ -25,6 +25,9 @@ import { BookingDispatchComponent } from '../../fleet/compliance/booking-dispatc
 import { BookingConsignmentComponent } from '../../consignments/booking-consignment.component';
 import { ConsignmentReference } from '../../../core/api/api-consignment.service';
 import { TransportDocumentsComponent } from '../../consignments/transport-documents.component';
+import { BookingDeliveryComponent } from '../../delivery/booking-delivery.component';
+import { BookingRecoveryComponent } from '../../booking-recovery/booking-recovery.component';
+import { BookingExtraChargesComponent } from '../../extra-charges/booking-extra-charges.component';
 
 /** A provider vehicle shown in the booking-assignment selector. */
 interface AssignmentVehicleOption {
@@ -46,7 +49,7 @@ interface AssignmentVehicleOption {
 @Component({
   selector: 'app-bookings',
   standalone: true,
-  imports: [IconComponent, ModalComponent, FormsModule, TranslatePipe, RouterLink, BookingDirectPaymentsComponent, BookingCommercialTermsComponent, BookingLifecycleComponent, BookingDispatchComponent, BookingConsignmentComponent, TransportDocumentsComponent],
+  imports: [IconComponent, ModalComponent, FormsModule, TranslatePipe, RouterLink, BookingDirectPaymentsComponent, BookingCommercialTermsComponent, BookingLifecycleComponent, BookingDispatchComponent, BookingConsignmentComponent, TransportDocumentsComponent, BookingExtraChargesComponent, BookingRecoveryComponent, BookingDeliveryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bookings.component.html',
 })
@@ -1019,8 +1022,9 @@ export class BookingsComponent {
       vehicleAssignment: workflow.vehicle_assignment ? { mode: workflow.vehicle_assignment.mode, vehicleRegNumber: workflow.vehicle_assignment.vehicle_reg_number, subcontractedTo: workflow.vehicle_assignment.subcontracted_to, assignedAt: formatDateTime(workflow.vehicle_assignment.assigned_at ?? booking.created_at ?? 'Just now') } : undefined,
       driverAssignment: workflow.driver_assignment ? { driverName: workflow.driver_assignment.driver_name, driverPhone: workflow.driver_assignment.driver_phone, assignedAt: formatDateTime(workflow.driver_assignment.assigned_at ?? booking.created_at ?? 'Just now') } : undefined,
       loadingConfirmedAt: workflow.loading_confirmed_at,
+      structuredDelivery: workflow.delivery_policy_version===1||!!workflow.delivery,
       pod: workflow.pod ? {
-        status: workflow.pod.status === 'approved' ? 'Approved' : workflow.pod.status === 'rejected' ? 'Rejected' : 'Pending Approval',
+        status: workflow.pod.status === 'approved_with_exceptions' ? 'Approved with exceptions' : workflow.pod.status === 'under_exception_review' ? 'Under exception review' : workflow.pod.status === 'approved' ? 'Approved' : workflow.pod.status === 'rejected' ? 'Rejected' : 'Pending Approval',
         podNumber: workflow.pod.pod_number,
         receivedByName: workflow.pod.received_by_name,
         remarks: workflow.pod.remarks ?? undefined,

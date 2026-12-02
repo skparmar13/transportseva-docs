@@ -1,0 +1,398 @@
+{
+  "date": "30/11/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Admin-reviewed cancellation, linked re-award and evidence-backed vehicle/driver replacement with transshipment history",
+  "status": "Implemented and locally verified",
+  "behavior": [
+    "Cancellation remains the existing independent administrator decision after review. Cancelling closes the source load and releases resource reservations, retaining original applications, booking, documents and financial records.",
+    "The original Shipper or Transporter owner can create one linked new load after documented admin cancellation before departure. The new pickup date and budget are explicit. Original public load fields are validated by the normal load rules, including protection against contact numbers in legacy notes.",
+    "Re-award does not reopen old applications or transfer accepted terms, tokens, receipts, fees, assignments or bank instructions. New carriers apply and negotiate normally; a new booking starts with fresh agreement and token requirements. The owner can follow the predecessor booking link; an unrelated new carrier receives no private source-booking link.",
+    "The booked carrier proposes registered vehicle/driver targets, with reason, private PDF/JPG/PNG evidence up to 5 MB, source fingerprint and declaration. Booking owners approve/reject, carriers may withdraw, and all decisions retain immutable history.",
+    "Approval rechecks active owned assets, current manual document review, permitted payload, licence coverage, exact target identity and availability. Global resource reservations switch in the same transaction; the original resources remain reserved when approval fails. Proposal evidence is integrity-checked before approval and download.",
+    "Before-departure approval resets operational loading confirmation while preserving its previous snapshot in history. Loading must be recorded and confirmed again and LR/GR amended to the replacement before dispatch readiness passes. Original freight and fees do not change.",
+    "An in-transit vehicle change is a transshipment. Actual minute-precision IST handover time, location, cargo/seal note and full-cargo declaration are required; all LR/GR packages must be accounted for. Driver-only changes also record an in-transit handover.",
+    "Owner approval places an in-transit change on hold. Delivery and new location samples remain blocked until the carrier updates LR/GR and vehicle-specific supporting documents, passes current dispatch checks and attests document/route review in the recorded resumption action.",
+    "The initial departure snapshot is retained. Resumption has its own immutable evidence snapshot and starts a separate assignment leg; previous leg positions cannot become the current vehicle location. POD freezes the approved change references and exact LR/GR version.",
+    "Unrelated users cannot read recovery history or evidence. Existing authorised dispute-review staff can read scoped history/evidence but cannot approve a party replacement. Booking bells cover proposal, decision, resumption and linked re-award actions, with the exact booking destination verified in Chrome.",
+    "Version/fingerprint checks, request deduplication, final-decision immutability, database locks and transactional notifications prevent stale decisions and partial replacement/re-award saves. Identity comparison tolerates database JSON key reordering."
+  ],
+  "tests": {
+    "backend": {
+      "broad_regression": {
+        "tool": "pest",
+        "result": "passed",
+        "tests": 139,
+        "passed": 139,
+        "assertions": 1051,
+        "duration_ms": 237965
+      },
+      "final_dispatch_document_tracking_checks": {
+        "tool": "pest",
+        "result": "passed",
+        "tests": 69,
+        "passed": 69,
+        "assertions": 552,
+        "duration_ms": 95373
+      },
+      "final_recovery_suite": {
+        "tool": "pest",
+        "result": "passed",
+        "tests": 24,
+        "passed": 24,
+        "assertions": 188,
+        "duration_ms": 39141
+      },
+      "unique_cases": 145,
+      "uniqueness": "139 broad cases plus six additional recovery cases; focused runs overlap the broad suite."
+    },
+    "frontend": {
+      "result": "passed",
+      "tests": 598,
+      "new_recovery_cases": 16
+    },
+    "headed_chrome": {
+      "result": "passed",
+      "unique_cases": 3,
+      "trace": "off",
+      "video": "off",
+      "automatic_screenshots": "off",
+      "checks": {
+        "reaward_link_opens_new_load": true,
+        "new_carrier_fresh_booking_no_money_or_assignments_carried": true,
+        "competing_reaward_application_declined": true,
+        "original_departure_immutable_and_tracking_bound_to_current_assignment": true,
+        "transshipment_hold_requires_lr_and_resumption": true,
+        "pod_freezes_both_assignment_events_and_lr_v3": true,
+        "evidence_private_and_bell_opens_exact_booking": true
+      },
+      "scope": "Fresh cancellation/re-award with competing truck owners, fresh predeparture replacement, transshipment to original registered assets, LR/GR v1-v3, hold/delivery rejection, recorded resumption, original departure integrity, approved POD change references, private evidence and exact bell link."
+    },
+    "source_assessment": {
+      "result": "passed",
+      "tests": 18
+    },
+    "production_build": {
+      "result": "passed",
+      "prerendered_routes": 11,
+      "warning": "Existing initial bundle budget warning: 960.04 kB against 500 kB; build completed."
+    }
+  },
+  "qa": {
+    "users_reused": [
+      {
+        "role": "shipper owner",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "original and replacement carrier",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "competing application and selected re-award carrier",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "existing local admin reviewer",
+        "email": "admin@test.local"
+      }
+    ],
+    "new_main_database_users": 0,
+    "cancelled": {
+      "booking_uuid": "96cc4c1b-bcec-4155-8438-1cd0706e959f",
+      "booking_reference": "TS-MOFP4U2NJB",
+      "load_uuid": "60d24857-d807-4fbb-9d18-31e193182712",
+      "load_reference": "LD-000063",
+      "status": "cancelled",
+      "freight": 17000,
+      "owner_platform_fee": 1003,
+      "provider_platform_fee": 1003,
+      "commercial_terms_version": 1,
+      "commercial_terms_agreed_at": "2026-11-30T15:34:34+00:00",
+      "tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "freight_receipts": 0,
+      "extra_receipts": 0
+    },
+    "new_award": {
+      "booking_uuid": "50d32200-832f-4e61-8972-a3b6d1bf2d29",
+      "booking_reference": "TS-W8IWF215T9",
+      "load_uuid": "a38bcd6d-2d5f-44e5-aa2f-6f8925929d66",
+      "load_reference": "LD-000064",
+      "status": "awaiting_tokens",
+      "freight": 16500,
+      "owner_platform_fee": 973.5,
+      "provider_platform_fee": 973.5,
+      "commercial_terms_version": 1,
+      "commercial_terms_agreed_at": null,
+      "tokens": [],
+      "freight_receipts": 0,
+      "extra_receipts": 0
+    },
+    "replacement": {
+      "booking_uuid": "d2962d80-e7fa-4368-9866-f0659fb88ba5",
+      "booking_reference": "TS-K9ZWXYL5JE",
+      "load_uuid": "41597dd6-e355-452b-9320-cf117f0f9a7a",
+      "load_reference": "LD-000065",
+      "status": "completed",
+      "freight": 17000,
+      "owner_platform_fee": 1003,
+      "provider_platform_fee": 1003,
+      "commercial_terms_version": 1,
+      "commercial_terms_agreed_at": "2026-11-30T15:40:41+00:00",
+      "tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "freight_receipts": 0,
+      "extra_receipts": 0
+    },
+    "flow": [
+      {
+        "step": 1,
+        "action": "Post load and confirm original booking",
+        "load": "LD-000063",
+        "booking": "TS-MOFP4U2NJB",
+        "result": "Original carrier OA, freight ₹17,000; existing local mock security tokens only."
+      },
+      {
+        "step": 2,
+        "action": "Owner requests cancellation; admin records simulated phone-review decision",
+        "booking": "TS-MOFP4U2NJB",
+        "result": "Cancelled before departure. Source load closed, original assets released, fee/token decisions remain pending review."
+      },
+      {
+        "step": 3,
+        "action": "Owner posts linked new load",
+        "load": "LD-000064",
+        "result": "Fresh applications and agreement required; old booking and balances retained."
+      },
+      {
+        "step": 4,
+        "action": "OA and OB apply; owner selects OB",
+        "booking": "TS-W8IWF215T9",
+        "result": "OB accepted at ₹16,500; OA declined; new booking awaiting agreement/tokens with no inherited assignment or receipts."
+      },
+      {
+        "step": 5,
+        "action": "Create separate replacement journey with reviewed original assets and LR v1",
+        "load": "LD-000065",
+        "booking": "TS-K9ZWXYL5JE",
+        "result": "Freight ₹17,000; original vehicle QAREC301126OA1."
+      },
+      {
+        "step": 6,
+        "action": "Carrier proposes replacement; owner approves",
+        "result": "Switch to QAREC301126OA2 and registered replacement driver; previous loading/assignment evidence retained; loading re-confirmed and LR v2 issued."
+      },
+      {
+        "step": 7,
+        "action": "Start trip; carrier proposes full-cargo transshipment",
+        "result": "100 cartons accounted for at synthetic QA yard; target QAREC301126OA1 with original registered driver."
+      },
+      {
+        "step": 8,
+        "action": "Owner approves; carrier attempts delivery before resumption",
+        "result": "Replacement hold blocks delivery; tracking status paused; LR v3 required."
+      },
+      {
+        "step": 9,
+        "action": "Carrier records document/route-checked resumption",
+        "result": "Hold cleared; initial departure unchanged; current assignment points have a fresh leg boundary."
+      },
+      {
+        "step": 10,
+        "action": "Deliver, upload POD and owner approval",
+        "result": "POD approved with two approved assignment references and LR v3; freight and fees unchanged."
+      },
+      {
+        "step": 11,
+        "action": "Read retained evidence and open resumption notification",
+        "result": "Both parties can download original evidence; unrelated carrier denied; notification opens exact booking."
+      }
+    ],
+    "assignments": [
+      {
+        "uuid": "6adfecbc-975b-424c-a981-8df1d7a6a938",
+        "kind": "vehicle_replacement",
+        "status": "approved",
+        "previous_vehicle": "QAREC301126OA1",
+        "previous_driver": "QA Recovery Original Driver",
+        "target_vehicle": "QAREC301126OA2",
+        "target_driver": "QA Recovery Replacement Driver",
+        "handover": [],
+        "approved_at": "2026-11-30T15:48:42+00:00",
+        "resumed_at": null,
+        "resume_lr_version": null
+      },
+      {
+        "uuid": "8cfda4db-d0d0-428f-95a6-6d863055cce2",
+        "kind": "transshipment",
+        "status": "approved",
+        "previous_vehicle": "QAREC301126OA2",
+        "previous_driver": "QA Recovery Replacement Driver",
+        "target_vehicle": "QAREC301126OA1",
+        "target_driver": "QA Recovery Original Driver",
+        "handover": {
+          "event_at": "2026-11-30T21:19:00+05:30",
+          "location": "Synthetic QA transfer yard",
+          "note": "All 100 synthetic cartons and seals accounted for at the QA yard.",
+          "package_count": "100",
+          "all_cargo_accounted": true
+        },
+        "approved_at": "2026-11-30T15:49:42+00:00",
+        "resumed_at": "2026-11-30T15:50:13+00:00",
+        "resume_lr_version": 3
+      }
+    ],
+    "pod_status": "approved",
+    "pod_consignment": {
+      "uuid": "4d06a74f-65fb-4a8c-b2fe-9e78bae2d221",
+      "consignment_uuid": "8dcebde6-1430-4779-af47-d6b13352fe14",
+      "version": 3,
+      "number": "QA/RECOVERY/301126",
+      "document_type": "LR",
+      "fingerprint": "d687914282a2616dc7d521af442a25c78cadf16d0da0ad02150e78942c99a14c"
+    },
+    "pod_assignment_references": [
+      {
+        "uuid": "6adfecbc-975b-424c-a981-8df1d7a6a938",
+        "kind": "vehicle_replacement",
+        "resumed_at": null
+      },
+      {
+        "uuid": "8cfda4db-d0d0-428f-95a6-6d863055cce2",
+        "kind": "transshipment",
+        "resumed_at": "2026-11-30T15:50:13+00:00"
+      }
+    ],
+    "evidence_integrity_retained": true,
+    "recovery_bells": 6
+  },
+  "preservation": {
+    "before_tables": 122,
+    "after_tables": 124,
+    "removed_tables": [],
+    "new_tables": [
+      "marketplace_assignment_changes",
+      "marketplace_reawards"
+    ],
+    "original_audited_rows": 924,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 3,
+      "load_applications": 4,
+      "negotiation_offers": 4,
+      "marketplace_bookings": 3,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 4,
+      "marketplace_vehicles": 3,
+      "marketplace_drivers": 2,
+      "marketplace_disputes": 1,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 3,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 4
+    },
+    "config_unchanged": true,
+    "scope": "Row hashes cover the 23 named audited tables. User last_login_at and updated_at are excluded login metadata. All original table names were checked; a complete row-hash comparison of every other table is not claimed.",
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-booking-recovery-2026-11-29.sql",
+      "bytes": 1890533,
+      "sha256": "3767B1525DEE8F1839AA479110D8DA8A0FA235C056680A0EAA27815C34DE6241"
+    },
+    "method": "Pre-change verified full backup and additive two-table migration. Fresh labelled QA loads/assets/bookings only; no drop, reset or import."
+  },
+  "boundaries": {
+    "carrier": "Replacement targets are registered assets of the original booked carrier. This does not transfer carrier responsibility or create a contract with another carrier.",
+    "cargo": "Transshipment supports full cargo/package accounting. Shortage, damage and partial handover are dispute cases; partial-delivery POD handling is next.",
+    "reaward": "Linked re-award is restricted to admin-cancelled bookings that never departed. An in-transit cancellation cannot silently duplicate the original cargo into a new full-load award.",
+    "operations": "Handover, route and cargo attestations are declared records with uploaded evidence and manual review, not independent government verification.",
+    "money": "Fees shown are assessed amounts, not evidence of collection. Existing mock security token statuses are separate. This test creates no direct freight/extra receipts and does not process transfers or refunds."
+  },
+  "next_recommended": "Shortage, damage and partial-delivery POD handling",
+  "evidence_files": [
+    "e2e/booking-recovery.spec.ts",
+    "src/app/features/booking-recovery/booking-recovery.component.spec.ts",
+    "Modules/Booking/Services/BookingRecoveryService.php",
+    "Modules/Booking/Http/Controllers/BookingRecoveryController.php",
+    "tests/Feature/BookingRecoveryTest.php"
+  ]
+}

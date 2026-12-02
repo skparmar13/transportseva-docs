@@ -20,6 +20,7 @@ export class ShipperTripDetailsComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly language = inject(LanguageService);
+  protected languageForDelivery(en:string,hi:string){return this.language.lang()==='hi'?hi:en;}
   protected documentLabel(kind:string){return transportDocumentLabel(kind,this.language.lang());}
   protected readonly truckOwner = this.route.snapshot?.data?.['tripPortal'] === 'truck-owner';
   protected readonly transporter = this.route.snapshot?.data?.['tripPortal'] === 'transporter';

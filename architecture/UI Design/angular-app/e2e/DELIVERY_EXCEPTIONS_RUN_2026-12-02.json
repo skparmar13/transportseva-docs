@@ -1,0 +1,693 @@
+{
+  "date": "02/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Shortage, damage and partial-delivery POD handling",
+  "status": "Implemented and locally verified",
+  "behavior": [
+    "New bookings require structured delivery receipts and LR/GR before departure. Historical bookings retain their existing POD path unless a structured delivery case is created; historical quantities are never invented.",
+    "The first receipt fixes the original LR/GR quantity basis: integer packages or kilograms to three decimal places. Received includes damaged goods; good condition equals received minus damaged. Partial receipts accumulate, while a final receipt must account for every remaining unit as received or short.",
+    "Private signed receipt and separate condition evidence are mandatory for damage, shortage or a later claim. Uploads, decisions and admin findings retain immutable source records, linked corrections, versions, fingerprints and request-deduplication keys. Downloads verify the recorded final-file hash.",
+    "The booking owner acknowledges actual receipt quantities. A provider cannot approve its own evidence. Exceptional quantities require explicit acknowledgement and independent scoped admin review; they are never silently relabelled as clean POD.",
+    "An admin may continue remaining cargo, authorise a linked correction, close a fully accounted exceptional delivery, cancel remaining cargo, decide a post-delivery claim or explicitly release final transfer-reporting holds. The recorded review declares contact with both parties. QA phone contact is simulated, not an actual call.",
+    "Partial delivery integrates with replacement/transshipment: only remaining cargo is transferred, the original LR quantity baseline remains fixed, a new LR version and recorded resumption are required, and original departure evidence remains unchanged.",
+    "A later damage/shortage claim appends a separate record, reopens exception review and puts the current POD under review. It does not overwrite acknowledged original receipt quantities, files, decisions or references.",
+    "Final acceptance with exceptions remains labelled as such in bookings, Trips, Documents filters/totals and reports. Remaining-cargo cancellation records the cancelled quantity and cannot become a full-load reaward or full-delivery POD.",
+    "Financial holds block new payment reporting. Operational closure or an admin reporting release never records receipt of money, changes freight/fees, approves a deduction or creates a refund. Evidence acknowledgement and actual money confirmation remain separate.",
+    "Bell notifications identify the exact booking. Scoped admin checks, private downloads, root booking locks, stale-version conflicts, atomic notifications and evidence-integrity checks protect the new endpoints."
+  ],
+  "users": {
+    "created_in_main_database": 0,
+    "reused": [
+      {
+        "role": "Shipper / booking owner",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / booked carrier",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / privacy checks",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "Existing Super Admin / independent cargo review",
+        "email": "admin@test.local"
+      }
+    ],
+    "isolated_role_pairs": [
+      "Shipper → Truck Owner",
+      "Shipper → Transporter",
+      "Transporter → Truck Owner",
+      "Transporter → Transporter"
+    ],
+    "credentials": "Existing QA credentials were reused. No account passwords, existing grants or recipient bank details were changed."
+  },
+  "flow": [
+    {
+      "scenario": "Clean partial + final receipt, then a later damage claim",
+      "steps": [
+        "Load → application → accepted terms → both mock tokens → reviewed fleet → LR → loading confirmation → visible Start Trip",
+        "40 cartons partial acknowledged → 60 final acknowledged as clean POD",
+        "Later claim for 2 damaged cartons appended → admin confirms claim → final reporting released explicitly"
+      ],
+      "result": "Original received=100, damaged=0, short=0 preserved; the later 2-carton claim stays in its own reviewed record. Current POD is approved_with_exceptions."
+    },
+    {
+      "scenario": "Damage, remaining-cargo transshipment and final shortage",
+      "steps": [
+        "New booking → reviewed original fleet/LR → departure",
+        "40 received including 3 damaged → owner acknowledges → admin allows remaining journey",
+        "60 remaining cartons transfer to registered replacement fleet → owner approval → LR v2 retains original 100 cartons → recorded journey resumption",
+        "58 final received + 2 short → owner acknowledges exceptions → admin closes → separate final reporting release"
+      ],
+      "result": "98 received, including 3 damaged; 95 good, 2 short, 0 remaining. POD retains approved assignment history and LR v2."
+    },
+    {
+      "scenario": "Kilogram precision",
+      "steps": [
+        "New booking → reviewed fleet/LR → departure",
+        "5,000.125 kg partial → 10,999.875 kg final → clean owner acceptance"
+      ],
+      "result": "Exactly 16,000 kg accounted for; clean final POD."
+    },
+    {
+      "scenario": "Remaining-cargo cancellation, private documents and notification links",
+      "steps": [
+        "New booking → departure → 40 received including 1 damaged",
+        "Owner acknowledges → admin cancels the 60 remaining cartons",
+        "Foreign carrier denied private case access; owner downloads receipt; Trips and Documents show exceptional POD; bell opens exact cancelled booking"
+      ],
+      "result": "Cancelled remaining cargo=60; received=40 including 1 damaged; no full-delivery POD, no reaward and financial hold retained."
+    }
+  ],
+  "bookings": {
+    "clean": {
+      "booking_uuid": "ccceebba-a375-428a-aa16-490c702bdd34",
+      "booking_id": "TS-XGOWRA2MXY",
+      "load_uuid": "7aaffb19-d33c-4231-b523-f25c23b5c5d6",
+      "load_id": "LD-000066",
+      "booking_status": "completed",
+      "load_status": "delivered",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "direct_freight_receipts": 0,
+      "settlement_rows": 0,
+      "tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "delivery": {
+        "case_uuid": "37bca27d-b57f-47df-bffb-ef92f8375629",
+        "version": 8,
+        "quantity_basis": "packages",
+        "unit": "cartons",
+        "expected": 100,
+        "received": 100,
+        "good": 100,
+        "damaged": 0,
+        "short": 0,
+        "remaining": 0,
+        "cancelled": 0,
+        "pending": 0,
+        "has_exception": true,
+        "status": "closed_with_exceptions",
+        "operational_hold": false,
+        "financial_hold": false,
+        "post_delivery_exception": true,
+        "closed_at": "2026-12-02T17:04:52+00:00"
+      },
+      "pod": {
+        "status": "approved_with_exceptions",
+        "delivery_record_uuid": "93acbefa-24df-4c0d-b00d-1b960cd0bf43",
+        "consignment": {
+          "uuid": "cc983f06-3f33-4acf-a57e-0b92b98b771a",
+          "consignment_uuid": "b843b57c-bc46-4dbf-8e2a-c392405297f7",
+          "version": 1,
+          "number": "QA/DEL/021226/UNDEFINED",
+          "document_type": "LR",
+          "fingerprint": "1185b9634dfa4284e3bc07e013f2b001b39a7dccb71be7d95704c81bf622884d"
+        },
+        "assignment_history": []
+      },
+      "receipts": [
+        {
+          "uuid": "148d0c51-5801-4dfa-9135-da1f650df5b2",
+          "sequence": 1,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 40,
+          "damaged": 0,
+          "short": 0,
+          "is_final": false,
+          "fingerprint": "0d5826141dd3e7798fac65550d9e917cdbf1edd077c5c34cd7a5ece62f9caff6",
+          "consignment_version": 1
+        },
+        {
+          "uuid": "93acbefa-24df-4c0d-b00d-1b960cd0bf43",
+          "sequence": 2,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 60,
+          "damaged": 0,
+          "short": 0,
+          "is_final": true,
+          "fingerprint": "c9cce06f3db6180b7a5bf12bd55600a6a9e0f9511f9712caae3f57627f6121ab",
+          "consignment_version": 1
+        },
+        {
+          "uuid": "d3cc375e-d637-4ea1-b68d-96af42b41934",
+          "sequence": 3,
+          "kind": "challenge",
+          "status": "reviewed",
+          "received": 0,
+          "damaged": 2,
+          "short": 0,
+          "is_final": false,
+          "fingerprint": "6297d3f58655cb992d329602f502ab1a1f97c32452fb2149d0cbbee2ba2dd532",
+          "consignment_version": 1
+        }
+      ],
+      "decisions": [
+        {
+          "action": "resolve_challenge",
+          "financial_release": false
+        },
+        {
+          "action": "release_final_reporting",
+          "financial_release": true
+        }
+      ]
+    },
+    "exception": {
+      "booking_uuid": "d58f275d-4291-4143-86bd-863a60e46d87",
+      "booking_id": "TS-YZABYS59MN",
+      "load_uuid": "a1378d14-0422-4c59-b02d-f09216501659",
+      "load_id": "LD-000067",
+      "booking_status": "completed",
+      "load_status": "delivered",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "direct_freight_receipts": 0,
+      "settlement_rows": 0,
+      "tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "delivery": {
+        "case_uuid": "49c8642e-7bc6-4fdb-a35f-973b504cd2f9",
+        "version": 8,
+        "quantity_basis": "packages",
+        "unit": "cartons",
+        "expected": 100,
+        "received": 98,
+        "good": 95,
+        "damaged": 3,
+        "short": 2,
+        "remaining": 0,
+        "cancelled": 0,
+        "pending": 0,
+        "has_exception": true,
+        "status": "closed_with_exceptions",
+        "operational_hold": false,
+        "financial_hold": false,
+        "post_delivery_exception": false,
+        "closed_at": "2026-12-02T17:13:27+00:00"
+      },
+      "pod": {
+        "status": "approved_with_exceptions",
+        "delivery_record_uuid": "c5d82dc3-e9f8-444f-bc02-fc60c5f9466e",
+        "consignment": {
+          "uuid": "91ab3c65-f907-4025-9482-2bf76d98497b",
+          "consignment_uuid": "d4b03e4e-2306-40ff-9943-dcbb8e94d12e",
+          "version": 2,
+          "number": "QA/DEL/021226/LD-000067",
+          "document_type": "LR",
+          "fingerprint": "f9eaead7142f4f0d3045147d2254661705ed4b5d2bb5b5bcadcb1f758027cbd7"
+        },
+        "assignment_history": [
+          {
+            "uuid": "fbd7b401-4e28-40c9-8258-73b84c9a5d15",
+            "kind": "transshipment",
+            "resumed_at": "2026-12-02T17:12:36+00:00"
+          }
+        ]
+      },
+      "receipts": [
+        {
+          "uuid": "1a376955-3972-472a-bb88-a035e4ce44d0",
+          "sequence": 1,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 40,
+          "damaged": 3,
+          "short": 0,
+          "is_final": false,
+          "fingerprint": "01bca05e2c3c98924d89c78ec3497ca6245113d5bf2117deaed83dd84f80f8a9",
+          "consignment_version": 1
+        },
+        {
+          "uuid": "c5d82dc3-e9f8-444f-bc02-fc60c5f9466e",
+          "sequence": 2,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 58,
+          "damaged": 0,
+          "short": 2,
+          "is_final": true,
+          "fingerprint": "acebe08c982ec3c6be16a6203008ff5248324a0d402ff012d0bf1a58fb9bebb2",
+          "consignment_version": 2
+        }
+      ],
+      "decisions": [
+        {
+          "action": "continue_remaining",
+          "financial_release": false
+        },
+        {
+          "action": "close_exception",
+          "financial_release": false
+        },
+        {
+          "action": "release_final_reporting",
+          "financial_release": true
+        }
+      ]
+    },
+    "weight": {
+      "booking_uuid": "31a009e2-6d97-483c-aabe-e14738f6cd59",
+      "booking_id": "TS-9QSPEYDN6J",
+      "load_uuid": "690d051f-562b-41b0-b6bf-7daff84df4a8",
+      "load_id": "LD-000068",
+      "booking_status": "completed",
+      "load_status": "delivered",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "direct_freight_receipts": 0,
+      "settlement_rows": 0,
+      "tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "delivery": {
+        "case_uuid": "78c62630-ba1e-4e43-a937-260452e3550f",
+        "version": 5,
+        "quantity_basis": "kg",
+        "unit": "kg",
+        "expected": 16000,
+        "received": 16000,
+        "good": 16000,
+        "damaged": 0,
+        "short": 0,
+        "remaining": 0,
+        "cancelled": 0,
+        "pending": 0,
+        "has_exception": false,
+        "status": "delivered_clean",
+        "operational_hold": false,
+        "financial_hold": false,
+        "post_delivery_exception": false,
+        "closed_at": "2026-12-02T17:16:35+00:00"
+      },
+      "pod": {
+        "status": "approved",
+        "delivery_record_uuid": "ed5134b5-3da6-4b6c-9d31-eb1157403f8f",
+        "consignment": {
+          "uuid": "e6d81769-033a-4c7a-8823-2abb40187710",
+          "consignment_uuid": "f535d7ad-86ee-40f0-80d5-3e7020e1c93d",
+          "version": 1,
+          "number": "QA/DEL/021226/LD-000068",
+          "document_type": "LR",
+          "fingerprint": "300b6aff7c88470e4298c9c890c1e4689ae6c64818453148073305753df1e752"
+        },
+        "assignment_history": []
+      },
+      "receipts": [
+        {
+          "uuid": "3254d6d5-7361-42ba-8027-1005b146718c",
+          "sequence": 1,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 5000.125,
+          "damaged": 0,
+          "short": 0,
+          "is_final": false,
+          "fingerprint": "d49b0a1fbc738da21c2908eb2acd6a0fcc4a89666a2c64e2719b639d3bd01c03",
+          "consignment_version": 1
+        },
+        {
+          "uuid": "ed5134b5-3da6-4b6c-9d31-eb1157403f8f",
+          "sequence": 2,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 10999.875,
+          "damaged": 0,
+          "short": 0,
+          "is_final": true,
+          "fingerprint": "28358062f9495183c2a8cd8fb40a6979ac037d93752854559757905a8692b0ae",
+          "consignment_version": 1
+        }
+      ],
+      "decisions": []
+    },
+    "cancel": {
+      "booking_uuid": "568d0b73-59c4-4db2-8239-2f2e6e61d96a",
+      "booking_id": "TS-KBPNUP2EJU",
+      "load_uuid": "bf005087-0695-4acf-851d-ee1bef06c582",
+      "load_id": "LD-000069",
+      "booking_status": "cancelled",
+      "load_status": "cancelled",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "direct_freight_receipts": 0,
+      "settlement_rows": 0,
+      "tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "delivery": {
+        "case_uuid": "586f77e3-86c7-4d09-bd6b-014bbf080ee9",
+        "version": 4,
+        "quantity_basis": "packages",
+        "unit": "cartons",
+        "expected": 100,
+        "received": 40,
+        "good": 39,
+        "damaged": 1,
+        "short": 0,
+        "remaining": 0,
+        "cancelled": 60,
+        "pending": 0,
+        "has_exception": true,
+        "status": "cancelled_remaining",
+        "operational_hold": false,
+        "financial_hold": true,
+        "post_delivery_exception": false,
+        "closed_at": "2026-12-02T17:18:30+00:00"
+      },
+      "pod": [],
+      "receipts": [
+        {
+          "uuid": "6b592d15-91e0-4a00-8607-03e44dbf9c5a",
+          "sequence": 1,
+          "kind": "receipt",
+          "status": "confirmed",
+          "received": 40,
+          "damaged": 1,
+          "short": 0,
+          "is_final": false,
+          "fingerprint": "9b296344e469d83581bf79b1e738abaed87ecd3d720b2b58804efc41b1bdd038",
+          "consignment_version": 1
+        }
+      ],
+      "decisions": [
+        {
+          "action": "cancel_remaining",
+          "financial_release": false
+        }
+      ]
+    }
+  },
+  "financial_interpretation": {
+    "per_booking": {
+      "gross_direct_freight": 17000,
+      "shipper_own_platform_fee": 1003,
+      "carrier_own_platform_fee": 1003,
+      "total_assessed_platform_fees": 2006,
+      "token_per_party": 1000,
+      "token_provider": "Local mock",
+      "freight_receipts_created": 0,
+      "settlements_created": 0
+    },
+    "note": "Amounts are unchanged contractual/test statuses, not evidence of fee collection or bank transfers. Damage/shortage does not automatically change freight; compensation, debit notes or deductions require separate documented handling."
+  },
+  "tests": {
+    "delivery_feature_final": {
+      "tool": "pest",
+      "result": "passed",
+      "tests": 31,
+      "passed": 31,
+      "assertions": 242,
+      "duration_ms": 57068
+    },
+    "delivery_test_cases": [
+      "test_clean_partial_receipts_accumulate_and_final_acknowledgement_finishes_without_receiving_money",
+      "test_final_damage_and_shortage_cannot_be_approved_clean_and_require_admin_closure",
+      "test_partial_damage_requires_continue_review_and_cannot_disappear_behind_a_clean_final_file",
+      "test_exact_accounting_damaged_subset_partial_shortage_and_fractional_packages_are_validated",
+      "test_kg_basis_accounts_to_three_decimals_without_package_rounding",
+      "test_legacy_complete_and_pod_routes_cannot_bypass_new_delivery_policy",
+      "test_damage_shortage_and_post_delivery_claims_require_separate_evidence",
+      "test_owner_cannot_submit_receipts_provider_cannot_acknowledge_and_foreign_evidence_is_private",
+      "test_stale_decisions_and_final_decision_changes_are_conflicts",
+      "test_request_retries_do_not_duplicate_rows_or_files",
+      "test_disputed_quantities_need_admin_correction_and_retain_original_evidence",
+      "test_only_one_pending_receipt_and_linked_corrections_are_allowed",
+      "test_post_delivery_challenge_holds_payment_without_rewriting_the_original_receipt",
+      "test_rejected_post_delivery_challenge_restores_previous_pod_status_with_a_recorded_decision",
+      "test_admin_can_cancel_only_the_remaining_quantity_without_marking_full_delivery",
+      "test_zero_received_final_shortage_stays_exceptional_and_needs_admin_operational_closure",
+      "test_generic_admin_dispute_resolution_cannot_bypass_cargo_disposition",
+      "test_admin_review_is_scoped_and_parties_cannot_release_the_financial_hold",
+      "test_admin_release_is_explicit_versioned_idempotent_and_never_changes_freight",
+      "test_missing_or_changed_evidence_blocks_acknowledgement_and_download",
+      "test_save_failure_rolls_back_files_quantities_and_case_rows",
+      "test_partial_delivery_handover_uses_remaining_cargo_and_freezes_lr_quantities",
+      "test_notifications_target_exact_booking_and_history_is_private",
+      "test_generic_dispute_on_a_partial_delivery_routes_to_cargo_review_and_resumes_remaining_work",
+      "test_disputing_a_pending_receipt_keeps_its_evidence_and_allows_admin_authorised_correction",
+      "test_delivery_version_changes_invalidate_old_handover_fingerprints",
+      "test_structured_pod_files_and_statuses_are_visible_in_trips_documents_and_private_downloads",
+      "test_structured_pod_downloads_recheck_the_acknowledged_file_hash",
+      "test_shipper_and_transporter_delivery_exception_flow",
+      "test_transporter_and_truck_owner_delivery_exception_flow",
+      "test_transporter_and_transporter_delivery_exception_flow"
+    ],
+    "broad_regression": {
+      "tool": "pest",
+      "result": "passed",
+      "tests": 155,
+      "passed": 155,
+      "assertions": 1339,
+      "duration_ms": 280509
+    },
+    "projection_regression": {
+      "initial": {
+        "tool": "pest",
+        "result": "failed",
+        "tests": 149,
+        "passed": 146,
+        "assertions": 1760,
+        "duration_ms": 257660,
+        "failed": 3,
+        "failures": [
+          {
+            "test": "Tests\\Feature\\ShipperDocumentsTest::test_empty_documents_excludes_unsubmitted_bookings_and_null_or_placeholder_pods",
+            "file": "C:\\laragon\\www\\ts\\transportseva-api\\tests\\Feature\\ShipperDocumentsTest.php",
+            "line": 36,
+            "message": "Failed asserting that two arrays are identical.\n--- Expected\n+++ Actual\n@@ @@\n 'total' => 0,\n 'pending_approval' => 0,\n 'approved' => 0,\n+ 'approved_with_exceptions' => 0,\n+ 'under_exception_review' => 0,\n 'rejected' => 0,\n 'other' => 0,\n ]"
+          },
+          {
+            "test": "Tests\\Feature\\TransporterDocumentsTest::test_empty_hub_ignores_unsubmitted_and_placeholder_pods",
+            "file": "C:\\laragon\\www\\ts\\transportseva-api\\tests\\Feature\\TransporterDocumentsTest.php",
+            "line": 38,
+            "message": "Failed asserting that two arrays are identical.\n--- Expected\n+++ Actual\n@@ @@\n 'total' => 0,\n 'pending_approval' => 0,\n 'approved' => 0,\n+ 'approved_with_exceptions' => 0,\n+ 'under_exception_review' => 0,\n 'rejected' => 0,\n 'other' => 0,\n ]"
+          },
+          {
+            "test": "Tests\\Feature\\TruckOwnerDocumentsTest::test_empty_hub_ignores_unsubmitted_and_placeholder_pods",
+            "file": "C:\\laragon\\www\\ts\\transportseva-api\\tests\\Feature\\TruckOwnerDocumentsTest.php",
+            "line": 38,
+            "message": "Failed asserting that two arrays are identical.\n--- Expected\n+++ Actual\n@@ @@\n 'total' => 0,\n 'pending_approval' => 0,\n 'approved' => 0,\n+ 'approved_with_exceptions' => 0,\n+ 'under_exception_review' => 0,\n 'rejected' => 0,\n 'other' => 0,\n ]"
+          }
+        ]
+      },
+      "initial_failure_reason": "Three existing Documents tests expected the old exact totals schema; assertions now include the two new POD status keys.",
+      "corrected_document_suites": {
+        "tool": "pest",
+        "result": "passed",
+        "tests": 36,
+        "passed": 36,
+        "assertions": 494,
+        "duration_ms": 65220
+      },
+      "unresolved_failures": 0
+    },
+    "frontend": {
+      "passed": 615,
+      "failed": 0,
+      "includes": "16 new structured-delivery component tests and new Documents exception-filter/totals coverage"
+    },
+    "headed_chrome": {
+      "passed": 4,
+      "failed": 0,
+      "workers": 1,
+      "headless": false,
+      "trace": false,
+      "video": false,
+      "screenshots": false,
+      "checks": {
+        "post_delivery_claim_append_only_and_explicit_release": true,
+        "remaining_60_transshipment_preserves_100_lr_baseline": true,
+        "damaged_3_short_2_requires_admin_and_separate_reporting_release": true,
+        "kilograms_three_decimal_precision": true,
+        "evidence_private_trip_document_projection_and_bell_routes": true
+      },
+      "retries": "Saved labelled QA checkpoints retained between runs. Early failures corrected test-helper session selection, the intentionally locked basis selector and a numeric-string LR assertion; no original records were reset."
+    },
+    "source_audit": {
+      "passed": 18,
+      "failed": 0
+    },
+    "production_build": {
+      "passed": true,
+      "warning": "Initial JS bundle remains above the existing 500 kB warning budget (960.09 kB); no compilation errors."
+    }
+  },
+  "preservation": {
+    "before_tables": 124,
+    "after_tables": 127,
+    "removed_tables": [],
+    "new_tables": [
+      "marketplace_delivery_cases",
+      "marketplace_delivery_decisions",
+      "marketplace_delivery_records"
+    ],
+    "original_audited_rows": 958,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 4,
+      "load_applications": 4,
+      "negotiation_offers": 4,
+      "marketplace_bookings": 4,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 8,
+      "marketplace_vehicles": 2,
+      "marketplace_drivers": 2,
+      "marketplace_disputes": 4,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 5,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 4,
+      "marketplace_assignment_changes": 1,
+      "marketplace_reawards": 0
+    },
+    "config_unchanged": true,
+    "scope": "All original table names checked. Row-hash audit covers the 25 named tables and 958 original rows, excluding user last_login_at/updated_at login metadata. This is not a row-hash audit of every other table.",
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-delivery-exceptions-2026-11-30.sql",
+      "bytes": 1977942,
+      "sha256": "D1358E97AEE18E2902742ADD152D4C45759F3215EEF4CF122755C084352AB6D6"
+    },
+    "method": "Verified full backup, three additive table migrations, fresh labelled QA loads/assets/bookings only. No database drop, reset, restore or import."
+  },
+  "evidence_files": [
+    "e2e/delivery-exceptions.spec.ts",
+    "src/app/core/api/api-delivery.service.ts",
+    "src/app/features/delivery/booking-delivery.component.ts",
+    "src/app/features/delivery/booking-delivery.component.html",
+    "src/app/features/delivery/booking-delivery.component.spec.ts",
+    "Modules/Booking/Services/DeliveryService.php",
+    "Modules/Booking/Http/Controllers/DeliveryController.php",
+    "tests/Feature/DeliveryExceptionTest.php"
+  ]
+}

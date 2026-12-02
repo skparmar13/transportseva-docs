@@ -29,7 +29,7 @@ describe('Private Shipper Documents', () => {
     expect(el.querySelector('input[type=file]')).toBeNull(); expect(el.textContent).toContain('identity documents belong to their owners');
   });
   it('renders no fake fleet/driver documents and has a true empty POD and KYC state', () => {
-    api.list.and.returnValue(of({ ...documentFixture, pods: [], kyc: null, matching: 0, totals: { total: 0, approved: 0, pending_approval: 0, rejected: 0, other: 0 } }));
+    api.list.and.returnValue(of({ ...documentFixture, pods: [], kyc: null, matching: 0, totals: { total: 0, approved: 0, pending_approval: 0, rejected: 0, other: 0, approved_with_exceptions: 0, under_exception_review: 0 } }));
     const f = create(); expect(f.nativeElement.textContent).toContain('No POD documents have been submitted');
     (f.componentInstance as any).tab.set('kyc'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('not submitted a business KYC');
     expect(f.nativeElement.querySelector('[data-document-kyc] a').getAttribute('href')).toBe('/shipper/kyc');
@@ -49,6 +49,19 @@ describe('Private Shipper Documents', () => {
     const f = create(); const c = f.componentInstance as any; c.search.set(' POD-123 '); c.status.set('rejected');
     api.list.and.returnValue(of({ ...documentFixture, pods: [], matching: 0 })); c.load(); f.detectChanges();
     expect(api.list).toHaveBeenCalledWith(1, 'rejected', 'POD-123'); expect(f.nativeElement.textContent).toContain('match these filters');
+  });
+  it('offers exception and open-review filters without counting them as clean approval', () => {
+    const fixture = structuredClone(documentFixture);
+    fixture.totals.approved_with_exceptions = 2; fixture.totals.under_exception_review = 1;
+    fixture.pods[0].status = 'approved_with_exceptions';
+    api.list.and.returnValue(of(fixture)); const f = create(); const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('option[value=approved_with_exceptions]')).not.toBeNull();
+    expect(el.querySelector('option[value=under_exception_review]')).not.toBeNull();
+    expect(el.querySelector('[data-document-total=approved_with_exceptions]')?.textContent).toBe('2');
+    expect(el.querySelector('[data-document-total=under_exception_review]')?.textContent).toBe('1');
+    expect(el.querySelector('[data-document-status]')?.textContent).toBe('Acknowledged with exceptions');
+    const c = f.componentInstance as any; c.status.set('under_exception_review'); c.load();
+    expect(api.list).toHaveBeenCalledWith(1, 'under_exception_review', '');
   });
   it('does not query or fall back to samples in disconnected mode', () => {
     config.useBackend = false; const f = create(); expect(api.list).not.toHaveBeenCalled(); expect(f.nativeElement.textContent).toContain('No sample documents');

@@ -20,7 +20,7 @@
   @if (downloadError()) { <p class="doc-error" role="alert">{{ downloadError() }}</p> }
   @if (tab() === 'pods') {
     <div class="kpi-grid">
-      @for (key of ['total', 'pending_approval', 'approved', 'rejected']; track key) {
+      @for (key of ['total', 'pending_approval', 'approved', 'approved_with_exceptions', 'under_exception_review', 'rejected']; track key) {
         <div class="kpi-card"><div class="kpi-value" [attr.data-document-total]="key">{{ $any(view.totals)[key] }}</div><div class="kpi-label">{{ $any(copy())[key] }}</div></div>
       }
     </div>
@@ -40,7 +40,7 @@
           <tr data-document-row>
             <td><b>{{ pod.booking_reference }}</b><p>{{ pod.load_reference || copy().missing }}</p><p>{{ pod.pickup_city || copy().missing }} → {{ pod.drop_city || copy().missing }}</p></td>
             <td><b>{{ pod.file_name || copy().missing }}</b><p>POD: {{ pod.number || copy().missing }}</p>@if(pod.consignment;as lr){<p data-pod-lr-reference>{{ lr.document_type }} {{ lr.number }} · v{{ lr.version }}</p>}@for(ref of pod.transport_documents??[];track ref.uuid){<p data-pod-supporting-reference>{{ documentLabel(ref.kind) }} · {{ ref.reference }} · v{{ ref.version }}</p>}<p>{{ copy().receiver }}: {{ pod.received_by || copy().missing }}</p><p>{{ copy().uploaded }}: {{ pod.uploaded_at ? dateTime(pod.uploaded_at) : copy().missing }}</p></td>
-            <td><b data-document-status>{{ copy()[pod.status] }}</b><p>{{ copy().reviewed }}: {{ pod.reviewed_at ? dateTime(pod.reviewed_at) : copy().missing }}</p>@if (pod.review_note) { <p class="doc-message">{{ pod.review_note }}</p> }</td>
+            <td><b data-document-status>{{ copy()[pod.status] }}</b>@if(pod.delivery;as cargo){<p data-document-delivery-condition>{{ copy().cargoQuantities }}: {{ cargo.received }} / {{ cargo.damaged }} / {{ cargo.short }} / {{ cargo.remaining }} {{ cargo.unit }}@if(cargo.financial_hold){ · {{ copy().under_exception_review }} }</p>}<p>{{ copy().reviewed }}: {{ pod.reviewed_at ? dateTime(pod.reviewed_at) : copy().missing }}</p>@if (pod.review_note) { <p class="doc-message">{{ pod.review_note }}</p> }</td>
             <td><div class="doc-actions">
               @if (pod.download_available) {
                 <button class="btn btn-outline btn-sm" type="button" [disabled]="!!downloading()" (click)="download('pod', pod.booking_uuid, pod.file_name, pod.download_available)">

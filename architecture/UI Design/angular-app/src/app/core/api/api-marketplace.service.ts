@@ -163,6 +163,8 @@ export interface ApiMarketplaceBooking {
   provider_payout?: number | string;
   status: string;
   workflow?: {
+    delivery_policy_version?: number;
+    delivery?: import('./api-delivery.service').DeliverySummary;
     vehicle_assignment?: { mode: 'Own Fleet' | 'Subcontracted'; vehicle_reg_number: string; subcontracted_to?: string; assigned_at?: string };
     driver_assignment?: { driver_name: string; driver_phone?: string; assigned_at?: string };
     loading_completed_at?: string;
@@ -173,7 +175,7 @@ export interface ApiMarketplaceBooking {
     trip_started_at?: string;
     trip_completed_at?: string;
     pod?: {
-      status: 'pending_approval' | 'approved' | 'rejected';
+      status: 'pending_approval' | 'approved' | 'approved_with_exceptions' | 'under_exception_review' | 'rejected';
       pod_number: string;
       received_by_name: string;
       remarks?: string | null;

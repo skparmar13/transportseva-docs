@@ -1,7 +1,7 @@
 export const TRIP_COPY = {
   en: {
     title: 'Trip History', hint: 'Your booking-based operational history. Awaiting-confirmation records have not been dispatched. Delivered does not mean financially settled.',
-    all: 'All stages', awaiting: 'Awaiting confirmation', planned: 'Planned / confirmed', active: 'In transit', delivered: 'Delivered', paused: 'Disputed / paused', cancelled: 'Cancelled', other: 'Other state',
+    all: 'All stages', awaiting: 'Awaiting confirmation', planned: 'Planned / confirmed', active: 'In transit', delivered: 'Delivery closed', paused: 'Disputed / paused', cancelled: 'Cancelled', other: 'Other state',
     total: 'Booking / trip records', pod_outstanding: 'Delivered: POD outstanding', reference: 'Booking / trip reference', route: 'Route', vehicleDriver: 'Assigned vehicle / driver', started: 'Trip started', status: 'Operational status', podLabel: 'Proof of Delivery',
     search: 'Search reference, city, material, assigned vehicle or driver', apply: 'Apply filters', refresh: 'Refresh', loading: 'Loading trip records…', retry: 'Retry', failed: 'Trip history could not be loaded. Please retry.', unavailable: 'Trip history requires a connected backend. No sample trips are shown.',
     empty: 'No booking/trip records match these filters.', noRecords: 'You have no booking/trip records yet.', loadUnavailable: 'Load information unavailable', notAssigned: 'Not assigned', notRecorded: 'Not recorded',
@@ -12,7 +12,7 @@ export const TRIP_COPY = {
     noGps: 'GPS, live coordinates, distance and ETA are not connected. No sample route progress is displayed.',
     liveFailed: 'Updates could not be checked. The displayed record may be stale; refresh to retry.',
     booking_created: 'Booking created', vehicle_assigned: 'Vehicle assigned', driver_assigned: 'Driver assigned', loading_completed: 'Loading marked complete', loading_confirmed: 'Loading confirmed by shipper', trip_started: 'Trip started', pod_uploaded: 'POD uploaded', pod_reviewed: 'POD reviewed',
-    not_submitted: 'Not submitted', pending_approval: 'Awaiting shipper review', approved: 'Approved', rejected: 'Correction requested',
+    not_submitted: 'Not submitted', pending_approval: 'Awaiting shipper review', approved_with_exceptions:'Acknowledged with exceptions', under_exception_review:'Exception review open', approved: 'Approved', rejected: 'Correction requested',
     podHint: 'The provider uploads the signed POD in Bookings. Shipper approval/rejection stays in that existing workflow. Opening it does not release payment.',
     podNumber: 'POD number', receiver: 'Received by', uploaded: 'Uploaded', reviewed: 'Reviewed', remarks: 'Remarks', reviewNote: 'Review note', original: 'Original file', noFile: 'No stored original POD is available for download.',
     download: 'Download original POD', downloading: 'Downloading…', downloadFailed: 'The original POD could not be downloaded. Refresh availability or retry.',
@@ -20,7 +20,7 @@ export const TRIP_COPY = {
   },
   hi: {
     title: 'यात्रा इतिहास', hint: 'आपकी बुकिंग का परिचालन इतिहास। पुष्टि की प्रतीक्षा वाली बुकिंग रवाना नहीं हुई है। डिलीवरी का अर्थ भुगतान निपटान नहीं है।',
-    all: 'सभी चरण', awaiting: 'पुष्टि की प्रतीक्षा', planned: 'नियोजित / पुष्ट', active: 'रास्ते में', delivered: 'डिलीवर', paused: 'विवाद / रुकी', cancelled: 'रद्द', other: 'अन्य स्थिति',
+    all: 'सभी चरण', awaiting: 'पुष्टि की प्रतीक्षा', planned: 'नियोजित / पुष्ट', active: 'रास्ते में', delivered: 'डिलीवरी बंद', paused: 'विवाद / रुकी', cancelled: 'रद्द', other: 'अन्य स्थिति',
     total: 'बुकिंग / यात्रा रिकॉर्ड', pod_outstanding: 'डिलीवर: POD लंबित', reference: 'बुकिंग / यात्रा संदर्भ', route: 'मार्ग', vehicleDriver: 'सौंपा वाहन / चालक', started: 'यात्रा शुरू', status: 'परिचालन स्थिति', podLabel: 'डिलीवरी प्रमाण',
     search: 'संदर्भ, शहर, माल, सौंपा वाहन या चालक खोजें', apply: 'फ़िल्टर लगाएँ', refresh: 'रीफ्रेश', loading: 'यात्रा रिकॉर्ड लोड हो रहे हैं…', retry: 'पुनः प्रयास', failed: 'यात्रा इतिहास लोड नहीं हो सका। फिर प्रयास करें।', unavailable: 'यात्रा इतिहास के लिए बैकएंड कनेक्शन आवश्यक है। नमूना यात्राएँ नहीं दिखाई जातीं।',
     empty: 'इन फ़िल्टर में कोई बुकिंग/यात्रा नहीं है।', noRecords: 'अभी आपकी कोई बुकिंग/यात्रा नहीं है।', loadUnavailable: 'लोड की जानकारी उपलब्ध नहीं', notAssigned: 'नहीं सौंपा गया', notRecorded: 'दर्ज नहीं है',
@@ -31,7 +31,7 @@ export const TRIP_COPY = {
     noGps: 'GPS, लाइव स्थान, दूरी और ETA जुड़े नहीं हैं। नमूना मार्ग प्रगति नहीं दिखाई जाती।',
     liveFailed: 'अपडेट जाँचे नहीं जा सके। दिखाया रिकॉर्ड पुराना हो सकता है; रीफ्रेश करें।',
     booking_created: 'बुकिंग बनी', vehicle_assigned: 'वाहन सौंपा', driver_assigned: 'चालक सौंपा', loading_completed: 'लोडिंग पूरी दर्ज', loading_confirmed: 'शिपर ने लोडिंग पुष्ट की', trip_started: 'यात्रा शुरू', pod_uploaded: 'POD अपलोड', pod_reviewed: 'POD समीक्षा',
-    not_submitted: 'जमा नहीं हुआ', pending_approval: 'शिपर समीक्षा की प्रतीक्षा', approved: 'स्वीकृत', rejected: 'सुधार आवश्यक',
+    not_submitted: 'जमा नहीं हुआ', pending_approval: 'शिपर समीक्षा की प्रतीक्षा', approved_with_exceptions:'अपवाद सहित स्वीकार', under_exception_review:'अपवाद समीक्षा जारी', approved: 'स्वीकृत', rejected: 'सुधार आवश्यक',
     podHint: 'प्रदाता हस्ताक्षरित POD बुकिंग में अपलोड करता है। शिपर की स्वीकृति/अस्वीकृति उसी प्रक्रिया में है। इसे खोलने से भुगतान जारी नहीं होता।',
     podNumber: 'POD नंबर', receiver: 'प्राप्तकर्ता', uploaded: 'अपलोड समय', reviewed: 'समीक्षा समय', remarks: 'टिप्पणी', reviewNote: 'समीक्षा नोट', original: 'मूल फाइल', noFile: 'डाउनलोड के लिए मूल POD उपलब्ध नहीं है।',
     download: 'मूल POD डाउनलोड करें', downloading: 'डाउनलोड हो रहा है…', downloadFailed: 'मूल POD डाउनलोड नहीं हो सका। उपलब्धता रीफ्रेश करें या फिर प्रयास करें।',

@@ -237,6 +237,7 @@ export interface MarketplaceBooking {
   /** Set after the shipper has verified the provider's loading-complete update. */
   loadingConfirmedAt?: string;
   /** Signed Proof of Delivery, reviewed by the shipper before settlement. */
+  structuredDelivery?: boolean;
   pod?: BookingPod;
   /** The freight Settlement Plan — Loading Advance, optional Mid-Trip Payment(s), Final Settlement. */
   settlementPlan: SettlementMilestone[];
@@ -245,7 +246,7 @@ export interface MarketplaceBooking {
 }
 
 export interface BookingPod {
-  status: 'Pending Approval' | 'Approved' | 'Rejected';
+  status: 'Pending Approval' | 'Approved' | 'Approved with exceptions' | 'Under exception review' | 'Rejected';
   podNumber: string;
   receivedByName: string;
   remarks?: string;

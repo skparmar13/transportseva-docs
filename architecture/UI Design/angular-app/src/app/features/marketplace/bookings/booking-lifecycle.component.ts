@@ -15,6 +15,7 @@ export class BookingLifecycleComponent {
       awaiting_agreement: ['Awaiting agreement', 'समझौता लंबित'], awaiting_tokens: ['Awaiting booking tokens', 'बुकिंग टोकन लंबित'],
       confirmed: ['Confirmed', 'पुष्ट'], vehicle_assigned: ['Vehicle assigned', 'वाहन आवंटित'], driver_assigned: ['Driver assigned', 'चालक आवंटित'],
       awaiting_loading_confirmation: ['Loading confirmation pending', 'लोडिंग पुष्टि लंबित'], loading_confirmed: ['Loading confirmed', 'लोडिंग पुष्ट'],
+      partially_delivered:['Partially delivered','आंशिक डिलीवरी'], delivered_with_exceptions:['Delivery closed with exceptions','अपवाद सहित डिलीवरी बंद'], delivery_exception_closed:['Non-delivery closed after review','समीक्षा के बाद अप्राप्त डिलीवरी बंद'], approved_with_exceptions:['POD acknowledged with exceptions','अपवाद सहित POD स्वीकार'], under_exception_review:['POD under exception review','POD अपवाद समीक्षा में'],
       in_transit: ['In transit', 'यात्रा जारी'], delivered: ['Delivered', 'डिलीवरी पूरी'], cancelled: ['Cancelled', 'रद्द'],
       not_uploaded: ['Not uploaded', 'अपलोड नहीं हुआ'], pending_approval: ['Approval pending', 'स्वीकृति लंबित'], approved: ['Approved', 'स्वीकृत'], rejected: ['Correction required', 'सुधार आवश्यक'],
       unconfigured: ['Instructions unavailable', 'निर्देश उपलब्ध नहीं'], needs_review: ['Reconciliation required', 'मिलान आवश्यक'],

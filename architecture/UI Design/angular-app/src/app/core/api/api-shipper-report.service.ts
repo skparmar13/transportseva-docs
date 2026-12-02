@@ -54,6 +54,6 @@ export class ApiShipperReportService {
       const l = row as ReportLoadRow; return REPORT_LOAD_STATUSES.includes(l.status) && [l.applications, l.pending_applications, l.bookings].every(this.count);
     }
     const b = row as ReportBookingRow;
-    return SHIPPER_TRIP_STAGES.includes(b.stage) && ['not_submitted', 'pending_approval', 'approved', 'rejected'].includes(b.pod_status);
+    return SHIPPER_TRIP_STAGES.includes(b.stage) && ['not_submitted', 'pending_approval', 'approved', 'approved_with_exceptions', 'under_exception_review', 'rejected'].includes(b.pod_status);
   }
 }

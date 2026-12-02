@@ -65,6 +65,6 @@ export class ApiTransporterReportService {
       return APPLICATION_STATUSES.includes(a.status) && (a.load_uuid === null || this.uuid(a.load_uuid)) && (a.booking_uuid === null || this.uuid(a.booking_uuid));
     }
     const b = row as ReportBookingRow;
-    return SHIPPER_TRIP_STAGES.includes(b.stage) && ['not_submitted', 'pending_approval', 'approved', 'rejected'].includes(b.pod_status);
+    return SHIPPER_TRIP_STAGES.includes(b.stage) && ['not_submitted', 'pending_approval', 'approved', 'approved_with_exceptions', 'under_exception_review', 'rejected'].includes(b.pod_status);
   }
 }

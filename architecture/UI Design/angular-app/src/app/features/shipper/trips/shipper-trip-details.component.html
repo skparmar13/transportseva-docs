@@ -39,3 +39,5 @@
     }
   }
 }
+
+@if(data()?.trip?.delivery;as cargo){<section class="card"><div class="card-body" data-trip-delivery-condition><h3>{{ languageForDelivery('Recorded cargo quantities','दर्ज माल की मात्राएँ') }}</h3><p>{{ languageForDelivery('Received / damaged / short / remaining','प्राप्त / क्षतिग्रस्त / कम / शेष') }}: {{ cargo.received }} / {{ cargo.damaged }} / {{ cargo.short }} / {{ cargo.remaining }} {{ cargo.unit }}</p>@if(cargo.has_exception){<p>{{ languageForDelivery('Cargo exceptions are recorded. See the booking for retained evidence and admin decisions.','माल के अपवाद दर्ज हैं। सुरक्षित प्रमाण और एडमिन निर्णय बुकिंग में देखें।') }}</p>}@if(cargo.financial_hold){<p role="status">{{ languageForDelivery('Final reporting is held for cargo review.','माल समीक्षा हेतु अंतिम रिपोर्टिंग पर रोक है।') }}</p>}</div></section>}

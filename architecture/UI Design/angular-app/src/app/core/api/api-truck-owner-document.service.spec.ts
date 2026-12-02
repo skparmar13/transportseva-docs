@@ -32,7 +32,7 @@ describe('Private truck owner document HTTP contracts', () => {
     let failed = false; api.list().subscribe({ error: () => failed = true });
     http.expectOne((r) => r.url.endsWith('/account/truck-owner/documents')).flush({ success: true, data: { pods: [] } });
     expect(failed).toBeTrue();
-    const empty = { ...documentFixture, pods: [], kyc: null, totals: { total: 0, approved: 0, pending_approval: 0, rejected: 0, other: 0 } };
+    const empty = { ...documentFixture, pods: [], kyc: null, totals: { total: 0, approved: 0, pending_approval: 0, rejected: 0, other: 0, approved_with_exceptions: 0, under_exception_review: 0 } };
     api.list().subscribe((r) => { expect(r.totals.total).toBe(0); expect(r.kyc).toBeNull(); });
     http.expectOne((r) => r.url.endsWith('/account/truck-owner/documents')).flush({ success: true, data: empty, meta: { current_page: 1, last_page: 1, total: 0 } });
   });

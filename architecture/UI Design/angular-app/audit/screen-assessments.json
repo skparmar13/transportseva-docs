@@ -3,342 +3,515 @@
   "mode": "Backend-enabled local application; source wiring assessment, not production sign-off",
   "groups": [
     {
-      "files": ["consignments/transport-documents", "consignments/transport-document-list"],
-      "status": "api_connected", "priority": "P1", "anchor": "ApiTransportDocumentService",
+      "files": [
+        "delivery/booking-delivery"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiDeliveryService",
+      "note": "02/12 structured partial/final cargo receipts preserve LR package or kg baselines, immutable evidence and owner acknowledgements. Damage, shortage, disputed quantities and post-delivery challenges require scoped admin review, separate operational/financial holds and explicit remaining-cargo disposition. Trips/Documents/report statuses retain exceptions. Gross freight, fees and receipt records never change implicitly. See DELIVERY_EXCEPTIONS_RUN_2026-12-02.json."
+    },
+    {
+      "files": [
+        "booking-recovery/booking-recovery"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiBookingRecoveryService",
+      "note": "30/11 admin cancellation stays recorded through the existing dispute decision. Eligible predeparture cancellations can create one linked new load, with fresh applications/terms/tokens and no transferred balances. Provider proposals use registered assets, private evidence, owner decisions, stale source protection, resource reservations and immutable history. In-transit handovers require full cargo accounting and a hold until amended LR/GR, reviewed assets/documents and operator-attested resumption. Original departure and POD references remain traceable. See BOOKING_RECOVERY_RUN_2026-11-30.json."
+    },
+    {
+      "files": [
+        "extra-charges/booking-extra-charges"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiExtraChargeService",
+      "note": "29/11 booking-party evidence-backed extra charges and detention quotes use the accepted free-time and hourly/day rates. Owner approval is separate from payment, with immutable correction history, scoped downloads and exact booking bells. Separate direct-transfer receipts need current manually reviewed bank instructions and recipient confirmation. Shared transfer-reference reservation prevents reusing freight or extra-charge references; original freight, fees and tokens remain separate. See EXTRA_CHARGES_RUN_2026-11-29.json."
+    },
+    {
+      "files": [
+        "consignments/transport-documents",
+        "consignments/transport-document-list"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiTransportDocumentService",
       "note": "28/11 private booking-party source files for goods invoice, bill of supply, delivery challan, e-way bill and pickup/delivery weighbridge slips. Immutable file versions, replacement reason, request deduplication, current-version conflicts, paged history and scoped dispute-review downloads. Gross-minus-tare is server-derived; recorded net/gross overload and known e-way expiry block new departures. Higher pickup weight requires an accurate LR/GR amendment without changing freight. Departure and POD retain independent reference sets; stale pack fingerprint blocks POD upload. Source files remain declarations, not government/tax/signature verification. See TRIP_DOCUMENTS_RUN_2026-11-28.json."
     },
     {
-      "files": ["consignments/booking-consignment", "consignments/consignment-list"],
-      "status": "api_connected", "priority": "P1", "anchor": "ApiConsignmentService",
+      "files": [
+        "consignments/booking-consignment",
+        "consignments/consignment-list"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiConsignmentService",
       "note": "28/11 carrier-issued LR/GR records use booking-owned goods, route, weight, assignments and agreed freight; issuer numbering is unique by financial year. Issued snapshots and optional private scans are retained across reasoned amendments, with stale-version and retry protection. POD freezes the exact issued version and prevents later amendment. Both parties can read private records through booking and Documents; scoped dispute reviewers retain existing POD permissions. Historical PODs have no invented LR/GR link. Tax, e-way bill and signature verification are not claimed. See CONSIGNMENT_RUN_2026-11-28.json."
     },
     {
-      "files": ["fleet/compliance/asset-compliance", "fleet/compliance/fleet-compliance-review", "fleet/compliance/booking-dispatch"],
-      "status": "api_connected", "priority": "P1", "anchor": "ApiFleetComplianceService",
+      "files": [
+        "fleet/compliance/asset-compliance",
+        "fleet/compliance/fleet-compliance-review",
+        "fleet/compliance/booking-dispatch"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiFleetComplianceService",
       "note": "28/11 private versioned RC, insurance, fitness, permit/authorisation, PUC and driver licence submissions, documented KYC staff review, payload from RC weights, renewal and revocation. Future dispatch fails closed on missing/pending/rejected/revoked/expired evidence or overload, requires operator route declaration and freezes evidence versions at departure. Booking-specific subcontract evidence and identity-matched legacy driver linking supported. Manual review does not imply government verification. Headed QA evidence is in DISPATCH_COMPLIANCE_RUN_2026-11-28.json."
     },
     {
-      "files": ["recipient-payments/recipient-bank-setup", "recipient-payments/recipient-bank-review", "recipient-payments/booking-direct-payments"],
-      "status": "api_connected", "priority": "P1", "anchor": "ApiRecipientPaymentService",
+      "files": [
+        "recipient-payments/recipient-bank-setup",
+        "recipient-payments/recipient-bank-review",
+        "recipient-payments/booking-direct-payments"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiRecipientPaymentService",
       "note": "21/11 encrypted versioned bank submissions; explicit manual admin review before party-only bank instructions; gross direct freight reports require recipient confirmation, with separate platform fees and reserved disputed amounts. No automatic transfer or independent bank-verification claim."
     },
     {
-      "files": ["truck-owner/reports/truck-owner-reports"],
+      "files": [
+        "truck-owner/reports/truck-owner-reports"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiTruckOwnerReportService",
       "note": "04/11 provider-only reports over own sent applications and canonical provider bookings, with independent IST creation cohorts, current statuses, actual assignments/POD states, literal search/paging and full matching bounded private CSV exports. Linked conversion requires matching application/load/provider/shipper and a non-cancelled booking. Shared date/CSV safeguards preserve Shipper behavior; valid booking load metadata is repaired. See TRUCK_OWNER_REPORTS_2026-11-04.md."
     },
     {
-      "files": ["public/home/home"],
+      "files": [
+        "public/home/home"
+      ],
       "status": "mixed",
       "priority": "P1",
       "anchor": "reviewFeed",
       "note": "31/10 repair: public reviews use only the moderation-filtered API, with loading/empty/error/retry and no sample/CMS fallback even during SSR. 17/11 recent-load preview adds bounded loading with animation, explicit failure/retry, separate successful-empty/filter-miss states, clear filters and accessible translated controls. Filters apply only to the latest 20 public records; backend mode never replaces a failed load read with prototype data. Marketing statistics/partner names remain static and explicit prototype-mode load behavior is unchanged, so the page remains mixed. See REVIEWS_VEHICLE_DETAILS_2026-10-31.md and HOME_LOAD_PREVIEW_2026-11-17.md for scoped evidence."
     },
     {
-      "files": ["public/about/about", "public/blog/blog", "public/blog-post/blog-post", "public/help-center/help-center", "public/privacy-policy/privacy-policy", "public/terms-conditions/terms-conditions", "public/refund-policy/refund-policy"],
+      "files": [
+        "public/about/about",
+        "public/blog/blog",
+        "public/blog-post/blog-post",
+        "public/help-center/help-center",
+        "public/privacy-policy/privacy-policy",
+        "public/terms-conditions/terms-conditions",
+        "public/refund-policy/refund-policy"
+      ],
       "status": "browser_local_content",
       "priority": "P2",
       "anchor": "CmsMockService",
       "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
     },
     {
-      "files": ["public/pricing/pricing"],
+      "files": [
+        "public/pricing/pricing"
+      ],
       "status": "static_content",
       "priority": "P2",
       "anchor": "SUBSCRIPTION_PLANS",
       "note": "Static plan catalogue/marketing. Reconcile with subscriptions disabled in backend configuration before public launch; no real subscription checkout verified."
     },
     {
-      "files": ["public/contact/contact"],
+      "files": [
+        "public/contact/contact"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiContactInquiryService",
       "note": "Contact enquiries persist through a bounded anonymous API with validation, honeypot, rate limits and idempotent receipts. Success requires confirmed storage; failures retain drafts. Sample phone/address/map removed. No email delivery claim. See CONTACT_INQUIRIES_2026-10-31.md."
     },
     {
-      "files": ["public/newsletter/newsletter-action", "public/newsletter/newsletter-signup"],
+      "files": [
+        "public/newsletter/newsletter-action",
+        "public/newsletter/newsletter-signup"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiNewsletterService",
       "note": "17/11 public newsletter requests persist explicit pending consent with encrypted email, idempotent receipts and throttling. Confirmation/unsubscribe require private capabilities in POST bodies and explicit clicks; old confirmation links cannot restore withdrawn consent. Footer is deferred and has truthful delivery/sandbox/error states. 18/11 subscriber administration is a separately authorized, read-only consent queue. See NEWSLETTER_CONSENT_2026-11-17.md and NEWSLETTER_ADMIN_2026-11-18.md."
     },
     {
-      "files": ["admin/contact-inquiries/contact-inquiries"],
+      "files": [
+        "admin/contact-inquiries/contact-inquiries"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiContactInquiryService",
       "note": "Private Contact Enquiries queue for explicitly granted Super Admin/Support roles only, distinct from legacy Support Tickets. Real pagination/filter/detail, versioned follow-up history, safe audit, linked bells and action feedback. Real email delivery remains deferred. See CONTACT_INQUIRIES_2026-10-31.md."
     },
     {
-      "files": ["public/careers/careers"],
+      "files": [
+        "public/careers/careers"
+      ],
       "status": "browser_local_content",
       "priority": "P2",
       "anchor": "CareersMockService",
       "note": "Jobs are seeded/localStorage with client-side filters; not a shared server publishing or application-tracking workflow."
     },
     {
-      "files": ["auth/login/login", "auth/staff-login/staff-login", "auth/signup/signup", "auth/forgot-password/forgot-password"],
+      "files": [
+        "auth/login/login",
+        "auth/staff-login/staff-login",
+        "auth/signup/signup",
+        "auth/forgot-password/forgot-password"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiAuthService",
       "note": "Backend authentication/recovery branch present and previously verified. Real OTP/email delivery remains deferred; developer sandbox is not delivery evidence."
     },
     {
-      "files": ["auth/otp-verification/otp-verification"],
+      "files": [
+        "auth/otp-verification/otp-verification"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "validFlow",
       "note": "15/11 backend OTP verification requires valid signup context; missing/unsupported paths show signup/recovery links and never call prototype verification. Request locking, refresh-persistent phone-scoped resend cooldown, Retry-After, bounded/cancelled reads, action feedback, paste/keyboard support and EN/HI copy are implemented. Verified codes remain verified after navigation failure, with Continue to profile rather than a repeated verification request. Browser OTP responses are explicitly controlled; real server retry/expiry/replacement/role behavior is covered transactionally. See SIGNUP_OTP_FLOW_2026-11-15.md."
     },
     {
-      "files": ["auth/profile-setup/profile-setup"],
+      "files": [
+        "auth/profile-setup/profile-setup"
+      ],
       "status": "mixed",
       "priority": "P1",
       "anchor": "ApiAuthService",
       "note": "Backend route is now a compatibility redirect to the authenticated owning portal Profile page. The standalone optional/skip form is available only in explicitly disconnected prototype mode; no profile-completion skip exists in backend mode."
     },
     {
-      "files": ["auth/business-registration/business-registration"],
+      "files": [
+        "auth/business-registration/business-registration"
+      ],
       "status": "mixed",
       "priority": "P1",
       "anchor": "ApiCompanyService",
       "note": "API company creation caller exists, but route is not the current signup transition and uses pending browser signup fields. Tenant ownership and pending-profile authorization require review; no company creation exercised by this audit."
     },
     {
-      "files": ["auth/workspace-selection/workspace-selection"],
+      "files": [
+        "auth/workspace-selection/workspace-selection"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "AuthMockService",
       "note": "Workspace catalogue/selection is mock; no persisted organization membership switch. Portal guard independently checks real identity, so selection is not evidence of new access."
     },
     {
-      "files": ["admin/staff-access/staff-access", "admin/roles-permissions/roles-permissions", "admin/audit-logs/audit-logs"],
+      "files": [
+        "admin/staff-access/staff-access",
+        "admin/roles-permissions/roles-permissions",
+        "admin/audit-logs/audit-logs"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiAdminAccessService",
       "note": "Real read-only access/role/activity APIs. Staff/role editing deliberately disabled; role-specific route ceiling applies. /admin/users redirects under local strict mode."
     },
     {
-      "files": ["admin/review-management/review-management", "reviews/my-review/my-review"],
+      "files": [
+        "admin/review-management/review-management",
+        "reviews/my-review/my-review"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiReviewService",
       "note": "Actual submission/moderation APIs and database statuses. Homepage publication fallback was removed in the 31/10 repair. 03/11 Shipper acceptance verified pending-only submission, locked/reloaded state and exclusion from public reviews. Failed reads now show Retry rather than a new writable form. Admin publication was not re-executed. See SHIPPER_ACCEPTANCE_2026-11-03.md."
     },
     {
-      "files": ["admin/kyc-management/kyc-management", "kyc/my-kyc/my-kyc"],
+      "files": [
+        "admin/kyc-management/kyc-management",
+        "kyc/my-kyc/my-kyc"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiMarketplaceService",
       "note": "Real private-document KYC APIs and moderation. The original 31/10 source audit was read-only. 03/11 acceptance verified a clearly labelled pending QA upload and original-byte private download; pre-existing approved records and moderation decisions were preserved. Failed reads no longer expose a new submission form. See SHIPPER_ACCEPTANCE_2026-11-03.md."
     },
     {
-      "files": ["driver/dashboard/driver-dashboard"],
+      "files": [
+        "driver/dashboard/driver-dashboard"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "DashboardMockService",
       "note": "Driver landing KPIs and recent records remain samples. Admin and Transporter now have distinct backend operational dashboards."
     },
     {
-      "files": ["admin/dashboard/admin-dashboard"],
+      "files": [
+        "admin/dashboard/admin-dashboard"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiAdminDashboardService",
       "note": "19/11 real global operational totals and bounded recent admin activity require an explicit active Super Admin dashboard grant. Each domain additionally requires its current capability; omitted sections never become zero counts. No participant booking visibility is widened. Refresh/loading/timeout/error/denial, EN/HI, safe exact audit links and authorized queue routes replace the backend prototype. Local activation is separately backed up and audited. See ADMIN_DASHBOARD_2026-11-19.md."
     },
     {
-      "files": ["transporter/dashboard/transporter-dashboard"],
+      "files": [
+        "transporter/dashboard/transporter-dashboard"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiDashboardService",
       "note": "14/11 real provider-scoped fleet/application totals, capped recent registered vehicles, allocation status, date formatting, refresh/loading/error/retry/zero states and EN/HI labels. Dashboard links use Transporter fleet, sent-applications and requests routes. Sent applications are distinct from applications received on posted loads. See TRANSPORTER_DASHBOARD_2026-11-14.md."
     },
     {
-      "files": ["shipper/dashboard/shipper-dashboard", "truck-owner/dashboard/truck-owner-dashboard"],
+      "files": [
+        "shipper/dashboard/shipper-dashboard",
+        "truck-owner/dashboard/truck-owner-dashboard"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiDashboardService",
       "note": "31/10 dashboard repair: self-only API totals and owned recent rows, loading/error/retry/refresh and genuine zero states. No sample records/trends/earnings/GPS locations in either backend or backend-off mode. Counts cover all owned records, with recent previews capped at six; canonical load poster and booking owner/provider scope is enforced server-side. Other role dashboards remain prototypes. See MARKETPLACE_DASHBOARDS_2026-10-31.md."
     },
     {
-      "files": ["company/dashboard/company-dashboard"],
+      "files": [
+        "company/dashboard/company-dashboard"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "BusinessSettingsMockService",
       "note": "Company, fleet, branch, staff and trip counts use mock stores. Backend UserType has no company role; company portal identity/workspace model is unresolved."
     },
     {
-      "files": ["admin/company-management/company-management", "admin/user-management/user-management", "admin/customer-management/customer-management", "admin/transporter-management/transporter-management", "admin/driver-management/driver-management", "admin/route-management/route-management", "admin/api-management/api-management"],
+      "files": [
+        "admin/company-management/company-management",
+        "admin/user-management/user-management",
+        "admin/customer-management/customer-management",
+        "admin/transporter-management/transporter-management",
+        "admin/driver-management/driver-management",
+        "admin/route-management/route-management",
+        "admin/api-management/api-management"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "signal",
       "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
     },
     {
-      "files": ["marketplace/bookings/bookings", "marketplace/post-load/post-load", "marketplace/my-loads/my-loads", "marketplace/load-details/load-details", "marketplace/applications/applications", "marketplace/load-board/load-board"],
+      "files": [
+        "marketplace/bookings/bookings",
+        "marketplace/post-load/post-load",
+        "marketplace/my-loads/my-loads",
+        "marketplace/load-details/load-details",
+        "marketplace/applications/applications",
+        "marketplace/load-board/load-board"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiMarketplaceService",
       "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md."
     },
     {
-      "files": ["marketplace/bookings/booking-commercial-terms"],
+      "files": [
+        "marketplace/bookings/booking-commercial-terms"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiCommercialTermsService",
       "note": "27/11 versioned per-trip commercial agreements before tokens: both actual booking parties accept the same fingerprint, proposals clear the other acceptance, and concurrent/stale actions are server-checked. Frozen freight/fees/tokens and future load/party snapshots, structured charges/waiting/insurance/admin cancellation terms, agreed advance cap and optional recipient-confirmed dispatch gate. Private agreed confirmation download and POD-based balance due date. Legacy records explicitly remain unrecorded; gross direct freight and each party's separate fee remain distinct. Visible QA journey retained as LD-000056 / TS-EJQBWVXSPS. See e2e/COMMERCIAL_TERMS_RUN_2026-11-27.json."
     },
     {
-      "files": ["marketplace/bookings/booking-lifecycle"],
+      "files": [
+        "marketplace/bookings/booking-lifecycle"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "BookingLifecycle",
       "note": "28/11 booking overview uses one authorized server projection for independent trip, POD, confirmed direct freight, each party's platform fee and each token status. The list batches policy relations and receipt sums with a constant query count. Delivery and legacy settlement do not imply receipt, fee collection or token refunds; admin decisions remain separate from execution. Receipt responses update the matching summary without a list reload. Backend timelines omit the financial settlement stage and fabricated confirmation/settlement timestamps. The mid-trip cap now reads the agreed advance; old UI settlement-preparation and net-payout controls are absent from backend mode. Visible read-only QA checks cover Shipper, Truck Owner and both Transporter sides. See e2e/BOOKING_LIFECYCLE_RUN_2026-11-28.json."
     },
     {
-      "files": ["fleet/vehicle-list/vehicle-list"],
+      "files": [
+        "fleet/vehicle-list/vehicle-list"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "viewVehicle",
       "note": "Owned vehicle list/add use API. 31/10 repair: View opens the ownership-scoped vehicle detail API. 14/11 acceptance repair: initial reads now show animated loading, bounded requests and retryable errors without a false empty fleet; successful empty results remain distinct. See TRUCK_OWNER_ACCEPTANCE_2026-11-14.md. Detail capabilities remain limited to registered fields and allocation."
     },
     {
-      "files": ["drivers/driver-list/driver-list"],
+      "files": [
+        "drivers/driver-list/driver-list"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "listMarketplaceDrivers",
       "note": "Real owned directory/add API; detail button is intentionally hidden in backend mode. This is not complete driver profile/document editing."
     },
     {
-      "files": ["fleet/vehicle-details/vehicle-details"],
+      "files": [
+        "fleet/vehicle-details/vehicle-details"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "RegisteredVehicleDetailsComponent",
       "note": "31/10 repair: backend mode delegates to registered-vehicle-details.component.ts for persisted owned overview/allocation, loading/error/retry and safe 403/404. No sample related records or browser-only save actions appear in backend mode. Documents/maintenance/fuel/device integration remains deferred, not implemented by this read-only overview repair. Prototype tabs remain only in backend-off mode."
     },
     {
-      "files": ["drivers/driver-details/driver-details"],
+      "files": [
+        "drivers/driver-details/driver-details"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "RegisteredDriverDetailsComponent",
       "note": "14/11 backend mode delegates to the registered-driver view using the employer-scoped marketplace driver directory. Real UUID profile, persisted license/contact/experience/address and active allocation, safe missing/forbidden/error/retry and stale-request cancellation. Directory View is enabled. Assignment is managed through existing Bookings; unsupported sample documents/ratings/timeline are absent. Company access remains denied by the existing provider API. See REGISTERED_DRIVER_DETAILS_2026-11-14.md."
     },
     {
-      "files": ["trips/trip-list/trip-list", "trips/trip-details/trip-details"],
+      "files": [
+        "trips/trip-list/trip-list",
+        "trips/trip-details/trip-details"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "TripMockService",
       "note": "Admin, Company and Driver legacy Trips/POD routes still use sample trips. Shipper, Truck Owner and Transporter use real role-scoped booking projections. Existing booking-level POD workflow remains authoritative."
     },
     {
-      "files": ["shipper/trips/shipper-trip-list", "shipper/trips/shipper-trip-details"],
+      "files": [
+        "shipper/trips/shipper-trip-list",
+        "shipper/trips/shipper-trip-details"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiShipperTripService",
       "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md."
     },
     {
-      "files": ["documents/documents"],
+      "files": [
+        "documents/documents"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "FleetMockService",
       "note": "Admin, Driver and Company legacy compliance screens still derive sample fleet/driver/trip data and fabricate POD text. Shipper, Truck Owner and Transporter use real private account document hubs; this prototype is not their implementation."
     },
     {
-      "files": ["shipper/documents/shipper-documents"],
+      "files": [
+        "shipper/documents/shipper-documents"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiShipperDocumentService",
       "note": "Shared private Documents view: Shipper reads owner PODs; Truck Owner reads provider PODs; Transporter reads canonical owner/provider-party PODs through its own endpoint. KYC is always self-only. Private original downloads, bounded filters/paging, preserved review statuses when files are missing, loading/error/Retry and role-correct booking/trip/KYC links. Damaged relations and unsafe storage paths cannot disclose another record. Existing upload/review workflows remain authoritative. See TRANSPORTER_DOCUMENTS_2026-11-14.md, TRUCK_OWNER_DOCUMENTS_2026-11-04.md and SHIPPER_DOCUMENTS_2026-11-01.md."
     },
     {
-      "files": ["business-settings/business-settings"],
+      "files": [
+        "business-settings/business-settings"
+      ],
       "status": "mixed",
       "priority": "P1",
       "anchor": "AccountBusinessProfileComponent",
       "note": "Business details remain separate from personal onboarding and Company tenancy. Self-only business API with versioning, real save/reload and linked notifications is embedded in the completed personal Profile page for business roles. Company tenancy/staff/billing remain deferred. See BUSINESS_PROFILE_2026-10-31.md and ACCOUNT_ONBOARDING_2026-10-31.md."
     },
     {
-      "files": ["business-settings/personal-profile/account-profile-page"],
+      "files": [
+        "business-settings/personal-profile/account-profile-page"
+      ],
       "status": "api_connected",
       "priority": "P1",
       "anchor": "ApiAccountProfileService",
       "note": "Mandatory owning-portal Profile page persists required identity, optional designation/address/city/pincode and email/SMS preferences. Server-backed profile plus login-email verification gate applies to existing and new self-service accounts. Explicit loading/errors, stale-version conflicts, busy buttons and retry-safe email verification; real delivery remains unverified/deferred. Company tenancy/staff/billing and platform staff onboarding remain separate. See ACCOUNT_ONBOARDING_2026-10-31.md."
     },
     {
-      "files": ["support/support"],
+      "files": [
+        "support/support"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiSupportTicketService",
       "note": "Account-owned support tickets persist through JWT APIs: owner-only users, explicit Super Admin assignment and current-assignment-only Support access. Replies, status/reopening and immutable history use versions/idempotency; bells open the exact ticket. No sample tickets, calls or email delivery. Legacy company Support module remains disabled and separate; Company tenancy is not implemented. See SUPPORT_TICKETS_2026-11-01.md for scoped test evidence."
     },
     {
-      "files": ["notifications/notifications"],
+      "files": [
+        "notifications/notifications"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "CommunicationMockService",
       "note": "Despite the legacy service name, bell/notifications use real account-specific APIs. 03/11 repairs added server-wide unread totals, independent full-page pagination, saved read acknowledgements and visible errors/retry. Shipper acceptance verified exact-item bell navigation, single read persistence and secondary-QA mark-all/reload. Prototype notices are disabled in backend mode. See SHIPPER_ACCEPTANCE_2026-11-03.md."
     },
     {
-      "files": ["reports/reports"],
+      "files": [
+        "reports/reports"
+      ],
       "status": "prototype",
       "priority": "P1",
       "anchor": "ReportMockService",
       "note": "Company legacy report tables/KPIs/CSV still use prototype datasets. Admin, Shipper, Truck Owner and Transporter now select separate real operational reports."
     },
     {
-      "files": ["admin/reports/admin-reports"],
+      "files": [
+        "admin/reports/admin-reports"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiAdminReportService",
       "note": "19/11 real aggregate Admin Reports requires dedicated Super Admin report and current marketplace view grants. Independent IST creation cohorts for loads/applications/bookings, current statuses, full-period summary, bounded grouped paging and complete matching safe CSV replace samples without broadening participant-record access. Applied filters govern refresh/paging/export; loading, timeout/cancellation, retry, denial and EN/HI states are implemented. See ADMIN_REPORTS_2026-11-19.md."
     },
     {
-      "files": ["transporter/reports/transporter-reports"],
+      "files": [
+        "transporter/reports/transporter-reports"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiTransporterReportService",
       "note": "15/11 real posted-load/received-count, sent-application and owner/provider booking reports. Separate strict scope adapters preserve existing Shipper/Truck Owner authorization. Independent IST creation cohorts, current states, literal search/paging, canonical linked bookings and full matching bounded CSV with formula neutralization. Transporter load/requests/trip links and applied-filter action feedback. See TRANSPORTER_REPORTS_2026-11-15.md."
     },
     {
-      "files": ["shipper/reports/shipper-reports"],
+      "files": [
+        "shipper/reports/shipper-reports"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiShipperReportService",
       "note": "02/11 shipper operational Reports use canonical posted loads, live applications and owned bookings. IST creation-date cohorts, current-state rollups, literal table search/paging, real full-match bounded CSV with formula neutralization, safe links/zero/errors/action feedback. No payment/GPS/revenue/on-time/duration figures. Truck Owner has a separate private operational report; Admin, Transporter and Company legacy reports remain prototypes. See SHIPPER_REPORTS_2026-11-02.md and TRUCK_OWNER_REPORTS_2026-11-04.md."
     },
     {
-      "files": ["admin/cms-management/cms-management", "admin/careers-management/careers-management"],
+      "files": [
+        "admin/cms-management/cms-management",
+        "admin/careers-management/careers-management"
+      ],
       "status": "browser_local_content",
       "priority": "P2",
       "anchor": "MockService",
       "note": "Client localStorage publishing/admin records, not shared server persistence. Blocked by strict local staff policy; require permissions and tenant/content contracts before enabling."
     },
     {
-      "files": ["admin/newsletter-management/newsletter-management"],
+      "files": [
+        "admin/newsletter-management/newsletter-management"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiNewsletterAdminService",
       "note": "18/11 real, read-only consent queue requires an active explicit newsletter.subscribers.view grant on a mapped Super Admin, independently of global enforcement. Global totals, exact encrypted-email digest lookup, server paging, private bounded request history, deep links, EN/HI and loading/error/denial/cancellation states replace browser-local samples and consent toggles. Local grant preparation is additive and audited; other deployments require separate grant review. See NEWSLETTER_ADMIN_2026-11-18.md."
     },
     {
-      "files": ["wallet/wallet", "payments/payments"],
+      "files": [
+        "wallet/wallet",
+        "payments/payments"
+      ],
       "status": "deferred_prototype",
       "priority": "DEFERRED",
       "anchor": "PaymentMockService",
       "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
     },
     {
-      "files": ["gps/device-inventory/device-inventory", "gps/device-details/device-details", "gps/geofence-management/geofence-management"],
+      "files": [
+        "gps/device-inventory/device-inventory",
+        "gps/device-details/device-details",
+        "gps/geofence-management/geofence-management"
+      ],
       "status": "deferred_prototype",
       "priority": "DEFERRED",
       "anchor": "MockService",
       "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
     },
     {
-      "files": ["gps/live-tracking/live-tracking"],
+      "files": [
+        "gps/live-tracking/live-tracking"
+      ],
       "status": "api_connected",
       "priority": "P2",
       "anchor": "BookingTrackingComponent",

@@ -1,11 +1,12 @@
 export const DOCUMENT_COPY = {
   en: {
+    cargoQuantities: 'Received / damaged / short / remaining',
     title: 'Documents', desc: 'Private booking PODs and your own business KYC document.',
     boundary: 'Vehicle and driver identity documents belong to their owners and are not shared here. Uploads and reviews remain in KYC and Bookings.',
     refresh: 'Refresh', loading: 'Loading your documents…', failed: 'Your documents could not be loaded. Please retry.',
     offline: 'The document service is not connected. No sample documents are shown.', retry: 'Retry',
     pods: 'Booking PODs', kyc: 'My KYC document', total: 'Submitted POD records', pending_approval: 'Awaiting review',
-    approved: 'Approved', rejected: 'Needs changes', other: 'Status not recorded', pending: 'Awaiting review',
+    approved_with_exceptions:'Acknowledged with exceptions', under_exception_review:'Exception review open', approved: 'Approved', rejected: 'Needs changes', other: 'Status not recorded', pending: 'Awaiting review',
     search: 'Booking, load, city, POD number or filename', filter: 'POD review status', all: 'All statuses', apply: 'Apply filters',
     counts: 'Totals cover all your submitted POD records, not just the current page. KYC is shown separately.',
     empty: 'No POD documents have been submitted for your bookings yet.', noMatch: 'No POD documents match these filters.',
@@ -18,12 +19,13 @@ export const DOCUMENT_COPY = {
     previous: 'Previous', next: 'Next', checked: 'Checked', legacy: 'Other recorded POD statuses',
   },
   hi: {
+    cargoQuantities: 'प्राप्त / क्षतिग्रस्त / कम / शेष',
     title: 'दस्तावेज़', desc: 'आपकी बुकिंग के निजी POD और आपका व्यवसाय KYC दस्तावेज़।',
     boundary: 'वाहन और चालक के पहचान दस्तावेज़ उनके स्वामियों के निजी दस्तावेज़ हैं। अपलोड और समीक्षा KYC तथा बुकिंग में करें।',
     refresh: 'रीफ़्रेश करें', loading: 'आपके दस्तावेज़ लोड हो रहे हैं…', failed: 'दस्तावेज़ लोड नहीं हो सके। फिर से प्रयास करें।',
     offline: 'दस्तावेज़ सेवा कनेक्ट नहीं है। नमूना दस्तावेज़ नहीं दिखाए जाते।', retry: 'पुनः प्रयास',
     pods: 'बुकिंग POD', kyc: 'मेरा KYC दस्तावेज़', total: 'जमा किए गए POD', pending_approval: 'समीक्षा की प्रतीक्षा',
-    approved: 'स्वीकृत', rejected: 'सुधार आवश्यक', other: 'स्थिति दर्ज नहीं है', pending: 'समीक्षा की प्रतीक्षा',
+    approved_with_exceptions:'अपवाद सहित स्वीकार', under_exception_review:'अपवाद समीक्षा जारी', approved: 'स्वीकृत', rejected: 'सुधार आवश्यक', other: 'स्थिति दर्ज नहीं है', pending: 'समीक्षा की प्रतीक्षा',
     search: 'बुकिंग, लोड, शहर, POD नंबर या फ़ाइल नाम', filter: 'POD समीक्षा स्थिति', all: 'सभी स्थितियाँ', apply: 'फ़िल्टर लागू करें',
     counts: 'कुल संख्या आपके सभी जमा POD की है, केवल वर्तमान पृष्ठ की नहीं। KYC अलग दिखाया गया है।',
     empty: 'आपकी बुकिंग के लिए अभी कोई POD दस्तावेज़ जमा नहीं हुआ है।', noMatch: 'इन फ़िल्टर से कोई POD नहीं मिला।',

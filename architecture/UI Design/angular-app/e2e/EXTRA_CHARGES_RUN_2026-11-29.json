@@ -1,0 +1,318 @@
+{
+  "date": "29/11/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Evidence-backed extra charges and detention with separate direct-transfer receipt confirmation",
+  "status": "Implemented and locally verified",
+  "behavior": [
+    "Truck Owners and Transporters supplying the booked vehicle submit private evidence-backed toll, loading, unloading, pickup/delivery detention or other documented claims. Shipper/Transporter booking owners approve or reject with a recorded note; carriers may withdraw pending claims.",
+    "Toll/loading/unloading must be separately chargeable in the latest agreed terms. Included or shipper-arranged costs cannot be claimed again. Missing historical agreements do not acquire invented rates.",
+    "Detention uses ordered declared IST intervals after booking creation and no later than now, complete elapsed minutes less agreed free hours, hourly/day prorating and rounding to paise. The carrier attests the interval and evidence; owner approval is required. Delivery detention requires trip start.",
+    "One pending/approved detention claim per pickup or delivery stop prevents repeated free-time deductions. Corrected claims retain rejected/withdrawn originals and their evidence. Claim decisions use version/fingerprint checks and retain immutable history.",
+    "PDF/JPG/PNG evidence is private, at most 5 MB, with checked file hashes and scoped downloads. Unrelated users are denied. Existing authorised dispute reviewers can read claims/evidence but do not receive bank/receipt details or approval powers.",
+    "Approval creates an extra-charge obligation, not a payment. A payer reports a dedicated external transfer against an approved claim only after acknowledging current manually reviewed recipient bank instructions. Partial reports are capped; recipient confirmation alone reduces the unpaid extra balance. Disputed reports remain reserved.",
+    "A shared transactionally unique transfer-reference/request reservation rejects reuse between original freight and extra charges, including existing historical freight references. Original receipt rows are unchanged.",
+    "Original gross freight, separately owed platform fees and booking tokens remain distinct. A charge receipt never becomes a freight receipt or settles platform fees.",
+    "Submissions, decisions, transfer reports and recipient decisions notify the other party. A visible bell-to-notification-to-exact-booking navigation check passed."
+  ],
+  "tests": {
+    "backend": {
+      "charge_recipient_and_terms": {
+        "tool": "pest",
+        "result": "passed",
+        "tests": 48,
+        "passed": 48,
+        "assertions": 446,
+        "duration_ms": 81092
+      },
+      "lifecycle_workflow_performance": {
+        "tool": "pest",
+        "result": "passed",
+        "tests": 27,
+        "passed": 27,
+        "assertions": 350,
+        "duration_ms": 52904
+      },
+      "unique_tests": 75,
+      "assertions": 796
+    },
+    "frontend": {
+      "result": "passed",
+      "tests": 582,
+      "new_charge_cases": 15
+    },
+    "source_assessment": {
+      "result": "passed",
+      "tests": 18
+    },
+    "headed_chrome": {
+      "result": "passed",
+      "unique_cases": 3,
+      "full_journey_run": "2 passed, including full fresh-booking journey and post-delivery evidence privacy",
+      "saved_reference_recheck": "1 passed; final-payment stage rejects the reused charge reference specifically",
+      "bell_check": "1 passed; exact booking selected from bell notification list",
+      "trace": "off",
+      "video": "off",
+      "automatic_screenshots": "off",
+      "checks": {
+        "approval_is_not_payment": true,
+        "agreed_detention_math": true,
+        "recipient_confirmation_only_reduces_extra_balance": true,
+        "freight_and_fees_unchanged": true,
+        "shared_transfer_reference_rejected": true,
+        "trip_delivered_pod_approved_extra_balance_retained": true,
+        "browser_errors": [],
+        "exact_shared_reference_error_verified": true,
+        "bell_notification_exact_booking_link": true
+      }
+    },
+    "production_build": {
+      "result": "passed",
+      "prerendered_routes": 11,
+      "warning": "Existing initial bundle budget warning: 960.04 kB against 500 kB; build completed."
+    }
+  },
+  "qa": {
+    "users_reused": [
+      {
+        "role": "shipper",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "truck-owner",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "unrelated truck-owner for denial check",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "existing local staff reviewer for new fleet evidence",
+        "email": "admin@test.local"
+      }
+    ],
+    "users_created": 0,
+    "booking_reference": "TS-F23VCNQQVK",
+    "booking_uuid": "5987f981-81b2-4c17-8883-a323ad0a51a2",
+    "load_reference": "LD-000062",
+    "load_uuid": "1be3ed17-85ad-471c-a24a-5e531f9a24a7",
+    "vehicle_registration": "QAEXTRA291126OA",
+    "driver_name": "QA Extra Charge Driver",
+    "journey": [
+      {
+        "step": 1,
+        "event": "Fresh load and carrier application",
+        "result": "Accepted booking; gross freight ₹17,000"
+      },
+      {
+        "step": 2,
+        "event": "Bilateral commercial agreement v2",
+        "result": "Tolls/loading separately approved; free pickup 0 hours; detention ₹120/hour"
+      },
+      {
+        "step": 3,
+        "event": "Booking security tokens",
+        "result": "Existing local mock token flow, ₹1,000 per party; not freight or fee receipts"
+      },
+      {
+        "step": 4,
+        "event": "Fleet evidence review and LR",
+        "result": "Fresh labelled vehicle/driver reviewed; LR issued"
+      },
+      {
+        "step": 5,
+        "event": "Toll claim ₹500",
+        "result": "Rejected; original evidence and decision retained"
+      },
+      {
+        "step": 6,
+        "event": "Corrected toll ₹400",
+        "result": "Approved; linked to rejected original"
+      },
+      {
+        "step": 7,
+        "event": "Other claim ₹50",
+        "result": "Withdrawn; retained in history"
+      },
+      {
+        "step": 8,
+        "event": "Pickup detention",
+        "result": "4 complete test minutes at ₹120/hour = ₹8; approved, unpaid"
+      },
+      {
+        "step": 9,
+        "event": "Dedicated synthetic ₹400 transfer",
+        "result": "Reported by owner, then confirmed by carrier; extra balance reduced only on confirmation"
+      },
+      {
+        "step": 10,
+        "event": "Reused charge UTR against freight",
+        "result": "Rejected; no freight receipt created"
+      },
+      {
+        "step": 11,
+        "event": "Loading, dispatch, delivery, POD",
+        "result": "Trip delivered and POD approved; delivery does not settle outstanding freight or extras"
+      },
+      {
+        "step": 12,
+        "event": "Private evidence and notification navigation",
+        "result": "Both parties retain original evidence; unrelated user blocked; bell notification opens exact booking"
+      }
+    ],
+    "financials": {
+      "currency": "INR",
+      "gross_freight": 17000,
+      "owner_platform_fee": 1003,
+      "provider_platform_fee": 1003,
+      "freight_confirmed": 0,
+      "freight_unpaid": 17000,
+      "approved_extras": 408,
+      "extras_confirmed": 400,
+      "extras_unpaid": 8,
+      "fees_collection": "No new collection recorded by this test",
+      "tokens": "Separate mock booking security orders; not included in freight or charge receipts"
+    },
+    "claims": [
+      {
+        "uuid": "24d48ce1-4c8a-4981-9782-2eb752c9684f",
+        "reference": "QA-TOLL-291126",
+        "kind": "toll",
+        "amount": "500.00",
+        "status": "rejected",
+        "supersedes_uuid": null
+      },
+      {
+        "uuid": "1f6f93c9-3d4d-4570-91e4-a5a40f34ca32",
+        "reference": "QA-TOLL-291126",
+        "kind": "toll",
+        "amount": "400.00",
+        "status": "approved",
+        "supersedes_uuid": "24d48ce1-4c8a-4981-9782-2eb752c9684f"
+      },
+      {
+        "uuid": "32478670-ee76-40de-bd2d-f6d1d6cd9dfa",
+        "reference": "QA-WITHDRAW-291126",
+        "kind": "other",
+        "amount": "50.00",
+        "status": "withdrawn",
+        "supersedes_uuid": null
+      },
+      {
+        "uuid": "10f46670-6d3e-40be-930c-ad04a5d20481",
+        "reference": "QA-WAIT-291126",
+        "kind": "detention_pickup",
+        "amount": "8.00",
+        "status": "approved",
+        "supersedes_uuid": null
+      }
+    ],
+    "receipts": [
+      {
+        "uuid": "44032068-e602-440d-a6a9-450f8707b658",
+        "charge_uuid": "1f6f93c9-3d4d-4570-91e4-a5a40f34ca32",
+        "amount": "400.00",
+        "status": "confirmed_received"
+      }
+    ],
+    "trip_status": "completed",
+    "pod_status": "approved",
+    "charge_notifications": 10
+  },
+  "preservation": {
+    "before_tables": 119,
+    "after_tables": 122,
+    "removed_tables": [],
+    "new_tables": [
+      "direct_payment_transfer_keys",
+      "marketplace_extra_charge_receipts",
+      "marketplace_extra_charges"
+    ],
+    "original_audited_rows": 848,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 1,
+      "load_applications": 1,
+      "negotiation_offers": 1,
+      "marketplace_bookings": 1,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 2,
+      "marketplace_vehicles": 1,
+      "marketplace_drivers": 1,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 1,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 3
+    },
+    "config_unchanged": true,
+    "scope": "Original row hashes cover the 17 named audited tables, excluding user login metadata last_login_at and updated_at. Other tables were checked for presence, not claimed to have full row-hash comparison.",
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-extra-charges-2026-11-29.sql",
+      "bytes": 1827895,
+      "sha256": "A5FB4C9386234AC81314A440B2D0BBDEFACF87B7C0B355B39932B3559F6C35C5"
+    },
+    "historical_freight_references_reserved": 28,
+    "new_extra_reference_reservations": 1
+  },
+  "boundaries": {
+    "evidence": "QA evidence, waiting declarations and transfer references are synthetic. No independent waiting-time or bank-transfer verification is implied.",
+    "dedicated_transfer": "Each extra-charge report uses a transfer dedicated to one claim. Combined-transfer allocation is not implemented.",
+    "detention": "One active claim per pickup/delivery stop. Correct a rejected or withdrawn claim; approved final decisions cannot be rewritten.",
+    "historical_bookings": "An agreed terms version is required; no legacy terms or claimed amounts are fabricated.",
+    "accounting": "Charges are separate from original freight/fees/token accounting. These screens do not generate a statutory tax invoice or determine tax treatment."
+  },
+  "next_recommended": "Cancellation/re-award and replacement/transshipment history",
+  "queued_after_next": [
+    "Shortage, damage and partial-delivery POD handling"
+  ],
+  "evidence_files": [
+    "e2e/extra-charges.spec.ts",
+    "src/app/features/extra-charges/booking-extra-charges.component.spec.ts",
+    "Modules/Booking/Services/ExtraChargeService.php",
+    "Modules/Booking/Http/Controllers/BookingExtraChargeController.php",
+    "app/Services/DirectTransferReferenceService.php",
+    "tests/Feature/BookingExtraChargeTest.php"
+  ]
+}

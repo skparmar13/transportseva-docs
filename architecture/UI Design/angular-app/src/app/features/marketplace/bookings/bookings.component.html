@@ -50,7 +50,7 @@
                   <div class="timeline-item" [class.done]="event.completed">
                     <div class="timeline-dot"></div>
                     <div>
-                      <span class="timeline-title">@if (backendEnabled && event.stage === 'Completed') { Trip delivered } @else if (backendEnabled && event.stage === 'Offer Accepted') { Booking created } @else if (backendEnabled && event.stage === 'Awaiting Deposit') { Booking tokens } @else { {{ statusKey(event.stage) | t }} }</span>
+                      <span class="timeline-title">@if (backendEnabled && event.stage === 'Completed') { {{ booking.lifecycle?.delivery?.has_exception ? 'Delivery closed with exceptions' : 'Trip delivered' }} } @else if (backendEnabled && event.stage === 'Offer Accepted') { Booking created } @else if (backendEnabled && event.stage === 'Awaiting Deposit') { Booking tokens } @else { {{ statusKey(event.stage) | t }} }</span>
                       @if (event.timestamp) {
                         <div class="timeline-time">{{ event.timestamp }}</div>
                       }
@@ -67,6 +67,11 @@
                 @if (backendEnabled && session.role() !== 'admin') {
                   <app-booking-commercial-terms [bookingUuid]="booking.id" [loadPath]="[session.portal().basePath, 'load-board', booking.loadId]" (changed)="retryBookings()" />
                   <app-booking-direct-payments [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.loadingConfirmedAt ?? '') + '|' + (booking.pod?.status ?? '') + '|' + booking.settlementPlan.length" (managed)="directState(booking.id, $event)" (lifecycleChange)="updateLifecycle(booking.id, $event)" />
+                }
+                @if (backendEnabled) {
+                  <app-booking-delivery [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
+                  <app-booking-recovery [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
+                  <app-booking-extra-charges [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" />
                 }
                 @if (backendEnabled && booking.status === 'Trip Started' && mySide(booking) === 'owner') {
                   <button type="button" class="btn btn-outline btn-sm" [disabled]="booking.lifecycle?.trip?.blocked_by_dispute" (click)="openAddMilestone(booking)">{{ 'bookings.settlement.addMidTrip' | t }}</button>
@@ -255,12 +260,12 @@
                         <span>Track Assigned Vehicle</span>
                       </button>
                     }
-                    @if (mySide(booking) === 'counterparty') {
+                    @if (mySide(booking) === 'counterparty' && !booking.structuredDelivery) {
                       <button type="button" class="btn btn-primary btn-sm workflow-action-button" style="margin-top:8px;" [disabled]="isWorkflowActionPending(booking.id, 'complete-trip') || booking.lifecycle?.trip?.blocked_by_dispute" [attr.aria-busy]="isWorkflowActionPending(booking.id, 'complete-trip')" (click)="completeTrip(booking.id)">
                         @if (isWorkflowActionPending(booking.id, 'complete-trip')) { <span class="button-loader" aria-hidden="true"></span><span>Completing…</span> } @else { <span>{{ 'bookings.trip.complete' | t }}</span> }
                       </button>
                     }
-                    @if (mySide(booking) === 'owner') { <p style="font-size:12px;color:var(--color-text-muted);margin-top:8px;">Settlement can be prepared after the fleet owner marks the trip completed.</p> }
+                    @if (mySide(booking) === 'owner') { <p style="font-size:12px;color:var(--color-text-muted);margin-top:8px;">{{ booking.structuredDelivery ? 'Review actual quantities in Delivery receipts. Cargo exceptions require admin review.' : 'Settlement can be prepared after the fleet owner marks the trip completed.' }}</p> }
                   </div>
                 }
 
@@ -294,7 +299,7 @@
                         <p style="font-size:12px;color:var(--color-danger);margin:10px 0 0;">{{ pod.reviewNote || 'The shipper requested a corrected POD.' }}</p>
                         <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" (click)="openPodUpload(booking)">Upload corrected POD</button>
                       } @else if (pod.status === 'Approved') {
-                        <p style="font-size:12px;color:var(--color-success);margin:10px 0 0;">POD approved@if (pod.reviewedAt) { · {{ pod.reviewedAt }} }. Final settlement can now proceed.</p>
+                        <p style="font-size:12px;color:var(--color-success);margin:10px 0 0;">POD approved@if (pod.reviewedAt) { · {{ pod.reviewedAt }} }. Receipt reporting remains subject to delivery review holds.</p>
                       }
                     } @else if (mySide(booking) === 'counterparty') {
                       <p style="font-size:12px;color:var(--color-text-muted);margin:8px 0 0;">Upload the signed delivery proof for the shipper to review.</p>
@@ -366,7 +371,7 @@
                       }
                       @if (session.role() === 'admin' && dispute.status !== 'Resolved') {
                         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-                          <button type="button" class="btn btn-outline btn-sm" (click)="openDisputeDecision(booking.id)">{{ 'bookings.dispute.recordDecision' | t }}</button>
+                          <button type="button" class="btn btn-outline btn-sm" [hidden]="!!booking.lifecycle?.delivery" (click)="openDisputeDecision(booking.id)">{{ 'bookings.dispute.recordDecision' | t }}</button>
                         </div>
                       }
                     </div>

@@ -4,8 +4,9 @@ import { ApiClientService } from './api-client.service';
 
 export const SHIPPER_TRIP_STAGES = ['awaiting', 'planned', 'active', 'delivered', 'paused', 'cancelled', 'other'] as const;
 export type ShipperTripStage = typeof SHIPPER_TRIP_STAGES[number];
-export type TripPodStatus = 'not_submitted' | 'pending_approval' | 'approved' | 'rejected';
+export type TripPodStatus = 'not_submitted' | 'pending_approval' | 'approved' | 'approved_with_exceptions' | 'under_exception_review' | 'rejected';
 export interface ShipperTripRow {
+  delivery?: import('./api-delivery.service').DeliverySummary | null;
   uuid: string; reference: string; load_uuid: string | null; load_reference: string | null;
   pickup_city: string | null; drop_city: string | null; material: string | null; pickup_date: string | null;
   status: string; stage: ShipperTripStage; vehicle: string | null; driver: string | null;
