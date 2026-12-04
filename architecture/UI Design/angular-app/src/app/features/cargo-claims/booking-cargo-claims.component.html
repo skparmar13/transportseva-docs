@@ -1,0 +1,66 @@
+<section class="consignment" data-cargo-claims [attr.aria-busy]="!!busy()">
+  <div class="heading"><h2>{{ tr('Cargo loss and compensation','माल हानि और मुआवज़ा') }}</h2><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="load()">{{ tr('Refresh cargo claims','माल दावे रीफ़्रेश करें') }}</button></div>
+  @if(busy()){<p role="status"><span class="spinner"></span>{{ tr('Processing…','प्रक्रिया जारी…') }}</p>}
+  @if(error()){<p class="error" role="alert">{{ error() }}</p>}@if(notice()){<p class="success" role="status">{{ notice() }}</p>}
+  @if(view();as v){
+    <p class="hint">{{ tr('Link a loss estimate to acknowledged cargo evidence. The carrier records its position; an independent admin reviews both parties. A decision is not proof of payment or a tax credit note.','हानि का अनुमान स्वीकृत माल प्रमाण से जोड़ें। वाहक अपनी स्थिति दर्ज करता है; स्वतंत्र एडमिन दोनों पक्षों की समीक्षा करता है। निर्णय भुगतान या कर क्रेडिट नोट का प्रमाण नहीं है।') }}</p>
+    <div class="grid" data-cargo-financial-totals>
+      <p>{{ tr('Original agreed freight','मूल सहमत भाड़ा') }}: <b>{{ money(v.original_freight) }}</b></p>
+      <p>{{ tr('Approved freight offsets','स्वीकृत भाड़ा समायोजन') }}: <b data-cargo-offset>{{ money(v.summary.approved_offset) }}</b></p>
+      <p>{{ tr('Separate compensation awarded; payment not recorded','अलग मुआवज़ा स्वीकृत; भुगतान दर्ज नहीं') }}: <b data-cargo-compensation>{{ money(v.summary.separate_compensation) }}</b></p>
+    </div>
+    @if(v.summary.pending){<p class="error" data-cargo-hold role="status">{{ tr('A cargo financial claim is under review. New freight payment reports are held; existing receipts remain unchanged.','माल का वित्तीय दावा समीक्षाधीन है। नए भाड़ा भुगतान की रिपोर्ट रुकी है; पुरानी रसीदें अपरिवर्तित हैं।') }}</p>}
+    @if(v.can_submit&&availableSources().length&&!mode){<button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()" (click)="begin('create')">{{ tr('Submit cargo financial claim','माल का वित्तीय दावा दर्ज करें') }}</button>}
+    @if(!v.sources.length){<p>{{ tr('Financial claims become available after damage/shortage is acknowledged or a later exception is confirmed by admin.','क्षति/कमी स्वीकार होने या बाद के अपवाद की एडमिन पुष्टि पर वित्तीय दावा उपलब्ध होगा।') }}</p>}
+    @for(r of v.rows;track r.uuid){
+      <article class="history" [attr.data-cargo-claim]="r.uuid">
+        <h3>{{ r.reference }} · {{ label(r.status) }}</h3><p>{{ label(r.settlement_mode) }} · {{ tr('Requested','माँगी गई') }} {{ money(r.requested_amount) }} · {{ dateTime(r.submitted_at) }}</p>
+        <p>{{ tr('Linked delivery record','जुड़ा डिलीवरी रिकॉर्ड') }} #{{ r.source.sequence }} · {{ r.source.reference }} · {{ tr('Damaged / short','क्षतिग्रस्त / कम') }} {{ r.source.damaged }} / {{ r.source.short }} {{ r.source.unit }} · LR/GR {{ r.source.consignment.number }} v{{ r.source.consignment.version }}</p>
+        <p>{{ r.reason }}</p>@if(r.supersedes_uuid){<p class="hint">{{ tr('Linked correction; earlier claim and positions retained.','जुड़ा सुधार; पुराना दावा और पक्षों की स्थिति सुरक्षित हैं।') }}</p>}
+        <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!r.evidence_available" (click)="download(r)">@if(busy()==='file:'+r.uuid){<span class="spinner"></span>}{{ tr('Download loss evidence','हानि प्रमाण डाउनलोड करें') }}</button>
+        @if(r.response;as response){<p data-cargo-response><b>{{ tr('Carrier position','वाहक की स्थिति') }}: {{ label(response.position) }}</b> · {{ dateTime(response.recorded_at) }}<br>{{ response.note }}@if(response.offset_consent){<br>{{ tr('Carrier explicitly accepted this exact freight offset.','वाहक ने सटीक भाड़ा समायोजन स्पष्ट स्वीकार किया।') }}}</p>}
+        @if(r.decision;as d){<p data-cargo-decision><b>{{ label(d.outcome) }} · {{ money(d.amount) }}</b> · {{ dateTime(d.recorded_at) }}<br>{{ d.review_reference }} · {{ d.summary }}</p>}
+        @if(r.withdrawal_note){<p>{{ r.withdrawal_note }}</p>}
+        <div class="actions">
+          @if(v.side==='provider'&&r.status==='submitted'){<button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('respond',r)">{{ tr('Record carrier position','वाहक की स्थिति दर्ज करें') }}</button>}
+          @if(v.side==='owner'&&(r.status==='submitted'||r.status==='responded')){<button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('withdraw',r)">{{ tr('Withdraw financial claim','वित्तीय दावा वापस लें') }}</button>}
+          @if(v.can_admin&&(r.status==='submitted'||r.status==='responded')){<button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('admin',r)">{{ tr('Record compensation decision','मुआवज़े का निर्णय दर्ज करें') }}</button>}
+        </div>
+      </article>
+    }@empty{<p>{{ tr('No cargo financial claims recorded.','कोई माल वित्तीय दावा दर्ज नहीं है।') }}</p>}
+    @if(v.last_page>1){<div class="actions"><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||v.page<=1" (click)="load(v.page-1)">{{ tr('Previous claims','पिछले दावे') }}</button><span>{{ v.page }} / {{ v.last_page }}</span><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||v.page>=v.last_page" (click)="load(v.page+1)">{{ tr('Next claims','अगले दावे') }}</button></div>}
+    @if(mode){
+      <form (ngSubmit)="submit()" #claimForm="ngForm" data-cargo-form><fieldset [disabled]="!!busy()">
+        @if(mode==='create'){
+          <h3>{{ tr('Document the requested loss resolution','माँगी गई हानि निपटान राशि दर्ज करें') }}</h3>
+          <label>{{ tr('Delivery exception record','डिलीवरी अपवाद रिकॉर्ड') }}<select class="input" aria-label="Delivery exception record" name="cargo-source" [(ngModel)]="form['delivery_record_uuid']" (ngModelChange)="sourceChanged()" required><option value="">{{ tr('Select evidence','प्रमाण चुनें') }}</option>@for(s of availableSources();track s.uuid){<option [value]="s.uuid">#{{ s.sequence }} {{ s.reference }} · {{ s.damaged }} / {{ s.short }} {{ s.unit }}</option>}</select></label>
+          <label>{{ tr('Claim reference','दावा संदर्भ') }}<input class="input" name="cargo-reference" [(ngModel)]="form['reference']" minlength="2" maxlength="100" required></label>
+          <label>{{ tr('Requested compensation (₹)','माँगा गया मुआवज़ा (₹)') }}<input class="input" type="number" name="cargo-amount" [(ngModel)]="form['amount']" min="0.01" max="99999999.99" step="0.01" required></label>
+          <label>{{ tr('Requested settlement method','माँगा गया निपटान तरीका') }}<select class="input" name="cargo-mode" aria-label="Requested settlement method" [(ngModel)]="form['settlement_mode']" required><option value="separate_compensation">{{ tr('Separate compensation; freight unchanged','अलग मुआवज़ा; भाड़ा अपरिवर्तित') }}</option><option value="freight_offset">{{ tr('Explicitly agreed freight offset','स्पष्ट सहमति वाला भाड़ा समायोजन') }}</option></select></label>
+          <p class="hint">{{ tr('A freight offset needs the carrier’s explicit consent, completed exception review and admin approval, capped by unreserved unpaid freight. A disputed or changed offset requires a corrected claim.','भाड़ा समायोजन हेतु वाहक की स्पष्ट सहमति, पूर्ण अपवाद समीक्षा और एडमिन मंजूरी चाहिए। सीमा बिना आरक्षण वाला बकाया भाड़ा है। विवादित या बदली राशि हेतु सुधारा दावा दें।') }}</p>
+          <label>{{ tr('Loss calculation and supporting explanation','हानि की गणना और स्पष्टीकरण') }}<textarea class="input" name="cargo-reason" [(ngModel)]="form['reason']" minlength="10" maxlength="2000" required></textarea></label>
+          <label>{{ tr('Loss evidence PDF/JPG/PNG, up to 5 MB','हानि प्रमाण PDF/JPG/PNG, अधिकतम 5 MB') }}<input type="file" name="cargo-evidence" accept="application/pdf,image/png,image/jpeg" (change)="choose($event)" required></label>
+          <label><input type="checkbox" name="cargo-attested" [(ngModel)]="form['attested']" required>{{ tr('I request this exact amount and method, with supporting evidence. This does not authorise an automatic deduction or confirm payment.','मैं प्रमाण सहित यही राशि और तरीका माँगता/माँगती हूँ। इससे स्वतः कटौती या भुगतान पुष्टि नहीं होती।') }}</label>
+        }@else if(mode==='respond'){
+          <h3>{{ tr('Carrier position on the exact claim','सटीक दावे पर वाहक की स्थिति') }}</h3>
+          <p>{{ money(selected!.requested_amount) }} · {{ label(selected!.settlement_mode) }}</p>
+          <label>{{ tr('Carrier position','वाहक की स्थिति') }}<select class="input" name="cargo-position" aria-label="Carrier position" [(ngModel)]="form['position']" required><option value="">{{ tr('Select position','स्थिति चुनें') }}</option><option value="accepted">{{ tr('Accept exact claim','सटीक दावा स्वीकार करें') }}</option><option value="disputed">{{ tr('Dispute claim','दावा विवादित करें') }}</option></select></label>
+          @if(form['position']==='accepted'&&selected?.settlement_mode==='freight_offset'){<label><input type="checkbox" name="cargo-offset-consent" [(ngModel)]="form['offset_consent']" required>{{ tr('I explicitly accept this exact amount as an offset against unpaid freight, subject to admin approval.','मैं एडमिन मंजूरी के अधीन यही राशि बकाया भाड़े से समायोजित करने हेतु स्पष्ट सहमति देता/देती हूँ।') }}</label>}
+          <label>{{ tr('Carrier explanation','वाहक का स्पष्टीकरण') }}<textarea class="input" name="cargo-response-note" [(ngModel)]="form['note']" minlength="10" maxlength="2000" required></textarea></label>
+        }@else if(mode==='withdraw'){
+          <h3>{{ tr('Withdraw this pending financial claim','लंबित वित्तीय दावा वापस लें') }}</h3><label>{{ tr('Withdrawal reason','वापस लेने का कारण') }}<textarea class="input" name="cargo-withdraw-note" [(ngModel)]="form['note']" minlength="10" maxlength="2000" required></textarea></label>
+        }@else{
+          <h3>{{ tr('Independent compensation decision','स्वतंत्र मुआवज़ा निर्णय') }}</h3>
+          <p>{{ tr('Resolve operational delivery review first. This decision preserves original freight/fees and never records money received.','पहले परिचालन डिलीवरी समीक्षा निपटाएँ। इस निर्णय में मूल भाड़ा/शुल्क सुरक्षित हैं और धन प्राप्ति दर्ज नहीं होती।') }}</p>
+          <label>{{ tr('Financial outcome','वित्तीय परिणाम') }}<select class="input" name="cargo-outcome" aria-label="Financial outcome" [(ngModel)]="form['outcome']" (ngModelChange)="outcomeChanged()" required><option value="">{{ tr('Select decision','निर्णय चुनें') }}</option><option value="approved" [disabled]="selected?.status!=='responded'">{{ tr('Approve compensation','मुआवज़ा स्वीकृत करें') }}</option><option value="rejected">{{ tr('Reject claim','दावा अस्वीकार करें') }}</option></select></label>
+          <label>{{ tr('Awarded amount (₹)','स्वीकृत राशि (₹)') }}<input class="input" type="number" name="cargo-award" [(ngModel)]="form['amount']" [readOnly]="selected?.settlement_mode==='freight_offset'||form['outcome']==='rejected'" min="0" [max]="selected!.requested_amount" step="0.01" required></label>
+          <label>{{ tr('Phone review / case reference','फोन समीक्षा / मामला संदर्भ') }}<input class="input" name="cargo-review-reference" [(ngModel)]="form['review_reference']" minlength="3" maxlength="160" required></label>
+          <label>{{ tr('Evidence, both party positions and decision reason','प्रमाण, दोनों पक्षों की स्थिति और निर्णय का कारण') }}<textarea class="input" name="cargo-review-summary" [(ngModel)]="form['summary']" minlength="10" maxlength="2000" required></textarea></label>
+          <label><input type="checkbox" name="cargo-review-attested" [(ngModel)]="form['review_attested']" required>{{ tr('I contacted both parties and reviewed evidence, prior claims and any insurance/recovery information before this decision.','मैंने दोनों पक्षों से संपर्क कर प्रमाण, पूर्व दावे और उपलब्ध बीमा/वसूली जानकारी की समीक्षा की।') }}</label>
+          <label><input type="checkbox" name="cargo-original-ack" [(ngModel)]="form['original_freight_unchanged']" required>{{ tr('Original freight, fees, cargo quantities and receipts remain unchanged. Separate awards are not paid; approved offsets are not receipts.','मूल भाड़ा, शुल्क, माल मात्रा और रसीदें अपरिवर्तित हैं। अलग मुआवज़े का भुगतान नहीं हुआ; समायोजन रसीद नहीं है।') }}</label>
+        }
+        <div class="actions"><button type="button" class="btn btn-outline" (click)="mode=null">{{ tr('Cancel','रद्द करें') }}</button><button type="submit" class="btn btn-primary" [disabled]="claimForm.invalid||(mode==='create'&&!file)">@if(busy()&&busy()!=='load'){<span class="spinner"></span>}{{ mode==='create'?tr('Submit claim for review','दावा समीक्षा हेतु भेजें'):mode==='respond'?tr('Save carrier position','वाहक की स्थिति सहेजें'):mode==='withdraw'?tr('Confirm withdrawal','वापसी की पुष्टि करें'):tr('Save compensation decision','मुआवज़ा निर्णय सहेजें') }}</button></div>
+      </fieldset></form>
+    }
+  }
+</section>

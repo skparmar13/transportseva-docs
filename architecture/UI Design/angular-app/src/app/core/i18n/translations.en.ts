@@ -936,6 +936,7 @@ export const EN: Record<string, string> = {
   'nav.roleTag.admin': 'Super Admin Portal',
   'nav.roleTag.platformStaff': 'Platform Staff Portal',
   'nav.staffAccess': 'Staff Access',
+  'nav.receiptReviews': 'Disputed Receipt Reviews',
   'nav.bankReviews': 'Recipient Bank Reviews',
   'nav.roleTag.shipper': 'Shipper Portal',
   'nav.roleTag.transporter': 'Transporter Portal',

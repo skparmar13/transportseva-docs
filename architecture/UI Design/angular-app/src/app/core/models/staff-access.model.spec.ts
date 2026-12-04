@@ -6,6 +6,13 @@ describe('Staff capability navigation', () => {
   const access: StaffAccess = { enforced: true, ready: true, role_code: 'OPERATIONS_MANAGER', role_name: 'Operations Manager',
     permissions: ['marketplace.reviews.view', 'admin.audit.view'], routes: ['access', 'notifications', 'reviews', 'audit'], blocked_reason: null };
   afterEach(() => localStorage.clear());
+  it('requires independent receipt-review grants even with general enforcement disabled',()=>{
+    const review={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['receipt-reviews'],permissions:['marketplace.receipts.resolve','marketplace.disputes.resolve','marketplace.bookings.view']};
+    expect(staffRouteAllowed(review,'receipt-reviews')).toBeTrue();
+    expect(staffRouteAllowed({...review,permissions:['marketplace.receipts.resolve']},'receipt-reviews')).toBeFalse();
+    expect(staffRouteAllowed({...review,role_code:'FINANCE_MANAGER'},'receipt-reviews')).toBeFalse();
+    expect(staffRouteAllowed(undefined,'receipt-reviews')).toBeFalse();
+  });
   it('requires explicit Super Admin bank-review access even when general enforcement is off', () => {
     const bank = { ...access, enforced: false, role_code: 'SUPER_ADMIN', routes: ['bank-reviews'], permissions: ['recipient.bank.review'] };
     expect(staffRouteAllowed(bank, 'bank-reviews')).toBeTrue();

@@ -48,12 +48,15 @@ does not grant access to the parties' receipt ledger.
 ## Balance and workflow rules
 
 ```text
-Confirmed unpaid = gross freight − recipient-confirmed receipts
-Available for another report = gross freight − confirmed − pending/disputed
+Confirmed received = recipient-confirmed receipts + admin-verified receipt amounts
+Confirmed unpaid = gross freight − confirmed received − approved cargo offsets
+Available for another report = confirmed unpaid − pending reports − unresolved disputed reservations
 ```
 
-Amounts awaiting confirmation or disputed remain reserved. Only recipient
-confirmation reduces confirmed unpaid. Partial reports are allowed; duplicate
+Amounts awaiting confirmation or unresolved disputes remain reserved. Recipient
+confirmation and independent admin findings record separate kinds of receipt
+evidence. Explicitly approved cargo offsets reduce
+the unpaid obligation separately and never become receipt amounts. Partial reports are allowed; duplicate
 references/request keys, conflicting retries and excess amounts are rejected.
 Booking row locks serialize report decisions; database unique constraints
 protect reference/request identities. This is not proof of bank settlement.
@@ -97,13 +100,84 @@ reviewed migration/configuration and explicit grants; do not copy QA bank record
 
 ## Remaining boundaries
 
+### Cargo financial resolution — 03/12/2026
+
+The booking now supports financial claims linked to acknowledged damage/shortage
+or an admin-confirmed post-delivery exception. The owner requests an exact amount
+and settlement method with private evidence; the carrier accepts or disputes it.
+An independent authorised admin reviews the case and records an immutable
+outcome. Claims may be withdrawn or corrected through linked new records.
+
+Separate compensation awards do not reduce freight and remain unpaid until
+separate settlement evidence is implemented/recorded. A freight offset requires
+the exact amount requested by the owner and explicitly accepted by the carrier,
+a completed exceptional delivery, and admin approval. It is capped by the
+unreserved unpaid freight after prior receipts and offsets. Original gross
+freight, party fees, POD quantities and receipts remain unchanged. A disputed or
+changed offset cannot be forced through; it needs rejection and a linked revised
+claim. Admin can reject an unanswered claim without inventing carrier consent.
+
+Pending cargo financial claims hold direct-payment actions. Resolving an
+operational delivery review does not silently clear an unresolved financial
+claim. The lifecycle distinguishes actual confirmed receipts from a balance
+satisfied with an approved adjustment. Financial decisions are not tax credit
+notes, bank transfers, insurance payouts or proof of legal liability.
+
+The dedicated `marketplace.cargo.resolve` capability requires existing
+independent dispute-review scope. It was granted to the existing local mapped
+Super Admin only; generic Finance screens and deployment enforcement defaults
+were not enabled. Other deployments need reviewed migration/configuration and
+explicit grants. No original marketplace user, bank version or staff membership
+was changed. See the [03/12 execution report](../e2e/CARGO_FINANCIAL_CLAIMS_RUN_2026-12-03.json).
+
+### Outstanding integrations and administration
+
 - Manual review needs genuine supporting evidence for genuine accounts. The
   retained QA account and review evidence are explicitly synthetic.
 - Freight reports are party attestations; they do not establish receipt of
   platform fees or execution of token refunds.
-- A disputed receipt remains reserved. Admin adjudication that amends/releases
-  a disputed receipt reservation is not implemented in this patch. Do not work
-  around it by changing references or editing database statuses; a separately
-  authorized resolution workflow is required.
+- Final receipt findings have no reversal workflow in this feature. Extra-charge
+  receipt disputes need a separate adjudication workflow. Do not work around
+  either boundary by editing retained records or reusing transfer references.
 - There is no automatic payout, bank-verification integration or platform-fee
   collection implementation in this feature.
+
+### Disputed direct-freight receipt adjudication — 04/12/2026
+
+The dedicated **Disputed Receipt Reviews** queue opens the exact booking and
+receipt, including cases without a separate general booking dispute. Actual
+payers and recipients may append relevant redacted PDF/JPG/PNG evidence. An
+independent reviewer needs `marketplace.receipts.resolve`, existing booking and
+dispute-review authority, current password, supporting evidence, a documented
+finding and an attestation that both parties were contacted.
+
+The reviewer records received in full, partly received, or not received. A
+separate immutable decision records the received and released amounts; original
+receipt amount, reference, dispute and party evidence remain intact. Admin
+verified amounts reduce unpaid freight but never appear as recipient
+confirmations. Unreceived amounts release their reservation, without implying a
+refund. The original transfer reference remains unavailable for reuse across
+freight and extra charges. Linked corrected reports require a fresh reference,
+current reviewed bank instructions, available balance and restored milestone
+capacity. Corrections cannot consume the released amount twice.
+
+Adjudicated loading advances count towards an agreed advance-before-dispatch
+condition; unresolved or partially verified insufficient advances still block
+departure. Booking row locks, request identities, evidence fingerprints and
+file hashes protect decisions. Stale evidence requires refresh and a fresh
+review. Findings can record historical facts during cancellation or cargo holds
+without removing those holds or releasing operational actions.
+
+Private evidence downloads and reference reveals require the same case scope.
+References are masked by default; password-and-reason reveals expire after 60
+seconds and are cleared on navigation/action. Bell links target the exact
+booking and receipt and contain no full reference or account number.
+
+Three additive tables retain evidence, resolutions and correction links:
+`direct_receipt_evidence`, `direct_receipt_resolutions`, and
+`direct_receipt_corrections`. Notes, source snapshots and review references are
+encrypted; proof files remain private. The permission was activated only for the
+existing local mapped Super Admin. Staff memberships, generic Finance access
+and other-deployment enforcement defaults are unchanged. Manual findings do not
+independently verify bank settlement or execute transfers/refunds. See the
+[04/12 receipt-review report](../e2e/RECEIPT_ADJUDICATION_RUN_2026-12-04.json).

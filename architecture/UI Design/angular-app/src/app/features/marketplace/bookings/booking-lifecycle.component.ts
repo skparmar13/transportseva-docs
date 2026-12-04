@@ -20,7 +20,7 @@ export class BookingLifecycleComponent {
       not_uploaded: ['Not uploaded', 'अपलोड नहीं हुआ'], pending_approval: ['Approval pending', 'स्वीकृति लंबित'], approved: ['Approved', 'स्वीकृत'], rejected: ['Correction required', 'सुधार आवश्यक'],
       unconfigured: ['Instructions unavailable', 'निर्देश उपलब्ध नहीं'], needs_review: ['Reconciliation required', 'मिलान आवश्यक'],
       not_recorded: ['No confirmed receipts', 'पुष्ट प्राप्ति नहीं'], partially_confirmed: ['Partially confirmed', 'आंशिक प्राप्ति पुष्ट'],
-      awaiting_confirmation: ['Recipient confirmation pending', 'प्राप्तकर्ता की पुष्टि लंबित'], disputed: ['Receipt disputed', 'प्राप्ति विवादित'], fully_confirmed: ['Freight fully confirmed', 'पूरा भाड़ा पुष्ट'],
+      awaiting_confirmation: ['Recipient confirmation pending', 'प्राप्तकर्ता की पुष्टि लंबित'], disputed: ['Receipt disputed', 'प्राप्ति विवादित'], satisfied_with_adjustment: ['Freight satisfied with approved offset; money receipts shown separately','स्वीकृत समायोजन सहित भाड़ा पूरा; धन प्राप्ति अलग दिखाई गई'], fully_confirmed: ['Freight fully confirmed', 'पूरा भाड़ा पुष्ट'],
       collection_not_recorded: ['Collection not recorded', 'वसूली दर्ज नहीं'], no_fee: ['No fee', 'कोई शुल्क नहीं'],
       paid: ['Paid', 'भुगतान किया'], not_ordered: ['No token order', 'टोकन ऑर्डर नहीं'], awaiting_payment: ['Payment pending', 'भुगतान लंबित'],
       refund_pending: ['Refund pending', 'रिफंड लंबित'], refunded: ['Refund recorded', 'रिफंड दर्ज'], forfeiture_pending: ['Forfeiture pending', 'जब्ती लंबित'], forfeited: ['Forfeiture recorded', 'जब्ती दर्ज'],

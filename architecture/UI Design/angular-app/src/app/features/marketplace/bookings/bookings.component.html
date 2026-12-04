@@ -66,11 +66,13 @@
                 }
                 @if (backendEnabled && session.role() !== 'admin') {
                   <app-booking-commercial-terms [bookingUuid]="booking.id" [loadPath]="[session.portal().basePath, 'load-board', booking.loadId]" (changed)="retryBookings()" />
-                  <app-booking-direct-payments [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.loadingConfirmedAt ?? '') + '|' + (booking.pod?.status ?? '') + '|' + booking.settlementPlan.length" (managed)="directState(booking.id, $event)" (lifecycleChange)="updateLifecycle(booking.id, $event)" />
+                  <app-booking-direct-payments [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.loadingConfirmedAt ?? '') + '|' + (booking.pod?.status ?? '') + '|' + booking.settlementPlan.length + '|' + (cargoRevision()[booking.id] ?? 0) + '|' + (receiptRevision()[booking.id] ?? 0)" [correction]="receiptCorrections()[booking.id] ?? null" (managed)="directState(booking.id, $event)" (lifecycleChange)="updateLifecycle(booking.id, $event)" />
                 }
                 @if (backendEnabled) {
-                  <app-booking-delivery [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
-                  <app-booking-recovery [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
+                  <app-receipt-adjudication [bookingUuid]="booking.id" [selectedReceipt]="focusedReceiptId()" [revision]="booking.status + '|' + (booking.dispute?.status ?? '')" (changed)="receiptReviewChanged(booking.id)" (correct)="correctReceipt(booking.id,$event)" />
+                    <app-booking-delivery [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
+                  <app-booking-cargo-claims [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="cargoChanged(booking.id)" />
+                    <app-booking-recovery [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
                   <app-booking-extra-charges [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" />
                 }
                 @if (backendEnabled && booking.status === 'Trip Started' && mySide(booking) === 'owner') {

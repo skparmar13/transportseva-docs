@@ -13,6 +13,7 @@ export type ReceiptMilestone = 'loading_advance' | 'mid_trip' | 'final';
 export interface DirectReceipt {
   uuid: string; milestone: ReceiptMilestone; milestone_uuid: string | null; amount: string;
   transfer_date: string; reference: string; status: 'reported_by_payer' | 'confirmed_received' | 'disputed';
+  resolution?:import('./api-receipt-adjudication.service').ReceiptResolutionView|null; corrects_receipt_uuid?:string|null; correction_available?:number;
   decision_note: string | null; decided_at: string | null; created_at: string; account_mask: string; bank_version: number;
 }
 export interface DirectPaymentView {
@@ -20,11 +21,11 @@ export interface DirectPaymentView {
   booking_uuid: string; booking_reference: string; side: 'payer' | 'recipient'; eligible: boolean;
   allocation: 'gross' | 'net' | 'unconfigured'; bank: RecipientBank | null;
   instruction: { version: number; bank_uuid: string; bank_version: number; current: boolean; acknowledged_at: string } | null;
-  amounts: { recipient_basis: number; confirmed_received: number; awaiting_or_disputed: number; confirmed_unpaid: number; available_to_report: number; owner_fee: number; provider_fee: number };
+  amounts: { recipient_confirmed?:number; admin_verified?:number; released_by_review?:number; cargo_offset?: number; adjusted_basis?: number; recipient_basis: number; confirmed_received: number; awaiting_or_disputed: number; confirmed_unpaid: number; available_to_report: number; owner_fee: number; provider_fee: number };
   milestones: { uuid: string; amount: number; trigger: string }[]; allowed_milestones: ReceiptMilestone[];
   receipts: DirectReceipt[]; receipt_page: { current_page: number; last_page: number; total: number };
 }
-export interface ReceiptReport { amount: string; transfer_date: string; reference: string; milestone: ReceiptMilestone; milestone_uuid?: string; instruction_version: number; request_uuid: string }
+export interface ReceiptReport { corrects_receipt_uuid?:string; amount: string; transfer_date: string; reference: string; milestone: ReceiptMilestone; milestone_uuid?: string; instruction_version: number; request_uuid: string }
 export interface BankReviewRow { account: RecipientBank & { evidence_reference?: string | null; reviewed_by_uuid?: string | null }; provider: { name: string; email: string } }
 @Injectable({ providedIn: 'root' })
 export class ApiRecipientPaymentService {

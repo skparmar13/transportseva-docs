@@ -1,0 +1,774 @@
+{
+  "date": "03/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Cargo-claim financial resolution and explicitly agreed freight offsets",
+  "status": "Implemented and locally verified",
+  "design": [
+    "A booking owner can submit a monetary loss estimate only against its own acknowledged damage/shortage receipt or an admin-confirmed post-delivery exception. Supporting PDF/JPG/PNG evidence, reference, reason, exact requested amount/method and declaration are required.",
+    "The booked carrier records acceptance or dispute. A freight offset requires explicit consent to the exact requested amount. An independent administrator records the final award/rejection after reviewing both positions, evidence, prior claims and any available insurance/recovery information.",
+    "Separate compensation may be awarded at a positive amount up to the claim after a recorded carrier position, including a disputed position. It remains an unpaid obligation; this feature does not transfer or confirm compensation money.",
+    "A freight offset requires a completed exceptional delivery, gross direct-payment policy, the exact amount requested by the owner and explicitly accepted by the carrier, and independent admin approval. The amount cannot exceed freight not already confirmed, reported/disputed/reserved or offset.",
+    "Original gross freight, platform fees, LR/GR quantities, POD evidence and money receipts are retained. An approved offset is a separate adjustment: unpaid = original gross freight minus confirmed receipts minus approved offsets. Available for a new report also subtracts pending/disputed receipt reservations.",
+    "The lifecycle distinguishes satisfied_with_adjustment from fully_confirmed money. A 2000 offset plus a 15000 confirmed synthetic receipt satisfies 17000 freight while reporting only 15000 money received.",
+    "Pending financial claims hold direct-payment actions. Resolving operational POD review does not remove an unresolved financial claim. Admin financial awards cannot bypass unresolved operational delivery/dispute review.",
+    "Admin may reject an unanswered claim after documented review, without inventing carrier acceptance. A positive award requires the recorded carrier position; an offset additionally requires exact consent. A changed/disputed offset must be rejected and resubmitted as a linked corrected claim.",
+    "Owner withdrawal/rejection preserves original evidence and positions. Corrections link the latest rejected/withdrawn claim. One active/approved financial claim per source prevents duplicate awards; final outcomes and source evidence cannot be edited or deleted through these models/endpoints.",
+    "Booking locks, immutable positions/decisions, unique request keys, stale claim/delivery versions, exact source fingerprints, file hash checks and atomic notifications protect the financial writes. Cross-user version changes refresh dependent payment balances without inventing new receipts.",
+    "Claim evidence is private to the actual booking parties and independent authorised cargo reviewers. Bell notifications point to the exact booking and omit account numbers, transfer references and file paths."
+  ],
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "role": "Shipper / claimant",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / carrier",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / negative privacy checks",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "Existing Super Admin / financial review",
+        "email": "admin@test.local"
+      }
+    ],
+    "passwords": "Existing QA credentials reused; no passwords or marketplace identities were changed.",
+    "role_pairs_tested": [
+      "Shipper → Truck Owner",
+      "Shipper → Transporter",
+      "Transporter → Truck Owner",
+      "Transporter → Transporter"
+    ]
+  },
+  "flow": [
+    {
+      "scenario": "Bilateral offset and direct receipt balance",
+      "steps": [
+        "Fresh load/application/booking → bilateral commercial agreement → mock tokens → reviewed synthetic fleet → LR → confirmed loading → visible Start Trip",
+        "98 received including 3 damaged, plus 2 short → owner acknowledgement → admin operational closure",
+        "Owner requests 2000 freight offset → carrier explicitly accepts → independent admin approves",
+        "16000 report is rejected against the adjusted 15000 available balance",
+        "Synthetic 15000 direct-transfer report → carrier confirms in Chrome"
+      ],
+      "result": "Original freight 17000; approved offset 2000; actual recorded synthetic receipt 15000; remaining freight 0; fees unchanged."
+    },
+    {
+      "scenario": "Disputed separate compensation",
+      "steps": [
+        "Fresh booking and acknowledged exceptional POD",
+        "Owner claims 2500 separate compensation → carrier disputes",
+        "Admin awards 1500.25 after simulated phone/evidence review"
+      ],
+      "result": "Compensation award 1500.25 is unpaid; freight remains 17000 due with zero confirmed receipts and zero offsets."
+    },
+    {
+      "scenario": "Rejected offset, linked correction and withdrawal",
+      "steps": [
+        "Fresh booking and acknowledged exceptional POD",
+        "Carrier disputes a 2000 offset → forced approval is rejected → admin rejects claim with zero award",
+        "Linked 750 separate claim → carrier responds → owner withdraws with reason",
+        "Linked 500 separate claim → carrier responds → admin approves",
+        "Foreign carrier denied case/evidence access → owner downloads evidence → bell opens exact booking"
+      ],
+      "result": "Three claims retain rejected/withdrawn/approved history. Separate award 500; freight remains 17000; no fake receipt or automatic deduction."
+    }
+  ],
+  "bookings": {
+    "offset": {
+      "load_id": "LD-000070",
+      "booking_id": "TS-KRUPD2HCH5",
+      "booking_uuid": "ac28b842-6e5c-4c41-b763-3f12a49fdf43",
+      "status": "completed",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "cargo_summary": {
+        "version": 3,
+        "pending": 0,
+        "approved_offset": 2000,
+        "separate_compensation": 0
+      },
+      "ledger_minor_units": {
+        "basis": 1700000,
+        "cargo_offset": 200000,
+        "adjusted_basis": 1500000,
+        "confirmed": 1500000,
+        "reserved": 0,
+        "reported": 0,
+        "disputed": 0,
+        "unpaid": 0,
+        "available": 0
+      },
+      "lifecycle": {
+        "trip": {
+          "status": "delivered_with_exceptions",
+          "blocked_by_dispute": false,
+          "delivered_at": "2026-12-03T16:16:19+00:00"
+        },
+        "pod": {
+          "status": "approved_with_exceptions",
+          "reviewed_at": "2026-12-03T16:16:05+00:00"
+        },
+        "delivery": {
+          "case_uuid": "5f64fc66-0bec-4639-b22e-d20c5971f60a",
+          "version": 4,
+          "quantity_basis": "packages",
+          "unit": "cartons",
+          "expected": 100,
+          "received": 98,
+          "good": 95,
+          "damaged": 3,
+          "short": 2,
+          "remaining": 0,
+          "cancelled": 0,
+          "pending": 0,
+          "has_exception": true,
+          "status": "closed_with_exceptions",
+          "operational_hold": false,
+          "financial_hold": false,
+          "post_delivery_exception": false,
+          "closed_at": "2026-12-03T16:16:19+00:00"
+        },
+        "cargo_claims": {
+          "version": 3,
+          "pending": 0,
+          "approved_offset": 2000,
+          "separate_compensation": 0
+        },
+        "freight": {
+          "cargo_offset": 2000,
+          "adjusted_basis": 15000,
+          "status": "satisfied_with_adjustment",
+          "allocation": "gross",
+          "basis": 17000,
+          "confirmed": 15000,
+          "awaiting_confirmation": 0,
+          "disputed": 0,
+          "unpaid": 0,
+          "available_to_report": 0
+        },
+        "platform_fees": {
+          "owner": {
+            "amount": 1003,
+            "status": "collection_not_recorded"
+          },
+          "provider": {
+            "amount": 1003,
+            "status": "collection_not_recorded"
+          },
+          "admin_decision": "pending"
+        },
+        "tokens": {
+          "owner": {
+            "amount": 1000,
+            "status": "paid",
+            "admin_decision": "pending"
+          },
+          "provider": {
+            "amount": 1000,
+            "status": "paid",
+            "admin_decision": "pending"
+          }
+        },
+        "legacy_settlement": null
+      },
+      "delivery_source": {
+        "uuid": "9c12e0c2-b61c-4bd0-a790-81537ee55041",
+        "received": 98,
+        "damaged": 3,
+        "short": 2,
+        "fingerprint_preserved": true
+      },
+      "claims": [
+        {
+          "uuid": "d518f3a4-de2e-4663-8f17-8a6de872ad62",
+          "reference": "QA-CARGO-claim-LD-000070",
+          "status": "approved",
+          "requested_amount": "2000.00",
+          "settlement_mode": "freight_offset",
+          "awarded_amount": "2000.00",
+          "supersedes_uuid": null
+        }
+      ],
+      "carrier_positions": [
+        {
+          "claim_uuid": "d518f3a4-de2e-4663-8f17-8a6de872ad62",
+          "position": "accepted",
+          "offset_consent": true
+        }
+      ],
+      "admin_decisions": [
+        {
+          "claim_uuid": "d518f3a4-de2e-4663-8f17-8a6de872ad62",
+          "outcome": "approved",
+          "awarded_amount": "2000.00",
+          "review_reference": "QA-SIMULATED-CALL-031226"
+        }
+      ],
+      "freight_receipts": [
+        {
+          "uuid": "b1cf203f-16ff-4601-8199-428262ae60f9",
+          "amount": "15000.00",
+          "status": "confirmed_received"
+        }
+      ],
+      "token_orders": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ]
+    },
+    "separate": {
+      "load_id": "LD-000071",
+      "booking_id": "TS-JH6GUAESED",
+      "booking_uuid": "66fe3b43-183b-4d5d-9ffb-9d93be3e36d3",
+      "status": "completed",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "cargo_summary": {
+        "version": 3,
+        "pending": 0,
+        "approved_offset": 0,
+        "separate_compensation": 1500.25
+      },
+      "ledger_minor_units": {
+        "basis": 1700000,
+        "cargo_offset": 0,
+        "adjusted_basis": 1700000,
+        "confirmed": 0,
+        "reserved": 0,
+        "reported": 0,
+        "disputed": 0,
+        "unpaid": 1700000,
+        "available": 1700000
+      },
+      "lifecycle": {
+        "trip": {
+          "status": "delivered_with_exceptions",
+          "blocked_by_dispute": false,
+          "delivered_at": "2026-12-03T16:19:58+00:00"
+        },
+        "pod": {
+          "status": "approved_with_exceptions",
+          "reviewed_at": "2026-12-03T16:19:46+00:00"
+        },
+        "delivery": {
+          "case_uuid": "d62529cc-052f-43a6-b144-475d4aead0d4",
+          "version": 4,
+          "quantity_basis": "packages",
+          "unit": "cartons",
+          "expected": 100,
+          "received": 98,
+          "good": 95,
+          "damaged": 3,
+          "short": 2,
+          "remaining": 0,
+          "cancelled": 0,
+          "pending": 0,
+          "has_exception": true,
+          "status": "closed_with_exceptions",
+          "operational_hold": false,
+          "financial_hold": false,
+          "post_delivery_exception": false,
+          "closed_at": "2026-12-03T16:19:58+00:00"
+        },
+        "cargo_claims": {
+          "version": 3,
+          "pending": 0,
+          "approved_offset": 0,
+          "separate_compensation": 1500.25
+        },
+        "freight": {
+          "cargo_offset": 0,
+          "adjusted_basis": 17000,
+          "status": "not_recorded",
+          "allocation": "gross",
+          "basis": 17000,
+          "confirmed": 0,
+          "awaiting_confirmation": 0,
+          "disputed": 0,
+          "unpaid": 17000,
+          "available_to_report": 17000
+        },
+        "platform_fees": {
+          "owner": {
+            "amount": 1003,
+            "status": "collection_not_recorded"
+          },
+          "provider": {
+            "amount": 1003,
+            "status": "collection_not_recorded"
+          },
+          "admin_decision": "pending"
+        },
+        "tokens": {
+          "owner": {
+            "amount": 1000,
+            "status": "paid",
+            "admin_decision": "pending"
+          },
+          "provider": {
+            "amount": 1000,
+            "status": "paid",
+            "admin_decision": "pending"
+          }
+        },
+        "legacy_settlement": null
+      },
+      "delivery_source": {
+        "uuid": "57c2a412-c1b6-4866-8cde-a3810c8288c8",
+        "received": 98,
+        "damaged": 3,
+        "short": 2,
+        "fingerprint_preserved": true
+      },
+      "claims": [
+        {
+          "uuid": "b8a2ea13-0a43-4923-81fe-f50fbb95bce9",
+          "reference": "QA-CARGO-claim-LD-000071",
+          "status": "approved",
+          "requested_amount": "2500.00",
+          "settlement_mode": "separate_compensation",
+          "awarded_amount": "1500.25",
+          "supersedes_uuid": null
+        }
+      ],
+      "carrier_positions": [
+        {
+          "claim_uuid": "b8a2ea13-0a43-4923-81fe-f50fbb95bce9",
+          "position": "disputed",
+          "offset_consent": false
+        }
+      ],
+      "admin_decisions": [
+        {
+          "claim_uuid": "b8a2ea13-0a43-4923-81fe-f50fbb95bce9",
+          "outcome": "approved",
+          "awarded_amount": "1500.25",
+          "review_reference": "QA-SIMULATED-CALL-031226"
+        }
+      ],
+      "freight_receipts": [],
+      "token_orders": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ]
+    },
+    "correction": {
+      "load_id": "LD-000072",
+      "booking_id": "TS-FHD0BSV63S",
+      "booking_uuid": "a9c73e97-aa76-4e08-af3b-ffee67fae806",
+      "status": "completed",
+      "gross_freight": 17000,
+      "shipper_fee": 1003,
+      "provider_fee": 1003,
+      "cargo_summary": {
+        "version": 9,
+        "pending": 0,
+        "approved_offset": 0,
+        "separate_compensation": 500
+      },
+      "ledger_minor_units": {
+        "basis": 1700000,
+        "cargo_offset": 0,
+        "adjusted_basis": 1700000,
+        "confirmed": 0,
+        "reserved": 0,
+        "reported": 0,
+        "disputed": 0,
+        "unpaid": 1700000,
+        "available": 1700000
+      },
+      "lifecycle": {
+        "trip": {
+          "status": "delivered_with_exceptions",
+          "blocked_by_dispute": false,
+          "delivered_at": "2026-12-03T16:22:58+00:00"
+        },
+        "pod": {
+          "status": "approved_with_exceptions",
+          "reviewed_at": "2026-12-03T16:22:47+00:00"
+        },
+        "delivery": {
+          "case_uuid": "9d99de1e-6a2d-439d-b993-aacfc235bd48",
+          "version": 4,
+          "quantity_basis": "packages",
+          "unit": "cartons",
+          "expected": 100,
+          "received": 98,
+          "good": 95,
+          "damaged": 3,
+          "short": 2,
+          "remaining": 0,
+          "cancelled": 0,
+          "pending": 0,
+          "has_exception": true,
+          "status": "closed_with_exceptions",
+          "operational_hold": false,
+          "financial_hold": false,
+          "post_delivery_exception": false,
+          "closed_at": "2026-12-03T16:22:58+00:00"
+        },
+        "cargo_claims": {
+          "version": 9,
+          "pending": 0,
+          "approved_offset": 0,
+          "separate_compensation": 500
+        },
+        "freight": {
+          "cargo_offset": 0,
+          "adjusted_basis": 17000,
+          "status": "not_recorded",
+          "allocation": "gross",
+          "basis": 17000,
+          "confirmed": 0,
+          "awaiting_confirmation": 0,
+          "disputed": 0,
+          "unpaid": 17000,
+          "available_to_report": 17000
+        },
+        "platform_fees": {
+          "owner": {
+            "amount": 1003,
+            "status": "collection_not_recorded"
+          },
+          "provider": {
+            "amount": 1003,
+            "status": "collection_not_recorded"
+          },
+          "admin_decision": "pending"
+        },
+        "tokens": {
+          "owner": {
+            "amount": 1000,
+            "status": "paid",
+            "admin_decision": "pending"
+          },
+          "provider": {
+            "amount": 1000,
+            "status": "paid",
+            "admin_decision": "pending"
+          }
+        },
+        "legacy_settlement": null
+      },
+      "delivery_source": {
+        "uuid": "9f1cfc2a-ca28-484e-b933-4b0e279bf8e5",
+        "received": 98,
+        "damaged": 3,
+        "short": 2,
+        "fingerprint_preserved": true
+      },
+      "claims": [
+        {
+          "uuid": "e5c338ae-f7e4-402f-a0ff-5477d2145789",
+          "reference": "QA-CARGO-first-LD-000072",
+          "status": "rejected",
+          "requested_amount": "2000.00",
+          "settlement_mode": "freight_offset",
+          "awarded_amount": "0.00",
+          "supersedes_uuid": null
+        },
+        {
+          "uuid": "7115c6e4-7114-4c5b-a767-e66702a4d728",
+          "reference": "QA-CARGO-second-LD-000072",
+          "status": "withdrawn",
+          "requested_amount": "750.00",
+          "settlement_mode": "separate_compensation",
+          "awarded_amount": null,
+          "supersedes_uuid": "e5c338ae-f7e4-402f-a0ff-5477d2145789"
+        },
+        {
+          "uuid": "30ed75d8-6391-4c47-9cca-fb6be5c457f1",
+          "reference": "QA-CARGO-third-LD-000072",
+          "status": "approved",
+          "requested_amount": "500.00",
+          "settlement_mode": "separate_compensation",
+          "awarded_amount": "500.00",
+          "supersedes_uuid": "7115c6e4-7114-4c5b-a767-e66702a4d728"
+        }
+      ],
+      "carrier_positions": [
+        {
+          "claim_uuid": "e5c338ae-f7e4-402f-a0ff-5477d2145789",
+          "position": "disputed",
+          "offset_consent": false
+        },
+        {
+          "claim_uuid": "7115c6e4-7114-4c5b-a767-e66702a4d728",
+          "position": "accepted",
+          "offset_consent": false
+        },
+        {
+          "claim_uuid": "30ed75d8-6391-4c47-9cca-fb6be5c457f1",
+          "position": "accepted",
+          "offset_consent": false
+        }
+      ],
+      "admin_decisions": [
+        {
+          "claim_uuid": "e5c338ae-f7e4-402f-a0ff-5477d2145789",
+          "outcome": "rejected",
+          "awarded_amount": "0.00",
+          "review_reference": "QA-SIMULATED-CALL-031226"
+        },
+        {
+          "claim_uuid": "30ed75d8-6391-4c47-9cca-fb6be5c457f1",
+          "outcome": "approved",
+          "awarded_amount": "500.00",
+          "review_reference": "QA-SIMULATED-CALL-031226"
+        }
+      ],
+      "freight_receipts": [],
+      "token_orders": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ]
+    }
+  },
+  "tests": {
+    "broad_backend": {
+      "tool": "pest",
+      "result": "passed",
+      "tests": 119,
+      "passed": 119,
+      "assertions": 1104,
+      "duration_ms": 206662
+    },
+    "final_cargo_backend": {
+      "tool": "pest",
+      "result": "passed",
+      "tests": 25,
+      "passed": 25,
+      "assertions": 211,
+      "duration_ms": 83815
+    },
+    "backend_test_cases": [
+      "test_offset_preserves_original_freight_fees_and_cargo_and_never_creates_money_receipts",
+      "test_separate_compensation_after_disputed_carrier_position_keeps_gross_freight_due",
+      "test_owner_and_carrier_cannot_adjudicate_and_owner_cannot_submit_carrier_response",
+      "test_foreign_parties_cannot_read_claims_or_private_loss_evidence",
+      "test_claim_requires_an_acknowledged_exception_in_the_exact_booking",
+      "test_one_active_or_awarded_claim_per_delivery_source_prevents_double_awards",
+      "test_carrier_must_explicitly_consent_to_the_exact_offset",
+      "test_admin_cannot_change_a_bilaterally_accepted_offset_amount",
+      "test_offset_cannot_exceed_unpaid_freight_or_ignore_reserved_receipts",
+      "test_prior_money_receipts_and_offset_together_satisfy_balance_without_inventing_receipt",
+      "test_zero_or_oversized_award_and_nonzero_rejection_are_rejected",
+      "test_operational_hold_cannot_be_bypassed_by_financial_award",
+      "test_admin_needs_carrier_position_before_award",
+      "test_stale_claim_or_delivery_versions_fail_without_award",
+      "test_retries_are_idempotent_but_changed_payloads_conflict",
+      "test_withdrawal_and_rejection_preserve_sources_and_require_linked_correction",
+      "test_changed_loss_evidence_blocks_response_adjudication_and_download",
+      "test_claim_and_award_records_cannot_be_rewritten_or_deleted",
+      "test_missing_finance_permission_or_independent_admin_check_denies_award",
+      "test_notification_failure_rolls_back_new_claim_file_and_hold",
+      "test_claim_notifications_target_exact_booking_without_file_paths",
+      "test_shipper_transporter_cargo_financial_resolution",
+      "test_transporter_truck_owner_cargo_financial_resolution",
+      "test_transporter_transporter_cargo_financial_resolution",
+      "test_admin_can_reject_an_unanswered_claim_without_inventing_carrier_consent"
+    ],
+    "frontend": {
+      "passed": 633,
+      "failed": 0,
+      "includes": "17 cargo-component tests plus one explicit lifecycle adjustment display test added to the prior 615-test suite"
+    },
+    "headed_chrome": {
+      "passed": 3,
+      "failed": 0,
+      "workers": 1,
+      "channel": "chrome",
+      "headless": false,
+      "trace": false,
+      "video": false,
+      "screenshots": false,
+      "checks": {
+        "offset_2000_plus_synthetic_confirmed_15000_not_fake_17000": true,
+        "separate_award_not_deducted_or_marked_paid": true,
+        "disputed_offset_cannot_be_forced_linked_corrections_and_withdrawals_retained": true,
+        "private_evidence_and_bell_exact_booking": true
+      },
+      "runner_record": "test-results/.last-run.json confirms passed with no failed tests",
+      "shell_note": "The headed run was launched through PowerShell, which treated npm notices as stderr and returned wrapper exit 1 despite Playwright recording all three tests passed. Native frontend test/build exits were subsequently verified as 0 using cmd with stderr redirected internally."
+    },
+    "source_audit": {
+      "passed": 18,
+      "failed": 0
+    },
+    "production_build": {
+      "passed": true,
+      "native_exit_code": 0,
+      "warning": "Existing initial bundle warning: 960.35 kB exceeds the 500 kB warning threshold; no compilation errors."
+    }
+  },
+  "permission_activation": {
+    "local_only": true,
+    "capability": "marketplace.cargo.resolve",
+    "target": "Existing SUPER_ADMIN role mapped to admin@test.local",
+    "additional_role_permission_rows": 1,
+    "additional_permission_definitions": 1,
+    "requires_existing_dispute_review_scope": true,
+    "generic_finance_capability_enabled": false,
+    "role_memberships_changed": false,
+    "non_local_enforcement_changed": false
+  },
+  "preservation": {
+    "before_tables": 127,
+    "after_tables": 130,
+    "removed_tables": [],
+    "new_tables": [
+      "marketplace_cargo_claims",
+      "marketplace_cargo_decisions",
+      "marketplace_cargo_responses"
+    ],
+    "original_audited_rows": 1018,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 3,
+      "load_applications": 3,
+      "negotiation_offers": 3,
+      "marketplace_bookings": 3,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 6,
+      "marketplace_vehicles": 1,
+      "marketplace_drivers": 1,
+      "marketplace_disputes": 3,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 1,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 1,
+      "direct_payment_receipts": 1,
+      "recipient_payment_events": 3,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 1,
+      "marketplace_consignment_versions": 3,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 2,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 3,
+      "marketplace_delivery_records": 3,
+      "marketplace_delivery_decisions": 3
+    },
+    "config_unchanged": true,
+    "audited_table_count": 28,
+    "scope": "All original table names retained. Row hashes cover 28 named tables and 1018 original rows, excluding user login metadata last_login_at/updated_at. No full row-hash claim is made for the other tables.",
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-cargo-claims-2026-12-03.sql",
+      "bytes": 2146000,
+      "sha256": "F1FCB46BD474A2F597E54E9E41BCC480B76CD404FEFEC30D056167E614C5B0BE"
+    },
+    "method": "Fresh verified full backup; three additive claim tables; one explicit local cargo-review capability grant; new labelled QA records only. No drop, reset, restore or import."
+  },
+  "boundaries": [
+    "Separate compensation settlement/receipt capture is not implemented by this financial-decision feature. Awards remain explicitly unpaid.",
+    "Approved claim decisions are final; this feature does not implement post-award reversal or insurance claim/payout processing. No prior award is silently rewritten.",
+    "An adjudication is not independent proof of loss, a legal liability determination, a bank transfer or a tax credit/debit note. QA evidence and phone review are explicitly simulated.",
+    "Original party platform fees remain separate; the feature does not collect fees or refund tokens.",
+    "Disputed direct-payment receipt reservation adjudication is still the next separate feature; cargo decisions cannot rewrite disputed money receipts."
+  ],
+  "next_recommended": "Authorised admin adjudication of disputed direct-payment receipt reservations",
+  "evidence_files": [
+    "e2e/cargo-claims.spec.ts",
+    "src/app/features/cargo-claims/booking-cargo-claims.component.ts",
+    "src/app/features/cargo-claims/booking-cargo-claims.component.html",
+    "src/app/features/cargo-claims/booking-cargo-claims.component.spec.ts",
+    "src/app/core/api/api-cargo-claim.service.ts",
+    "Modules/Booking/Services/CargoClaimService.php",
+    "Modules/Booking/Http/Controllers/CargoClaimController.php",
+    "tests/Feature/CargoFinancialClaimTest.php"
+  ]
+}

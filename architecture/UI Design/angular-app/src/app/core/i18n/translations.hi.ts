@@ -922,6 +922,7 @@ export const HI: Record<string, string> = {
   'nav.roleTag.admin': 'सुपर एडमिन पोर्टल',
   'nav.roleTag.platformStaff': 'प्लेटफ़ॉर्म स्टाफ पोर्टल',
   'nav.staffAccess': 'स्टाफ एक्सेस',
+  'nav.receiptReviews': 'विवादित प्राप्ति समीक्षा',
   'nav.bankReviews': 'प्राप्तकर्ता बैंक समीक्षा',
   'nav.roleTag.shipper': 'शिपर पोर्टल',
   'nav.roleTag.transporter': 'ट्रांसपोर्टर पोर्टल',

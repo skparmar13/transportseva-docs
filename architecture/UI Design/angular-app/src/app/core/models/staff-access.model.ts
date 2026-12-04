@@ -17,6 +17,7 @@ export interface StaffAccessReadiness {
 
 // Display/navigation only: the API independently authorizes every request.
 export function staffRouteAllowed(access: StaffAccess | null | undefined, path: string): boolean {
+  if(path==='receipt-reviews')return !!access?.ready&&access.role_code==='SUPER_ADMIN'&&access.routes.includes(path)&&['marketplace.receipts.resolve','marketplace.disputes.resolve','marketplace.bookings.view'].every(p=>access.permissions.includes(p));
   if (path === 'bank-reviews') return !!access?.ready && access.role_code === 'SUPER_ADMIN'
     && access.routes.includes(path) && access.permissions.includes('recipient.bank.review');
   if (!access?.enforced) return true;

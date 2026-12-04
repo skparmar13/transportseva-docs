@@ -4,6 +4,25 @@
   "groups": [
     {
       "files": [
+        "recipient-payments/receipt-review-queue",
+        "recipient-payments/receipt-adjudication"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiReceiptAdjudicationService",
+      "note": "04/12 dedicated independent receipt adjudication: private party evidence, password-protected findings, immutable original disputes, full/partial/no receipt accounting, linked corrections and exact notification routes. See RECEIPT_ADJUDICATION_RUN_2026-12-04.json."
+    },
+    {
+      "files": [
+        "cargo-claims/booking-cargo-claims"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiCargoClaimService",
+      "note": "03/12 financial claims link to acknowledged damage/shortage or admin-confirmed later exceptions. Owner request, carrier acceptance/dispute, corrections/withdrawal and dedicated independent cargo-review capability preserve immutable evidence. Separate compensation remains unpaid; exact bilaterally agreed offsets reduce only unreserved unpaid freight and are never money receipts. Gross freight/fees/POD quantities remain unchanged. See CARGO_FINANCIAL_CLAIMS_RUN_2026-12-03.json."
+    },
+    {
+      "files": [
         "delivery/booking-delivery"
       ],
       "status": "api_connected",

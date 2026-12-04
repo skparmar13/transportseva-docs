@@ -1,0 +1,369 @@
+{
+  "date": "04/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Admin adjudication of disputed direct-freight receipts",
+  "status": "Implemented and locally verified",
+  "design": [
+    "Actual payer and recipient may append private relevant redacted evidence to their disputed freight receipt. An independent authorized administrator records a documented full, partial or no-receipt finding after contacting both parties.",
+    "Dedicated marketplace.receipts.resolve plus booking/dispute authority, current password, proof file, evidence fingerprint, both-party review attestation and immutable request identity protect a final finding. Staff cannot adjudicate bookings in which they are a party.",
+    "Original receipt amount, reference, recipient dispute and evidence remain unchanged. Admin verified received amounts remain separate from recipient-confirmed receipts. Only unreceived portions release reservations; no refund or payment is executed.",
+    "Original transfer references remain reserved across freight and extra charges. A linked correction uses a fresh reference, valid current bank instructions and only its remaining released capacity. Effective loading/mid-trip limits prevent double reporting after adjudication.",
+    "Documented admin-verified loading advances satisfy the agreed advance-before-dispatch check; unresolved reports and insufficient partial findings do not. Receipt findings do not remove cancellation, operational or cargo financial holds.",
+    "Root booking locks, database uniqueness, request deduplication, immutable decisions, evidence hashes/fingerprints, rollback cleanup and atomic notifications protect concurrent/stale actions.",
+    "Admin queue, party evidence and finding screens show real paginated records. Password-and-reason reference reveals expire after 60 seconds, clear on navigation/actions and pause polling while displayed. Evidence remains private and integrity checked.",
+    "Bell notifications target exact booking and receipt. No raw bank account, full transfer reference, password or private storage path is included in notification data or this report."
+  ],
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "role": "Shipper / payer",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / recipient",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / privacy checks",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "Existing mapped Super Admin / independent review",
+        "email": "admin@test.local"
+      }
+    ],
+    "credentials": "Existing QA credentials reused; no passwords or marketplace identities changed.",
+    "backend_role_pairs": [
+      "Shipper → Truck Owner",
+      "Shipper → Transporter",
+      "Transporter → Truck Owner",
+      "Transporter → Transporter"
+    ]
+  },
+  "flows": [
+    {
+      "scenario": "full",
+      "load_id": "LD-000073",
+      "load_uuid": "e9a81ccf-968d-42be-b5de-be0fc1bc7ae3",
+      "booking_id": "TS-0107G7XAA6",
+      "booking_uuid": "e4300293-bfb4-442a-bce2-0393f7c67c98",
+      "operational_status": "completed",
+      "gross_freight": "17000.00",
+      "shipper_fee": "1003.00",
+      "provider_fee": "1003.00",
+      "total_platform_fee": 2006,
+      "original_receipt_uuid": "181e0ea6-5306-49b9-9e12-3ec5d218bbc9",
+      "original_receipt_amount": "500.00",
+      "original_status_retained": "disputed",
+      "original_source_fingerprint_unchanged": true,
+      "original_reference_still_reserved": true,
+      "outcome": "received",
+      "admin_verified": "500.00",
+      "released_reservation": "0.00",
+      "party_evidence_records": 2,
+      "resolution_records": 1,
+      "correction": null,
+      "security_tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "private_resolution_evidence_intact": true,
+      "amounts": {
+        "recipient_confirmed": 0,
+        "admin_verified": 500,
+        "total_recorded_received": 500,
+        "unresolved_reserved": 0,
+        "unpaid_freight": 16500,
+        "available_to_report": 16500,
+        "cargo_offset": 0
+      }
+    },
+    {
+      "scenario": "partial",
+      "load_id": "LD-000074",
+      "load_uuid": "f8331aed-56cd-483a-a740-d26428e71b52",
+      "booking_id": "TS-EFYXHXU3PB",
+      "booking_uuid": "a29e3ed0-f301-4d00-8d81-16009f0a443f",
+      "operational_status": "completed",
+      "gross_freight": "17000.00",
+      "shipper_fee": "1003.00",
+      "provider_fee": "1003.00",
+      "total_platform_fee": 2006,
+      "original_receipt_uuid": "fc70a551-61cc-4856-859d-7cec3291e771",
+      "original_receipt_amount": "1000.00",
+      "original_status_retained": "disputed",
+      "original_source_fingerprint_unchanged": true,
+      "original_reference_still_reserved": true,
+      "outcome": "partially_received",
+      "admin_verified": "400.00",
+      "released_reservation": "600.00",
+      "party_evidence_records": 0,
+      "resolution_records": 1,
+      "correction": {
+        "uuid": "a74735c1-c46e-4040-b8ef-4e6f83b6fe64",
+        "amount": "600.00",
+        "status": "confirmed_received",
+        "linked_to_original": true,
+        "fresh_reference": true
+      },
+      "security_tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "private_resolution_evidence_intact": true,
+      "amounts": {
+        "recipient_confirmed": 600,
+        "admin_verified": 400,
+        "total_recorded_received": 1000,
+        "unresolved_reserved": 0,
+        "unpaid_freight": 16000,
+        "available_to_report": 16000,
+        "cargo_offset": 0
+      }
+    },
+    {
+      "scenario": "none",
+      "load_id": "LD-000075",
+      "load_uuid": "69a5d423-8f22-427b-98dc-8c3d2e06b11f",
+      "booking_id": "TS-WC1OWPTYZP",
+      "booking_uuid": "68d3e08f-8917-4618-9721-d8a5dfa363f0",
+      "operational_status": "completed",
+      "gross_freight": "17000.00",
+      "shipper_fee": "1003.00",
+      "provider_fee": "1003.00",
+      "total_platform_fee": 2006,
+      "original_receipt_uuid": "19527bfd-0ace-4cd0-9f7d-53003dc913e9",
+      "original_receipt_amount": "6800.00",
+      "original_status_retained": "disputed",
+      "original_source_fingerprint_unchanged": true,
+      "original_reference_still_reserved": true,
+      "outcome": "not_received",
+      "admin_verified": "0.00",
+      "released_reservation": "6800.00",
+      "party_evidence_records": 0,
+      "resolution_records": 1,
+      "correction": {
+        "uuid": "6b074fb0-c903-4bb9-95aa-8b7f1d063a2b",
+        "amount": "6800.00",
+        "status": "confirmed_received",
+        "linked_to_original": true,
+        "fresh_reference": true
+      },
+      "security_tokens": [
+        {
+          "party_role": "owner",
+          "amount": "1000.00",
+          "status": "paid"
+        },
+        {
+          "party_role": "provider",
+          "amount": "1000.00",
+          "status": "paid"
+        }
+      ],
+      "private_resolution_evidence_intact": true,
+      "amounts": {
+        "recipient_confirmed": 6800,
+        "admin_verified": 0,
+        "total_recorded_received": 6800,
+        "unresolved_reserved": 0,
+        "unpaid_freight": 10200,
+        "available_to_report": 10200,
+        "cargo_offset": 0
+      }
+    }
+  ],
+  "browser_checks": {
+    "full_500_admin_verified_not_recipient_confirmed_and_original_retained": true,
+    "partial_400_verified_600_released_and_corrected_not_double_counted": true,
+    "unreceived_6800_released_then_new_advance_confirmed_and_original_reference_retained": true,
+    "private_evidence_and_exact_receipt_notification": true
+  },
+  "tests": {
+    "backend_broad": {
+      "passed": 126,
+      "assertions": 1229,
+      "scope": "Receipt adjudication, recipient payments, lifecycle, cargo claims, delivery exceptions, booking performance and staff policy before final browser-discovered integration fixes."
+    },
+    "backend_final_focused": {
+      "passed": 50,
+      "scope": "33 receipt-adjudication cases plus 17 commercial-terms cases, including exact admin booking access without generic dispute, full verified advance and insufficient partial advance."
+    },
+    "frontend": {
+      "passed": 659
+    },
+    "visible_chrome": {
+      "passed": 3,
+      "workers": 1,
+      "screenshots_video_trace": "Disabled for financial privacy.",
+      "setup": "Fresh booking/assets and prerequisite records use local APIs while new receipt report, dispute, evidence, queue, reveal, final finding, linked correction, recipient confirmation, downloads and notification navigation are exercised in headed Chrome. Browser resumption reused the first flow after the initial routing failure; it created no duplicate booking."
+    },
+    "source_audit": {
+      "passed": 18
+    },
+    "production_build": {
+      "passed": true,
+      "initial_bundle_kb": 961.04,
+      "warning": "Existing initial bundle budget of 500 kB is exceeded."
+    },
+    "overlap": "Backend broad and final focused sets overlap; do not add them as unique cases."
+  },
+  "defects_found_and_fixed": [
+    "Admin queue initially linked correctly but the booking endpoint required an unrelated general dispute. Added narrow independent receipt-review access only for an actual disputed receipt belonging to that booking and its canonical parties; unrelated/admin-self bookings remain denied.",
+    "Advance-before-dispatch used recipient confirmations only. It now also counts authorized receipt findings without changing the original disputed receipt status.",
+    "Linked mid-trip corrections retain the original saved milestone UUID and restored capacity.",
+    "Refreshing changed evidence closes stale forms and clears the password before a new review."
+  ],
+  "activation": {
+    "local_only": true,
+    "permission": "marketplace.receipts.resolve",
+    "granted_to": "Existing SUPER_ADMIN role mapped to admin@test.local",
+    "new_permission_grants": 1,
+    "staff_memberships_changed": false,
+    "generic_finance_enabled": false,
+    "other_deployment_enforcement_changed": false
+  },
+  "preservation": {
+    "before_tables": 130,
+    "after_tables": 133,
+    "removed_tables": [],
+    "new_tables": [
+      "direct_receipt_corrections",
+      "direct_receipt_evidence",
+      "direct_receipt_resolutions"
+    ],
+    "original_audited_rows": 1076,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 3,
+      "load_applications": 3,
+      "negotiation_offers": 3,
+      "marketplace_bookings": 3,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 6,
+      "marketplace_vehicles": 1,
+      "marketplace_drivers": 1,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 1,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 3,
+      "direct_payment_receipts": 5,
+      "recipient_payment_events": 19,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 5,
+      "marketplace_consignment_versions": 3,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 2,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 3,
+      "marketplace_delivery_records": 3,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0
+    },
+    "config_unchanged": true,
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-receipt-adjudication-2026-12-04.sql",
+      "bytes": 2282867,
+      "sha256": "668C146E011725EE252F5EEF6E75789856EC9588DD2ED16ABC235F2EDF0D281C"
+    },
+    "note": "Read-only row-hash comparison of pre-existing records across 31 audited tables. User last-login/updated timestamps are excluded. Only new labelled QA records and one dedicated permission grant were added."
+  },
+  "boundaries": [
+    "All transfer references, reviewed proof, contact attestations, QA bank details and token statuses in these journeys are synthetic. No real phone call, fund transfer, automatic payout or refund was executed.",
+    "Manual administrative findings record reviewed evidence; they are not independent bank/provider settlement verification.",
+    "Final adjudication reversal is not implemented. Resolved original reports and transfer references remain retained; further correction needs a separately authorized append-only process.",
+    "This workflow adjudicates direct freight receipts. Extra-charge receipt disputes and platform-fee collection/reconciliation remain separate.",
+    "Cancelled/cargo-held bookings may have historical receipt facts reviewed, but their holds and operational restrictions remain intact."
+  ],
+  "next": "Platform-fee billing and financial reconciliation; see BACKEND_DEVELOPMENT_PLAN.md."
+}

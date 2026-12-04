@@ -6,9 +6,9 @@
         @if (v.trip.blocked_by_dispute) { <p class="attention">{{ tr('Actions paused for dispute review', 'विवाद समीक्षा हेतु कार्रवाई रुकी है') }}</p> }
       </article>
       <article data-life-group="pod"><h3>{{ tr('Delivery proof', 'डिलीवरी प्रमाण') }}</h3><strong>{{ label(v.pod.status) }}</strong>@if (v.pod.reviewed_at) { <p>{{ date(v.pod.reviewed_at) }}</p> }</article>
-      <article data-life-group="freight">@if(v.delivery?.financial_hold){<p class="attention">{{ tr('Reporting held for cargo review','माल समीक्षा के लिए रिपोर्टिंग पर रोक') }}</p>}<h3>{{ tr('Direct freight', 'सीधा भाड़ा') }}</h3><strong>{{ label(v.freight.status) }}</strong>
-        <p>{{ tr('Recipient confirmed', 'प्राप्तकर्ता ने पुष्ट किया') }}: <b>{{ money(v.freight.confirmed) }}</b></p>
-        <p>{{ tr('Freight remaining', 'शेष भाड़ा') }}: <b>{{ money(v.freight.unpaid) }}</b></p>
+      <article data-life-group="freight">@if(v.delivery?.financial_hold){<p class="attention">{{ tr('Reporting held for cargo review','माल समीक्षा के लिए रिपोर्टिंग पर रोक') }}</p>}@if(v.cargo_claims?.pending){<p class="attention">{{ tr('Reporting held for cargo financial review','माल वित्तीय समीक्षा हेतु रिपोर्टिंग रुकी है') }}</p>}<h3>{{ tr('Direct freight', 'सीधा भाड़ा') }}</h3><strong>{{ label(v.freight.status) }}</strong>
+        <p>{{ tr('Recipient confirmed', 'प्राप्तकर्ता ने पुष्ट किया') }}: <b>{{ money(v.freight.recipient_confirmed ?? v.freight.confirmed) }}</b></p>
+        @if(v.freight.admin_verified){<p data-life-admin-verified>{{ tr('Admin verified received','एडमिन द्वारा प्राप्ति सत्यापित') }}: {{ money(v.freight.admin_verified!) }}</p>}@if(v.freight.cargo_offset){<p data-life-cargo-offset>{{ tr('Approved freight offset; not a receipt','स्वीकृत भाड़ा समायोजन; रसीद नहीं') }}: {{ money(v.freight.cargo_offset!) }}</p>}<p>{{ tr('Freight remaining', 'शेष भाड़ा') }}: <b>{{ money(v.freight.unpaid) }}</b></p>
         @if (v.freight.awaiting_confirmation) { <p>{{ tr('Awaiting confirmation', 'पुष्टि लंबित') }}: {{ money(v.freight.awaiting_confirmation) }}</p> }
         @if (v.freight.disputed) { <p class="attention">{{ tr('Receipt disputed', 'प्राप्ति विवादित') }}: {{ money(v.freight.disputed) }}</p> }
         @if (v.freight.allocation === 'net') { <p>{{ tr('Historical net-freight instructions', 'पुराने शुद्ध भाड़े के निर्देश') }}</p> }

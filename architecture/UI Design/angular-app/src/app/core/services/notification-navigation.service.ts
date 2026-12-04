@@ -39,7 +39,7 @@ export class NotificationNavigationService {
       queryParams: message && application ? { chat: application } : offer && application ? { offers: application } : {},
     });
     if (booking && (marketplaceRole || role === 'admin')) {
-      return this.router.createUrlTree([base, role === 'transporter' ? 'requests' : 'bookings'], { queryParams: { booking } });
+      return this.router.createUrlTree([base, role === 'transporter' ? 'requests' : 'bookings'], { queryParams: { booking,...(uuid(data['receipt_review_uuid'])?{receipt:uuid(data['receipt_review_uuid'])}:{}) } });
     }
     if (review && (role === 'shipper' || role === 'truck-owner' || role === 'admin')) return this.router.createUrlTree([base, 'reviews']);
     if (kyc && (marketplaceRole || role === 'admin')) return this.router.createUrlTree([base, 'kyc']);

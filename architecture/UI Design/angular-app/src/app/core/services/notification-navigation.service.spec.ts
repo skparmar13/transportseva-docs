@@ -4,6 +4,11 @@ import { NotificationNavigationService } from './notification-navigation.service
 import { SessionService } from './session.service';
 
 describe('NotificationNavigationService', () => {
+  it('opens the exact disputed receipt for each marketplace party and admin',()=>{
+    const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService);
+    const booking='12345678-1234-1234-1234-123456789012',receipt='22345678-1234-1234-1234-123456789012';
+    for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'review',category:'Payment',title:'Receipt review',message:'',timestamp:'',read:false,data:{booking_uuid:booking,receipt_review_uuid:receipt}})!)).toBe('/'+role+'/'+(role==='transporter'?'requests':'bookings')+'?booking='+booking+'&receipt='+receipt);}
+  });
   it('opens the exact support ticket in each supported account portal', () => {
     const uuid = '12345678-1234-1234-1234-123456789012'; const session = TestBed.inject(SessionService); const router = TestBed.inject(Router);
     for (const role of ['shipper', 'transporter', 'truck-owner', 'driver', 'admin'] as const) {

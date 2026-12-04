@@ -1,0 +1,49 @@
+<section class="payment-panel" data-receipt-adjudication [attr.aria-busy]="!!busy()">
+  <h2>{{ tr('Disputed payment receipt review','विवादित भुगतान प्राप्ति समीक्षा') }}</h2>
+  <p class="muted">{{ tr('The original report and recipient dispute are retained. Independent admin review records the amount received and releases only the unreceived reservation. A released reference cannot be reused.','मूल रिपोर्ट और प्राप्तकर्ता का विवाद सुरक्षित हैं। स्वतंत्र एडमिन समीक्षा में प्राप्त राशि दर्ज होगी और केवल अप्राप्त राशि का आरक्षण हटेगा। पुराना संदर्भ दोबारा उपयोग नहीं होगा।') }}</p>
+  @if(busy()){<p role="status"><span class="spinner"></span>{{ tr('Processing…','प्रक्रिया जारी…') }}</p>}
+  @if(error()){<p class="error" role="alert">{{ error() }}</p>}@if(notice()){<p class="success" role="status">{{ notice() }}</p>}
+  <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="load()">{{ tr('Refresh receipt review','प्राप्ति समीक्षा रीफ़्रेश करें') }}</button>
+  @if(filtered&&selectedReceipt()){<button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()" (click)="showAll()">{{ tr('Show all receipt disputes','सभी प्राप्ति विवाद दिखाएँ') }}</button>}
+  @if(view();as v){
+    @for(r of v.rows;track r.uuid){
+      <article class="receipt" [attr.data-receipt-review]="r.uuid" [attr.data-selected-receipt]="selectedReceipt()===r.uuid">
+        <h3>{{ money(r.amount) }} · {{ r.reference_mask }}</h3><p>{{ date(r.transfer_date) }} · {{ tr('Original recipient dispute','मूल प्राप्तकर्ता विवाद') }} {{ dateTime(r.disputed_at) }}</p><p>{{ r.recipient_note }}</p>
+        @if(revealed()?.uuid===r.uuid){<p data-revealed-reference>{{ revealed()!.reference }}</p><button type="button" class="btn btn-outline btn-sm" (click)="hideReference()">{{ tr('Hide transfer reference','ट्रांसफर संदर्भ छिपाएँ') }}</button>}
+        @if(r.resolution;as d){
+          <p data-receipt-finding><b>{{ label(d.outcome) }}</b> · {{ dateTime(d.recorded_at) }}</p>
+          <p>{{ tr('Admin verified received','एडमिन द्वारा प्राप्ति सत्यापित') }}: <b>{{ money(d.confirmed_amount) }}</b> · {{ tr('Released reservation; no refund implied','मुक्त आरक्षित राशि; रिफंड नहीं माना गया') }}: <b data-receipt-released>{{ money(d.released_amount) }}</b></p>
+          <p>{{ label(d.method) }} · {{ d.review_reference }}<br>{{ d.summary }}</p>
+          <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!d.evidence_available" (click)="download(r,'resolution',d.uuid)">{{ tr('Download review evidence','समीक्षा प्रमाण डाउनलोड करें') }}</button>
+          @if(v.side==='payer'&&r.correction_available>0){<p>{{ tr('Available for linked correction','जुड़ी सुधार रिपोर्ट हेतु उपलब्ध') }}: {{ money(r.correction_available) }}</p><button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()" (click)="corrected(r)">{{ tr('Open corrected transfer report','सुधारी ट्रांसफर रिपोर्ट खोलें') }}</button>}
+        }@else{
+          <p>{{ tr('Unresolved: the reported amount remains reserved.','अनसुलझा: रिपोर्ट की गई राशि आरक्षित है।') }}</p>
+          @if(v.side!=='reviewer'){<button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('evidence',r)">{{ tr('Add transfer evidence','ट्रांसफर प्रमाण जोड़ें') }}</button>}
+          @if(v.can_review){<button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('resolve',r)">{{ tr('Record receipt adjudication','प्राप्ति विवाद का निर्णय दर्ज करें') }}</button>}
+        }
+        @if(v.can_review){<button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('reveal',r)">{{ tr('Review full transfer reference','पूरा ट्रांसफर संदर्भ देखें') }}</button>}
+        @for(e of r.evidence;track e.uuid){<div><p>{{ label(e.side) }} · {{ dateTime(e.submitted_at) }}<br>{{ e.note }}</p><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!e.available" (click)="download(r,'party',e.uuid)">{{ tr('Download party evidence','पक्ष का प्रमाण डाउनलोड करें') }}</button></div>}
+      </article>
+    }@empty{<p>{{ tr('No disputed receipt matches this view.','इस दृश्य में कोई विवादित प्राप्ति नहीं मिली।') }}</p>}
+    @if(v.last_page>1){<div class="actions"><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||v.page<=1" (click)="load(v.page-1)">{{ tr('Previous','पिछला') }}</button><span>{{ v.page }} / {{ v.last_page }}</span><button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||v.page>=v.last_page" (click)="load(v.page+1)">{{ tr('Next','अगला') }}</button></div>}
+    @if(mode&&selected;as r){
+      <form #reviewForm="ngForm" (ngSubmit)="submit()" data-receipt-review-form><fieldset [disabled]="!!busy()">
+        <h3>{{ money(r.amount) }} · {{ r.reference_mask }}</h3>
+        @if(mode==='evidence'){
+          <label>{{ tr('Evidence explanation','प्रमाण का स्पष्टीकरण') }}<textarea class="input" name="review-note" [(ngModel)]="form['note']" minlength="10" maxlength="2000" required></textarea></label>
+          <label><input type="checkbox" name="review-evidence-attested" [(ngModel)]="form['attested']" required>{{ tr('This is relevant redacted evidence for this transfer; it does not itself confirm money received.','यह इसी ट्रांसफर का संबंधित संपादित प्रमाण है; इससे धन प्राप्ति स्वतः पुष्ट नहीं होती।') }}</label>
+        }@else if(mode==='resolve'){
+          <label>{{ tr('Receipt finding','प्राप्ति निष्कर्ष') }}<select class="input" name="review-outcome" aria-label="Receipt finding" [(ngModel)]="form['outcome']" (ngModelChange)="outcomeChanged()" required><option value="">{{ tr('Select finding','निष्कर्ष चुनें') }}</option><option value="received">{{ tr('Received in full','पूरी राशि प्राप्त') }}</option><option value="partially_received">{{ tr('Partly received','आंशिक राशि प्राप्त') }}</option><option value="not_received">{{ tr('Not received','राशि प्राप्त नहीं') }}</option></select></label>
+          <label>{{ tr('Verified received amount (₹)','सत्यापित प्राप्त राशि (₹)') }}<input class="input" type="number" name="review-confirmed" [(ngModel)]="form['confirmed_amount']" [readOnly]="form['outcome']!=='partially_received'" min="0" [max]="r.amount" step="0.01" required></label>
+          <label>{{ tr('Review method','समीक्षा का तरीका') }}<select class="input" name="review-method" aria-label="Review method" [(ngModel)]="form['method']" required><option value="">{{ tr('Select method','तरीका चुनें') }}</option><option value="bank_evidence">{{ label('bank_evidence') }}</option><option value="joint_party_confirmation">{{ label('joint_party_confirmation') }}</option><option value="documented_investigation">{{ label('documented_investigation') }}</option></select></label>
+          <label>{{ tr('Review / phone case reference','समीक्षा / फोन मामला संदर्भ') }}<input class="input" name="review-reference" [(ngModel)]="form['review_reference']" minlength="3" maxlength="160" required></label>
+          <label>{{ tr('Both-party review and finding explanation','दोनों पक्षों की समीक्षा और निष्कर्ष') }}<textarea class="input" name="review-summary" [(ngModel)]="form['summary']" minlength="10" maxlength="2000" required></textarea></label>
+          <label><input type="checkbox" name="review-attested" [(ngModel)]="form['review_attested']" required>{{ tr('I contacted both parties and checked the relevant evidence. I am recording received/released amounts, not making a transfer, refund or cargo deduction.','मैंने दोनों पक्षों से संपर्क कर संबंधित प्रमाण जाँचा है। मैं प्राप्त/मुक्त राशि दर्ज कर रहा/रही हूँ; ट्रांसफर, रिफंड या माल की कटौती नहीं कर रहा/रही।') }}</label>
+        }@else{<label>{{ tr('Reason to reveal this reference','यह संदर्भ देखने का कारण') }}<textarea class="input" name="review-reveal-reason" [(ngModel)]="form['reason']" minlength="10" maxlength="500" required></textarea></label>}
+        @if(mode!=='reveal'){<label>{{ tr('Relevant redacted transfer evidence, PDF/JPG/PNG up to 5 MB','संबंधित संपादित ट्रांसफर प्रमाण, PDF/JPG/PNG अधिकतम 5 MB') }}<input type="file" name="review-file" accept="application/pdf,image/png,image/jpeg" (change)="choose($event)" required></label>}
+        @if(mode!=='evidence'){<label>{{ tr('Current admin password','वर्तमान एडमिन पासवर्ड') }}<input class="input" type="password" name="review-password" [(ngModel)]="password" autocomplete="current-password" required></label>}
+        <div class="actions"><button type="button" class="btn btn-outline" (click)="mode=null;password=''">{{ tr('Cancel','रद्द करें') }}</button><button type="submit" class="btn btn-primary" [disabled]="reviewForm.invalid||(mode!=='reveal'&&!file)">@if(busy()&&busy()!=='load'){<span class="spinner"></span>}{{ mode==='evidence'?tr('Save transfer evidence','ट्रांसफर प्रमाण सहेजें'):mode==='resolve'?tr('Save receipt finding','प्राप्ति निष्कर्ष सहेजें'):tr('Reveal reference for 60 seconds','संदर्भ 60 सेकंड के लिए देखें') }}</button></div>
+      </fieldset></form>
+    }
+  }
+</section>

@@ -25,6 +25,21 @@ describe('Independent booking status cards', () => {
     expect(f.nativeElement.querySelector('[data-legacy-settlement]').textContent).toContain('does not establish freight received');
     expect(f.nativeElement.textContent).not.toContain('Calculated provider net amount');
   });
+  it('shows admin verification separately from recipient confirmation',()=>{
+    const v=lifecycleFixture();v.freight={...v.freight,status:'partially_confirmed',confirmed:500,recipient_confirmed:0,admin_verified:500,unpaid:16500};
+    const f=mount(v),el=f.nativeElement.querySelector('[data-life-group=freight]');
+    expect(el.querySelector('[data-life-admin-verified]').textContent).toContain('500');
+    expect(el.textContent).toContain('Recipient confirmed');
+    expect(el.textContent).not.toContain('Freight fully confirmed');
+  });
+  it('shows a cargo offset separately from actual money received', () => {
+    const v = lifecycleFixture(); v.freight = { ...v.freight, status: 'satisfied_with_adjustment', confirmed: 15000, cargo_offset: 2000, adjusted_basis: 15000, unpaid: 0 };
+    const f = mount(v), freight = f.nativeElement.querySelector('[data-life-group=freight]');
+    expect(freight.textContent).toContain('Freight satisfied with approved offset');
+    expect(freight.querySelector('[data-life-cargo-offset]').textContent).toContain('not a receipt');
+    expect(freight.textContent).toContain('15,000');
+    expect(freight.textContent).not.toContain('Freight fully confirmed');
+  });
   it('keeps disputed and awaiting amounts separate from confirmed money', () => {
     const v = lifecycleFixture(); v.freight = { ...v.freight, status: 'disputed', confirmed: 5100, awaiting_confirmation: 2000, disputed: 1000, unpaid: 11900 };
     const f = mount(v); const text = f.nativeElement.querySelector('[data-life-group=freight]').textContent;

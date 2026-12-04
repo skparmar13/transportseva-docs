@@ -25,6 +25,9 @@ import { BookingDispatchComponent } from '../../fleet/compliance/booking-dispatc
 import { BookingConsignmentComponent } from '../../consignments/booking-consignment.component';
 import { ConsignmentReference } from '../../../core/api/api-consignment.service';
 import { TransportDocumentsComponent } from '../../consignments/transport-documents.component';
+import { ReceiptAdjudicationComponent } from '../../recipient-payments/receipt-adjudication.component';
+import { ReceiptCorrectionTarget } from '../../../core/api/api-receipt-adjudication.service';
+import { BookingCargoClaimsComponent } from '../../cargo-claims/booking-cargo-claims.component';
 import { BookingDeliveryComponent } from '../../delivery/booking-delivery.component';
 import { BookingRecoveryComponent } from '../../booking-recovery/booking-recovery.component';
 import { BookingExtraChargesComponent } from '../../extra-charges/booking-extra-charges.component';
@@ -49,11 +52,19 @@ interface AssignmentVehicleOption {
 @Component({
   selector: 'app-bookings',
   standalone: true,
-  imports: [IconComponent, ModalComponent, FormsModule, TranslatePipe, RouterLink, BookingDirectPaymentsComponent, BookingCommercialTermsComponent, BookingLifecycleComponent, BookingDispatchComponent, BookingConsignmentComponent, TransportDocumentsComponent, BookingExtraChargesComponent, BookingRecoveryComponent, BookingDeliveryComponent],
+  imports: [IconComponent, ModalComponent, FormsModule, TranslatePipe, RouterLink, BookingDirectPaymentsComponent, BookingCommercialTermsComponent, BookingLifecycleComponent, BookingDispatchComponent, BookingConsignmentComponent, TransportDocumentsComponent, BookingExtraChargesComponent, BookingRecoveryComponent, BookingDeliveryComponent, BookingCargoClaimsComponent, ReceiptAdjudicationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bookings.component.html',
 })
 export class BookingsComponent {
+  protected readonly focusedReceiptId=signal('');
+  protected readonly receiptRevision=signal<Partial<Record<string,number>>>({});
+  protected readonly receiptCorrections=signal<Partial<Record<string,ReceiptCorrectionTarget>>>({});
+  protected receiptReviewChanged(id:string){this.receiptRevision.update(v=>({...v,[id]:(v[id]??0)+1}));this.retryBookings();}
+  protected correctReceipt(id:string,target:ReceiptCorrectionTarget){this.receiptCorrections.update(v=>({...v,[id]:target}));}
+
+  protected readonly cargoRevision=signal<Partial<Record<string,number>>>({});
+  protected cargoChanged(id:string){this.cargoRevision.update(v=>({...v,[id]:(v[id]??0)+1}));this.retryBookings();}
   protected readonly transportDocumentVersions=signal<Record<string,string|null>>({});
   protected readonly transportDocumentRevision=signal<Partial<Record<string,number>>>({});
   protected supportingFingerprint(id:string,value:string|null){this.transportDocumentVersions.update(v=>({...v,[id]:value}));}
@@ -91,6 +102,7 @@ export class BookingsComponent {
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const booking = params.get('booking');
+      this.focusedReceiptId.set(params.get('receipt')??'');
       this.focusedBookingId.set(booking);
       if (booking) this.expandedId.set(booking);
       if (this.backendBookingsLoaded) this.loadFocusedBooking();
