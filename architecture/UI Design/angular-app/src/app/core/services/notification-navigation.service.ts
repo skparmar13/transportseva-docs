@@ -16,6 +16,10 @@ export class NotificationNavigationService {
     if (role === 'admin' && data['staff_access_changed'] === true) return this.router.createUrlTree([base, 'access']);
     const uuid = (value: unknown): string | null =>
       typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
+    const feeStatement=uuid(data['fee_statement_uuid']);
+    if(feeStatement&&['admin','shipper','transporter','truck-owner'].includes(role))return this.router.createUrlTree([base,role==='admin'?'fee-billing':'payments'],{queryParams:{statement:feeStatement}});
+    const compensation=uuid(data['compensation_claim_uuid']);
+    if(compensation&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role))return this.router.createUrlTree([base,'compensation'],{queryParams:{booking:uuid(data['booking_uuid']),claim:compensation}});
     const load = uuid(data['load_uuid']);
     const booking = uuid(data['booking_uuid']);
     const application = uuid(data['application_uuid']);

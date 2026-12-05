@@ -4,6 +4,24 @@
   "groups": [
     {
       "files": [
+        "compensation/compensation"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiCompensationSettlementService",
+      "note": "05/12 approved separate cargo-compensation awards retain carrier reports, booking-owner receipt positions and independent disputed-receipt findings. Separate from freight offsets, platform fees, tokens and award reversal. See COMPENSATION_SETTLEMENT_RUN_2026-12-05.json."
+    },
+    {
+      "files": [
+        "platform-fees/platform-fees"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiPlatformFeeService",
+      "note": "05/12 separate party-scoped non-tax fee statements, evidence reports, independent admin reconciliation, credit/collection reversals and private documents. Statutory invoices remain disabled by owner approval. See PLATFORM_FEE_BILLING_RUN_2026-12-05.json."
+    },
+    {
+      "files": [
         "recipient-payments/receipt-review-queue",
         "recipient-payments/receipt-adjudication"
       ],

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SessionService } from '../../core/services/session.service';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, finalize, interval } from 'rxjs';
@@ -7,8 +9,9 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { LanguageService } from '../../core/i18n';
 import { formatDateTime } from '../../core/utils/date-format';
 
-@Component({selector:'app-booking-cargo-claims',standalone:true,imports:[FormsModule],templateUrl:'./booking-cargo-claims.component.html',styleUrl:'../consignments/consignment.scss',changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-booking-cargo-claims',standalone:true,imports:[FormsModule,RouterLink],templateUrl:'./booking-cargo-claims.component.html',styleUrl:'../consignments/consignment.scss',changeDetection:ChangeDetectionStrategy.OnPush})
 export class BookingCargoClaimsComponent {
+  protected readonly session=inject(SessionService);
   readonly bookingUuid=input.required<string>(); readonly revision=input(''); readonly changed=output<void>();
   private readonly api=inject(ApiCargoClaimService); private readonly destroy=inject(DestroyRef); private readonly language=inject(LanguageService); private operation?:Subscription;
   readonly view=signal<CargoClaimView|null>(null); readonly busy=signal(''); readonly error=signal(''); readonly notice=signal('');

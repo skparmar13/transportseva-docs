@@ -6,6 +6,14 @@ describe('Staff capability navigation', () => {
   const access: StaffAccess = { enforced: true, ready: true, role_code: 'OPERATIONS_MANAGER', role_name: 'Operations Manager',
     permissions: ['marketplace.reviews.view', 'admin.audit.view'], routes: ['access', 'notifications', 'reviews', 'audit'], blocked_reason: null };
   afterEach(() => localStorage.clear());
+  it('requires all independent compensation-review capabilities on the mapped Super Admin',()=>{
+    const review={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['compensation'],permissions:['marketplace.compensation.resolve','marketplace.cargo.resolve','marketplace.disputes.resolve','marketplace.bookings.view']};
+    expect(staffRouteAllowed(review,'compensation')).toBeTrue();expect(staffRouteAllowed({...review,permissions:['marketplace.compensation.resolve']},'compensation')).toBeFalse();expect(staffRouteAllowed({...review,role_code:'FINANCE_MANAGER'},'compensation')).toBeFalse();expect(staffRouteAllowed(undefined,'compensation')).toBeFalse();
+  });
+  it('requires a dedicated fee grant on the mapped Super Admin, even when general enforcement is off',()=>{
+    const fee={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['fee-billing'],permissions:['marketplace.fees.reconcile']};
+    expect(staffRouteAllowed(fee,'fee-billing')).toBeTrue();expect(staffRouteAllowed({...fee,permissions:[]},'fee-billing')).toBeFalse();expect(staffRouteAllowed({...fee,role_code:'FINANCE_MANAGER'},'fee-billing')).toBeFalse();expect(staffRouteAllowed(undefined,'fee-billing')).toBeFalse();
+  });
   it('requires independent receipt-review grants even with general enforcement disabled',()=>{
     const review={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['receipt-reviews'],permissions:['marketplace.receipts.resolve','marketplace.disputes.resolve','marketplace.bookings.view']};
     expect(staffRouteAllowed(review,'receipt-reviews')).toBeTrue();

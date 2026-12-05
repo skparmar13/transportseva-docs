@@ -4,6 +4,15 @@ import { NotificationNavigationService } from './notification-navigation.service
 import { SessionService } from './session.service';
 
 describe('NotificationNavigationService', () => {
+  it('opens compensation bells at the exact booking and approved claim for each supported portal',()=>{
+    const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),booking='12345678-1234-1234-1234-123456789012',claim='22345678-1234-1234-1234-123456789012';
+    for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'comp',category:'Payment',title:'Compensation receipt',message:'',timestamp:'',read:false,data:{booking_uuid:booking,compensation_claim_uuid:claim}})!)).toBe('/'+role+'/compensation?booking='+booking+'&claim='+claim);}
+  });
+  it('opens a platform-fee notification at the exact statement for its current portal',()=>{
+    const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),uuid='12345678-1234-1234-1234-123456789012';
+    for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'fee',category:'Payment',title:'Fee reviewed',message:'',timestamp:'',read:false,data:{fee_statement_uuid:uuid}})!)).toBe('/'+role+'/'+(role==='admin'?'fee-billing':'payments')+'?statement='+uuid);}
+    session.setRole('driver');expect(service.destination({id:'fee',category:'Payment',title:'Fee',message:'',timestamp:'',read:false,data:{fee_statement_uuid:uuid}})).toBeNull();
+  });
   it('opens the exact disputed receipt for each marketplace party and admin',()=>{
     const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService);
     const booking='12345678-1234-1234-1234-123456789012',receipt='22345678-1234-1234-1234-123456789012';

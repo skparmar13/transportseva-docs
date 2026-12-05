@@ -9,6 +9,13 @@ describe('Independent booking status cards', () => {
   let lang: 'en' | 'hi';
   beforeEach(() => { lang = 'en'; TestBed.configureTestingModule({ imports: [BookingLifecycleComponent], providers: [{ provide: LanguageService, useValue: { lang: () => lang } }] }); });
   function mount(value?: BookingLifecycle) { const f = TestBed.createComponent(BookingLifecycleComponent); f.componentRef.setInput('value', value); f.detectChanges(); return f; }
+  it('shows compensation outstanding separately from freight receipts and platform fees',()=>{
+    const v=lifecycleFixture();v.compensation={version:1,awarded:1500.25,recipient_confirmed:500.25,admin_verified:600,outstanding:400,reserved:0};const f=mount(v);expect(f.nativeElement.querySelector('[data-life-compensation-outstanding]').textContent).toContain('400');expect(f.nativeElement.querySelector('[data-life-group=compensation]').textContent).toContain('1,500.25');
+  });
+  it('shows verified fee collection and remaining balance separately from freight and tokens',()=>{
+    const v=lifecycleFixture();v.platform_fees.owner={amount:1003,status:'partially_collected',statement_uuid:'fee',verified:500,unpaid:503};
+    const f=mount(v);expect(f.nativeElement.querySelector('[data-life-owner-fee]').textContent).toContain('500');expect(f.nativeElement.querySelector('[data-life-owner-fee]').textContent).toContain('503');expect(f.nativeElement.querySelector('[data-life-group=fees]').textContent).toContain('Fee partly collected');
+  });
   it('shows delivered, POD approval and full freight separately from uncollected fees and paid tokens', () => {
     const f = mount(lifecycleFixture()); const el = f.nativeElement;
     expect(el.querySelectorAll('[data-life-group]').length).toBe(5);

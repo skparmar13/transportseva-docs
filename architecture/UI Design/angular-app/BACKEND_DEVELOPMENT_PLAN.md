@@ -1,6 +1,6 @@
 # TransportSeva V1 backend development plan
 
-## Current implementation status — 04/12/2026
+## Current implementation status — 05/12/2026
 
 This section is the current roadmap. The phases below originated as an earlier
 architecture proposal; their existence is not evidence that a screen or external
@@ -42,6 +42,8 @@ and locally tested through delivery-exception handling:
 | Shortage, damage, partial receipts and exceptional POD closure | [02/12 delivery report](e2e/DELIVERY_EXCEPTIONS_RUN_2026-12-02.json) |
 | Cargo-claim financial decisions, separate compensation awards and explicitly agreed freight offsets | [03/12 cargo financial report](e2e/CARGO_FINANCIAL_CLAIMS_RUN_2026-12-03.json) |
 | Disputed direct-freight receipt adjudication, retained evidence and linked corrected reports | [04/12 receipt-review report](e2e/RECEIPT_ADJUDICATION_RUN_2026-12-04.json) |
+| Separate party fee statements, payment evidence, reconciliation and retained adjustments | [05/12 platform-fee report](e2e/PLATFORM_FEE_BILLING_RUN_2026-12-05.json) |
+| Separate compensation-award settlement reports, recipient confirmation and disputed-receipt review | [05/12 compensation-settlement report](e2e/COMPENSATION_SETTLEMENT_RUN_2026-12-05.json) |
 
 The 02/12 delivery work passed 31 delivery-specific backend tests, 615 frontend
 tests and four visible Chrome scenarios. The 03/12 financial follow-on passed
@@ -68,6 +70,19 @@ corrections. The verified backup and row-hash check preserved all 1,076 original
 audited rows across 31 tables; schema growth was additive, 130 to 133 tables.
 No new users, bank versions or staff memberships were created for these runs.
 
+The 05/12 platform-fee follow-on passed 182 broader backend regressions, 36
+final fee-specific tests, 678 frontend tests, 18 source-audit checks and three
+visible Chrome journeys (then reopened the same records for final checks).
+The production build passed with the existing bundle-size warning. Backend
+sets overlap. Fresh load LD-000076 / booking TS-2RFVPR8GYR has two separate
+₹1,003 statements: synthetic owner collection ₹1,003; carrier net collection
+₹300 plus a retained ₹703 fee credit. Partial/rejected reports, corrections,
+credit reversal and collection reversal were exercised without changing freight
+or creating token orders. The fee-focused booking remains awaiting tokens.
+All 1,147 original audited rows across 34 tables were preserved, with additive
+schema growth from 133 to 138 tables. No new users, bank versions or memberships
+were created. Tax invoices remain disabled by explicit owner instruction.
+
 ### Remaining work and recommended order
 
 These are remaining implementation/release items, not claims that they are
@@ -80,13 +95,13 @@ reversal and extra-charge receipt adjudication remain separate work.
 
 | Order | Remaining item | Required result |
 | --- | --- | --- |
-| 1 | Platform-fee billing and financial reconciliation | Complete fee collection evidence, invoices/adjustment documents and reconciliation, keeping each party's platform fee separate from gross freight. Compensation settlement evidence and any authorised post-award/final-receipt-finding reversal need their own retained records; an award is not proof of payment. Extra-charge receipt adjudication remains separate. Token refund/retention execution remains separate from recording a decision. Tax treatment/configuration requires professional approval; no statutory classification is assumed here. |
+| 1 | Remaining financial evidence and approved tax invoicing | Platform-fee statements/reconciliation and separate compensation settlement evidence are implemented. The owner explicitly deferred statutory tax invoices pending approved billing identity and tax treatment. Authorised award reversals and compensation/final-freight-receipt finding reversals still need their own retained correction records. Extra-charge receipt adjudication remains separate. Token refund/retention execution remains separate from recording a decision. |
 | 2 | Remaining screen cutover within the chosen release scope | Replace or keep disabled the remaining prototypes, including legacy Driver/Admin Trips/Documents and sample Driver dashboard data. Public marketing figures and Company/workspace prototypes need explicit scope decisions. Use the [screen assessments](audit/screen-assessments.json), not a blanket “all screens working” claim. |
 | 3 | Staging and release acceptance | Provision approved infrastructure, supervise queues/scheduler, configure private storage and monitoring, restore DB plus files/keys in isolation, and execute security, performance and complete role/route acceptance on staging. Review non-local staff grants and lockout recovery before enforcement. See the [staging/restore plan](deployment/STAGING_AND_RESTORE_PLAN.md). |
 | Deferred by owner | Real external-service activation | Actual SMS/email delivery, live token/payment-provider execution and physical AIS-140 moving-device validation require providers/infrastructure and authorised real tests. They remain deferred; controlled local tests do not establish production delivery, transfers or real GPS operation. |
 
-Recommended next development task: platform-fee billing and reconciliation,
-keeping collection evidence separate from direct freight and security tokens.
+Recommended next development task: disputed extra-charge receipt adjudication,
+keeping the approved charge, reported transfer and confirmed receipt distinct.
 
 ## Earlier phased architecture plan
 

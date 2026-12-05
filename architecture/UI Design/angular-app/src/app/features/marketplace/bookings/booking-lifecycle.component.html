@@ -16,8 +16,11 @@
       <article data-life-group="fees"><h3>{{ tr('Platform fees', 'प्लेटफॉर्म शुल्क') }}</h3>
         <p>{{ tr('Load owner', 'लोड मालिक') }}: <b>{{ money(v.platform_fees.owner.amount) }}</b><br><strong>{{ label(v.platform_fees.owner.status) }}</strong></p>
         <p>{{ tr('Provider', 'प्रदाता') }}: <b>{{ money(v.platform_fees.provider.amount) }}</b><br><strong>{{ label(v.platform_fees.provider.status) }}</strong></p>
+        @if(v.platform_fees.owner.statement_uuid){<p data-life-owner-fee>{{ tr('Owner fee verified / remaining','मालिक शुल्क सत्यापित / शेष') }}: {{ money(v.platform_fees.owner.verified??0) }} / {{ money(v.platform_fees.owner.unpaid??0) }}</p>}
+        @if(v.platform_fees.provider.statement_uuid){<p data-life-provider-fee>{{ tr('Carrier fee verified / remaining','वाहक शुल्क सत्यापित / शेष') }}: {{ money(v.platform_fees.provider.verified??0) }} / {{ money(v.platform_fees.provider.unpaid??0) }}</p>}
         @if (v.platform_fees.admin_decision) { <p>{{ label(v.platform_fees.admin_decision) }}</p> }
       </article>
+      @if(v.compensation;as comp){<article data-life-group="compensation"><h3>{{ tr('Separate compensation','अलग मुआवज़ा') }}</h3><p>{{ tr('Awarded','स्वीकृत') }}: {{ money(comp.awarded) }}</p><p>{{ tr('Recipient confirmed / admin verified','प्राप्तकर्ता पुष्टि / एडमिन सत्यापित') }}: {{ money(comp.recipient_confirmed) }} / {{ money(comp.admin_verified) }}</p><p data-life-compensation-outstanding>{{ tr('Outstanding compensation','शेष मुआवज़ा') }}: {{ money(comp.outstanding) }}</p></article>}
       <article data-life-group="tokens"><h3>{{ tr('Booking tokens', 'बुकिंग टोकन') }}</h3>
         <p>{{ tr('Load owner', 'लोड मालिक') }}: <span data-owner-token-status>{{ money(v.tokens.owner.amount) }} · <strong>{{ label(v.tokens.owner.status) }}</strong></span></p>
         @if (v.tokens.owner.admin_decision) { <p>{{ label(v.tokens.owner.admin_decision) }}</p> }

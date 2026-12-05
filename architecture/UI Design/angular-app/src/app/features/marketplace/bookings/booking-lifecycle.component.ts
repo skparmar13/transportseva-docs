@@ -12,6 +12,7 @@ export class BookingLifecycleComponent {
   tr(en: string, hi: string) { return this.language.lang() === 'hi' ? hi : en; }
   label(status: string): string {
     const labels: Record<string, [string, string]> = {
+      collected:['Fee collected','शुल्क वसूली पूर्ण'],partially_collected:['Fee partly collected','शुल्क आंशिक वसूली'],awaiting_review:['Fee review pending','शुल्क समीक्षा लंबित'],
       awaiting_agreement: ['Awaiting agreement', 'समझौता लंबित'], awaiting_tokens: ['Awaiting booking tokens', 'बुकिंग टोकन लंबित'],
       confirmed: ['Confirmed', 'पुष्ट'], vehicle_assigned: ['Vehicle assigned', 'वाहन आवंटित'], driver_assigned: ['Driver assigned', 'चालक आवंटित'],
       awaiting_loading_confirmation: ['Loading confirmation pending', 'लोडिंग पुष्टि लंबित'], loading_confirmed: ['Loading confirmed', 'लोडिंग पुष्ट'],

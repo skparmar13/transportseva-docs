@@ -1,0 +1,377 @@
+{
+  "date": "05/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Separate platform-fee statements and manual reconciliation",
+  "status": "Implemented and locally verified",
+  "approved_scope": {
+    "non_tax_statements": true,
+    "manual_reconciliation": true,
+    "statutory_tax_invoices": false,
+    "owner_reply": "Implement fee statements and reconciliation now; enable tax invoices after approval."
+  },
+  "design": [
+    "The canonical booking owner and provider each have a separate immutable non-tax fee statement. The original booking fee snapshot, party identity, booking reference and policy version are retained; no tax split is inferred or recalculated.",
+    "Shipper, Transporter and Truck Owner payment pages use real user-scoped fee records. Only the billed party can read its proof or report a fee payment; counterparties and unrelated applicants are denied. Dedicated independent Super Admin reconciliation does not enable generic Finance screens.",
+    "A transfer report requires date, fresh reference, relevant private redacted PDF/JPG/PNG proof, signed declaration and request identity. It reserves the amount without marking the fee collected. It never creates freight receipts or token payments.",
+    "An independent reviewer uses current password, platform collection evidence, method/reference and review attestation to record full, partial or no receipt. Original reports and their references remain retained. Only confirmed amounts count as platform collection.",
+    "Fee credits affect only unreserved unpaid amounts. Exact once-only linked credit reversals and collection reversals preserve source records and require separate evidence, reason and reauthentication. A reversal does not execute a refund.",
+    "Corrected reports may link the unreceived portion of a previously reconciled report. Each parent has an enforced correction cap; exhausted correction buttons disappear even when another balance remains. Transfer references stay blocked across freight, extra charges and platform fees.",
+    "Root booking locks, request uniqueness, stale-balance/report fingerprints, file hashes, append-only models, rollback cleanup and atomic notifications protect records and totals.",
+    "Default references are masked. Independent reviewers need password and documented reason for a 60-second reveal; navigation/action clears the reveal and passwords. Private evidence downloads are scoped, integrity checked and no-store.",
+    "Real fee collection, credit and remaining-balance states appear in the booking lifecycle independently of freight, trip, POD and security tokens. Cancellation/general waiver decisions do not silently post fee credits.",
+    "Downloaded statement/adjustment documents are clearly non-tax HTML records, escaped and sandboxed. Bells open the exact fee statement without full references, account numbers, private paths or passwords."
+  ],
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "role": "Shipper / owner-side billed party",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / provider-side billed party",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / privacy negative cases",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "Existing mapped Super Admin / independent reconciliation",
+        "email": "admin@test.local"
+      }
+    ],
+    "credentials": "Existing QA credentials reused; no passwords, identities, bank versions or staff memberships changed.",
+    "backend_role_pairs": [
+      "Shipper → Truck Owner",
+      "Shipper → Transporter",
+      "Transporter → Truck Owner",
+      "Transporter → Transporter"
+    ]
+  },
+  "execution": {
+    "date": "05/12/2026",
+    "database": "transportseva",
+    "synthetic": true,
+    "load_id": "LD-000076",
+    "load_uuid": "5bafba0b-1a9b-437a-ad4a-136ba713a737",
+    "booking_id": "TS-2RFVPR8GYR",
+    "booking_uuid": "e381d6ed-3266-4dec-a4da-dcff62bcdfd9",
+    "operational_status": "awaiting_tokens",
+    "gross_freight": "17000.00",
+    "original_total_platform_fee": 2006,
+    "net_verified_fee_collection": 1303,
+    "net_fee_credits": 703,
+    "unreconciled_fee_balance": 0,
+    "statements": {
+      "owner": {
+        "statement_uuid": "33565c11-4cec-4381-a4a2-b695ecf9cd0b",
+        "statement_number": "PF-2026-HHFHWL6WQYSJ",
+        "billed_party_uuid": "48280850-7731-440c-905d-248ed1e1bd96",
+        "original_fee": "1003.00",
+        "tax_invoice_enabled": false,
+        "amounts": {
+          "original": 1003,
+          "credit": 0,
+          "verified": 1003,
+          "reversed": 0,
+          "pending": 0,
+          "unpaid": 0,
+          "available": 0,
+          "status": "collected"
+        },
+        "reports": [
+          {
+            "uuid": "f3a31c1b-e107-42b8-b773-de5893686b81",
+            "amount": "1003.00",
+            "outcome": "partially_received",
+            "confirmed_amount": "503.00",
+            "original_report_retained": true,
+            "reference_still_reserved": true,
+            "corrects_report_uuid": null,
+            "collection_entry_reversed": false,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "0f49e5ec-55a7-4b25-a3fe-e712194705bb",
+            "amount": "500.00",
+            "outcome": "received",
+            "confirmed_amount": "500.00",
+            "original_report_retained": true,
+            "reference_still_reserved": true,
+            "corrects_report_uuid": "f3a31c1b-e107-42b8-b773-de5893686b81",
+            "collection_entry_reversed": false,
+            "proof_hashes_intact": true
+          }
+        ],
+        "adjustments": []
+      },
+      "provider": {
+        "statement_uuid": "4994656b-d661-4eac-a91f-b628c6be07dc",
+        "statement_number": "PF-2026-XVAPGTKTHPSS",
+        "billed_party_uuid": "ad71cfd6-a142-46d2-b9b2-18a51d016928",
+        "original_fee": "1003.00",
+        "tax_invoice_enabled": false,
+        "amounts": {
+          "original": 1003,
+          "credit": 703,
+          "verified": 300,
+          "reversed": 300,
+          "pending": 0,
+          "unpaid": 0,
+          "available": 0,
+          "status": "satisfied_with_adjustment"
+        },
+        "reports": [
+          {
+            "uuid": "42759b39-0220-476a-8580-2263febb5728",
+            "amount": "300.00",
+            "outcome": "not_received",
+            "confirmed_amount": "0.00",
+            "original_report_retained": true,
+            "reference_still_reserved": true,
+            "corrects_report_uuid": null,
+            "collection_entry_reversed": false,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "df48af2f-1abb-4cec-bb2e-87c99e2edc7e",
+            "amount": "300.00",
+            "outcome": "received",
+            "confirmed_amount": "300.00",
+            "original_report_retained": true,
+            "reference_still_reserved": true,
+            "corrects_report_uuid": "42759b39-0220-476a-8580-2263febb5728",
+            "collection_entry_reversed": true,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "d747efde-1db6-4d3d-95be-035d915e2802",
+            "amount": "300.00",
+            "outcome": "received",
+            "confirmed_amount": "300.00",
+            "original_report_retained": true,
+            "reference_still_reserved": true,
+            "corrects_report_uuid": null,
+            "collection_entry_reversed": false,
+            "proof_hashes_intact": true
+          }
+        ],
+        "adjustments": [
+          {
+            "uuid": "aeaa29e7-c618-4700-a523-162c7861a403",
+            "number": "PFA-2026-PRYRXGI57YJB",
+            "kind": "credit",
+            "amount": "703.00",
+            "reverses_uuid": null
+          },
+          {
+            "uuid": "6cf0bdea-5537-481e-b645-a43d6210695f",
+            "number": "PFA-2026-DRG86MOGX3OO",
+            "kind": "credit_reversal",
+            "amount": "703.00",
+            "reverses_uuid": "aeaa29e7-c618-4700-a523-162c7861a403"
+          },
+          {
+            "uuid": "f16b3c26-4bc1-454a-b595-4b83b923c445",
+            "number": "PFA-2026-KT5E3EWB7KUF",
+            "kind": "credit",
+            "amount": "703.00",
+            "reverses_uuid": null
+          },
+          {
+            "uuid": "dda3e32c-6f47-489b-a7a1-9b466e7dbdc1",
+            "number": "PFA-2026-BHFNGCQFXFOF",
+            "kind": "collection_reversal",
+            "amount": "300.00",
+            "reverses_uuid": "bffe70ec-bf83-4ec7-b22e-1a3be11131b8"
+          }
+        ]
+      }
+    },
+    "freight_receipts_created": 0,
+    "token_orders_created": 0,
+    "settlements_created": 0,
+    "browser_checks": {
+      "partial_review_and_linked_fresh_transfer": true,
+      "rejection_credit_reversal_and_collection_reversal": true,
+      "exact_fee_bell_and_private_statement_downloads": true
+    }
+  },
+  "test_results": {
+    "backend_focused": {
+      "passed": 36,
+      "scope": "Party isolation, scoped lists, statement snapshots/idempotency, accepted terms, report reservations and signed proof, partial/rejected/full receipts, duplicate references, correction caps, credits/exact reversals, stale balances, password/evidence integrity, encryption, non-tax downloads, rollback, zero-fee and four marketplace role pairs."
+    },
+    "backend_broad": {
+      "passed": 182,
+      "assertions": 1569,
+      "scope": "Platform fees, freight receipt adjudication, direct recipient payments, booking lifecycle, cargo claims, delivery exceptions, booking performance, staff policy and commercial terms."
+    },
+    "frontend": {
+      "passed": 678
+    },
+    "headed_chrome": {
+      "passed": 3,
+      "final_resumption_checks": 3,
+      "setup": "One fresh labelled load/application/booking and accepted terms are created through local APIs. Fee statement creation, reports, proof, reference reveal, partial/rejected/full findings, linked correction, credits, reversals, downloads and notification navigation are exercised in visible Chrome.",
+      "recording": "Screenshots, video and trace disabled for financial privacy.",
+      "note": "Final resumption reopens the same completed records and rechecks private documents, isolation and exact bell routing. It does not duplicate financial mutations."
+    },
+    "source_audit": {
+      "passed": 18
+    },
+    "production_build": {
+      "passed": true,
+      "initial_bundle_kb": 962.05,
+      "warning": "Existing 500 kB initial bundle budget remains exceeded."
+    },
+    "overlap": "The 36 focused backend tests are included in the broader set; the final focused run additionally verifies the returned correction-capacity field. Do not add overlapping sets as unique tests."
+  },
+  "activation": {
+    "local_only": true,
+    "capability": "marketplace.fees.reconcile",
+    "role": "Existing SUPER_ADMIN mapped to admin@test.local",
+    "new_permission_grants": 1,
+    "staff_memberships_changed": false,
+    "generic_finance_enabled": false,
+    "non_local_enforcement_changed": false
+  },
+  "preservation": {
+    "before_tables": 133,
+    "after_tables": 138,
+    "removed_tables": [],
+    "new_tables": [
+      "platform_fee_adjustments",
+      "platform_fee_decisions",
+      "platform_fee_events",
+      "platform_fee_reports",
+      "platform_fee_statements"
+    ],
+    "original_audited_rows": 1147,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 1,
+      "load_applications": 1,
+      "negotiation_offers": 1,
+      "marketplace_bookings": 1,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 1,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 5,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0
+    },
+    "config_unchanged": true,
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-platform-fees-2026-12-05.sql",
+      "bytes": 2413145,
+      "sha256": "62C7CA70A22308C69654875AAD095742F64241D7854C59FADFF930EBDF236762"
+    },
+    "note": "Read-only hashes compare all original records across 34 audited tables; user last-login/updated timestamps are excluded. Five additive fee tables, one dedicated permission grant and new labelled QA records were added. No original table, row, bank version or membership was removed/rewritten."
+  },
+  "boundaries": [
+    "All payment references, fee collections, evidence reviews and adjustment documents in this run are explicitly synthetic. No real funds were transferred, refunded, bank-verified or independently provider-confirmed.",
+    "Statutory tax-invoice/credit-note issuance stays disabled pending approved legal billing identity and tax treatment. Existing booking fee amounts are preserved; this feature does not establish a statutory tax classification.",
+    "Fee reports document transfers already made using official instructions. This feature does not invent platform bank details, initiate a checkout or automate collection/payout/refund.",
+    "Compensation-award settlements, final freight-receipt adjudication reversals and extra-charge receipt adjudication remain separate work. Fee reversal records do not implement those workflows.",
+    "The QA booking remains awaiting booking tokens. The tests deliberately verify fee independence and do not claim that this new booking completed a trip."
+  ],
+  "next": "Compensation-award settlement evidence; see BACKEND_DEVELOPMENT_PLAN.md."
+}

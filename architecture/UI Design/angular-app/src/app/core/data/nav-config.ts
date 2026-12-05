@@ -16,6 +16,8 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
     nav: [
       { items: [
         { label: 'Staff Access', labelKey: 'nav.staffAccess', icon: 'i-shield', path: 'access' },
+        { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
+        { label: 'Platform Fee Reconciliation', labelKey: 'nav.feeBilling', icon: 'i-invoice', path: 'fee-billing' },
         { label: 'Disputed Receipt Reviews', labelKey: 'nav.receiptReviews', icon: 'i-shield', path: 'receipt-reviews' },
         { label: 'Recipient Bank Reviews', labelKey: 'nav.bankReviews', icon: 'i-shield', path: 'bank-reviews' },
         { label: 'Dashboard', labelKey: 'nav.dashboard', icon: 'i-grid', path: 'dashboard' },
@@ -121,7 +123,8 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         titleKey: 'nav.account',
         items: [
           { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
-          { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
+          { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
+          { label: 'Platform fees', labelKey: 'nav.platformFees', icon: 'i-invoice', path: 'payments' },
           { label: 'Documents', labelKey: 'nav.documents', icon: 'i-doc', path: 'documents' },
           { label: 'Business KYC', labelKey: 'nav.businessKyc', icon: 'i-doc', path: 'kyc' },
           { label: 'Support Tickets', labelKey: 'nav.supportTickets', icon: 'i-headset', path: 'support' },
@@ -180,7 +183,8 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         titleKey: 'nav.account',
         items: [
           { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
-          { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
+          { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
+          { label: 'Platform fees', labelKey: 'nav.platformFees', icon: 'i-invoice', path: 'payments' },
           { label: 'Documents', labelKey: 'nav.documents', icon: 'i-doc', path: 'documents' },
           { label: 'Business KYC', labelKey: 'nav.businessKyc', icon: 'i-doc', path: 'kyc' },
           { label: 'Notifications', labelKey: 'nav.notifications', icon: 'i-bell', path: 'notifications' },
@@ -234,7 +238,8 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         titleKey: 'nav.account',
         items: [
           { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
-          { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
+          { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
+          { label: 'Platform fees', labelKey: 'nav.platformFees', icon: 'i-invoice', path: 'payments' },
           { label: 'Documents', labelKey: 'nav.documents', icon: 'i-doc', path: 'documents' },
           { label: 'Business KYC', labelKey: 'nav.businessKyc', icon: 'i-doc', path: 'kyc' },
           { label: 'Notifications', labelKey: 'nav.notifications', icon: 'i-bell', path: 'notifications' },

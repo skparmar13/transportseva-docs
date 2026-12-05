@@ -109,7 +109,7 @@ An independent authorised admin reviews the case and records an immutable
 outcome. Claims may be withdrawn or corrected through linked new records.
 
 Separate compensation awards do not reduce freight and remain unpaid until
-separate settlement evidence is implemented/recorded. A freight offset requires
+separate settlement receipt evidence is recorded through the workflow below. A freight offset requires
 the exact amount requested by the owner and explicitly accepted by the carrier,
 a completed exceptional delivery, and admin approval. It is capped by the
 unreserved unpaid freight after prior receipts and offsets. Original gross
@@ -139,8 +139,9 @@ was changed. See the [03/12 execution report](../e2e/CARGO_FINANCIAL_CLAIMS_RUN_
 - Final receipt findings have no reversal workflow in this feature. Extra-charge
   receipt disputes need a separate adjudication workflow. Do not work around
   either boundary by editing retained records or reusing transfer references.
-- There is no automatic payout, bank-verification integration or platform-fee
-  collection implementation in this feature.
+- There is no automatic payout or bank-verification integration in this feature.
+  Platform-fee evidence and reconciliation use the separate workflow below;
+  recording a fee receipt does not execute or independently verify a transfer.
 
 ### Disputed direct-freight receipt adjudication — 04/12/2026
 
@@ -181,3 +182,124 @@ existing local mapped Super Admin. Staff memberships, generic Finance access
 and other-deployment enforcement defaults are unchanged. Manual findings do not
 independently verify bank settlement or execute transfers/refunds. See the
 [04/12 receipt-review report](../e2e/RECEIPT_ADJUDICATION_RUN_2026-12-04.json).
+
+### Separate platform-fee billing and reconciliation — 05/12/2026
+
+The owner approved non-tax statements and manual reconciliation now, with
+statutory tax invoices disabled until the legal billing identity and tax
+treatment are approved. The existing immutable booking fee is retained as the
+statement basis; this feature does not recalculate tax, infer GST collected, or
+issue a statutory invoice/credit note. Downloadable statement and adjustment
+documents are explicitly non-tax HTML records.
+
+Shipper, Transporter and Truck Owner **Platform fees** screens replace sample
+payment figures with actual user-scoped records. Each booking side has its own
+statement and billed party. A booking owner cannot access the carrier's fee
+proof, and the carrier cannot access the owner's fee proof. The independent
+local Super Admin uses **Platform Fee Reconciliation**, protected by the
+dedicated `marketplace.fees.reconcile` capability. Generic Finance access and
+other-deployment staff enforcement remain unchanged.
+
+Statement creation is explicit and idempotent per booking/side after any
+required commercial agreement. It preserves the fee snapshot, billed identity,
+booking reference, currency and commission-policy version. Null/unknown fees
+require review; a genuine zero fee remains zero. Booking cancellation or an
+earlier commission-waiver decision does not itself create a fee credit.
+
+The billed party reports a transfer already made to TransportSeva with date,
+fresh reference, signed declaration and relevant redacted PDF/JPG/PNG proof.
+The platform does not supply invented collection-bank instructions. Carrier
+bank instructions remain exclusively for freight. Reported fee amounts are
+reserved, not collected. An independent reviewer needs current password,
+supporting platform collection evidence, review method/reference and an
+attestation before confirming full, partial or no receipt. The original report
+and proof stay retained. Only confirmed amounts count as fee collection.
+
+Non-tax credits reduce only unpaid fees not already reserved by pending
+reports. Credit reversals and collection reversals are exact, once-only linked
+entries with separate evidence and reasons. They preserve original statements,
+reports and decisions, and never imply a refund. Fresh corrected reports may
+link a previously reconciled report's unreceived portion. References stay
+quarantined across freight, extra charges and fees even after rejection or
+reversal.
+
+```text
+Net credit = credits − credit reversals
+Verified fee collection = confirmed fee receipts − collection reversals
+Unreconciled fee balance = original fee − net credit − verified collection
+Available for another report/credit = unreconciled balance − pending reports
+```
+
+Booking row locks, unique identities, immutable financial records, stale-balance
+fingerprints, evidence hashes and atomic notifications protect this workflow.
+Private downloads are scoped to the billed party and independent reviewer.
+Transfer references are encrypted, masked by default and only revealed to a
+password-reauthenticated reviewer with a documented reason for 60 seconds.
+Bell notifications open the exact fee statement and contain no full reference,
+account number or private file path. Fee evidence never creates freight
+receipts, token payments/refunds or automatic bank transactions. See the
+[05/12 platform-fee execution report](../e2e/PLATFORM_FEE_BILLING_RUN_2026-12-05.json).
+
+### Separate compensation settlement evidence — 05/12/2026
+
+**Compensation settlements** records payments from the canonical booked carrier
+to the booking owner against an approved separate-compensation award. It cannot
+convert an agreed freight offset into cash compensation or turn an unanswered,
+rejected or withdrawn claim into a payment obligation. Award, transfer report,
+recipient confirmation and admin receipt finding remain separate records.
+
+The carrier reports amount, date, fresh transfer reference, relevant private
+redacted proof and a signed declaration. Independently agreed recipient
+instructions are required outside this evidence workflow; carrier freight-bank
+instructions point in the opposite direction and are never reused as
+compensation instructions. This feature records transfers already reported by
+parties and never initiates a payment or verifies a bank/provider settlement.
+
+Only the booking owner can confirm receipt or dispute it, with current password,
+supporting proof and a declaration. Partial settlements use separate reports.
+An unanswered or disputed report reserves its amount and does not count as
+received. A disputed report requires independent admin adjudication with
+password, both-party review attestation, supporting evidence, method and case
+reference. Full/partial/no-receipt findings retain the original report and
+recipient dispute, count only the reviewed received portion, and release only
+the unreceived reservation. A released amount does not imply a refund.
+
+```text
+Compensation received = recipient-confirmed compensation + admin-verified compensation
+Outstanding compensation = original approved award − compensation received
+Available for another report = outstanding compensation − pending/disputed reservations
+```
+
+Fresh corrected reports may link a finally reviewed report's unreceived amount.
+Each parent has a once-consumed correction capacity; references remain reserved
+across compensation, freight, extra charges and platform fees. Stale award or
+receipt identities, changed proof, excess amounts, conflicting retries, foreign
+parties, self-confirmation and ungranted staff actions are rejected. Root booking
+locks, immutable settlement records and atomic notifications retain evidence
+and prevent partial financial writes.
+
+The award immediately appears as unpaid compensation in booking status. Later
+receipt evidence updates compensation totals without reducing freight, collecting
+platform fees, changing cargo quantities or refunding tokens. Historical facts
+can be recorded without removing unrelated cancellation/cargo/dispute holds.
+
+Private receipt history is paginated. Transfer references are encrypted and
+masked by default; a scoped reviewer may reveal a reference for 60 seconds after
+password reauthentication and a documented reason. Proof downloads are scoped
+to the actual booking parties and independent reviewer, hash checked, no-store
+and served with nosniff. Bell links open the exact booking and compensation
+claim without disclosing full references, account numbers or private paths.
+
+Four additive tables retain reports, recipient responses, independent findings
+and encrypted reveal/audit reasons: `compensation_reports`,
+`compensation_responses`, `compensation_reviews`, `compensation_events`.
+The dedicated `marketplace.compensation.resolve` capability additionally requires
+existing cargo/dispute/book-review authority and was activated only for the
+existing mapped local Super Admin. Generic Finance access, staff memberships
+and other-deployment enforcement remain unchanged.
+
+Award reversal and final compensation-receipt reversal are separate future
+workflows; neither can be simulated by editing retained records or recycling
+references. Statutory invoices/credit notes, automated compensation payments,
+refunds and independent bank verification are outside this feature. See the
+[05/12 compensation execution report](../e2e/COMPENSATION_SETTLEMENT_RUN_2026-12-05.json).

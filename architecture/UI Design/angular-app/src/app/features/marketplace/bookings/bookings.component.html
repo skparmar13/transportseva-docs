@@ -42,7 +42,9 @@
             </div>
           </div>
 
-          @if (backendEnabled) { <app-booking-lifecycle [value]="booking.lifecycle" /> }
+          @if (backendEnabled) { <app-booking-lifecycle [value]="booking.lifecycle" />
+            <a class="btn btn-outline btn-sm" [routerLink]="[session.portal().basePath,session.role()==='admin'?'fee-billing':'payments']">Platform fee statements</a>
+          }
           @if (expandedId() === booking.id) {
             <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-top:20px;">
               <div class="timeline">

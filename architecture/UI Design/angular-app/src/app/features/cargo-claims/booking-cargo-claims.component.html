@@ -7,7 +7,7 @@
     <div class="grid" data-cargo-financial-totals>
       <p>{{ tr('Original agreed freight','मूल सहमत भाड़ा') }}: <b>{{ money(v.original_freight) }}</b></p>
       <p>{{ tr('Approved freight offsets','स्वीकृत भाड़ा समायोजन') }}: <b data-cargo-offset>{{ money(v.summary.approved_offset) }}</b></p>
-      <p>{{ tr('Separate compensation awarded; payment not recorded','अलग मुआवज़ा स्वीकृत; भुगतान दर्ज नहीं') }}: <b data-cargo-compensation>{{ money(v.summary.separate_compensation) }}</b></p>
+      <p>{{ tr('Separate compensation awarded','अलग मुआवज़ा स्वीकृत') }}: <b data-cargo-compensation>{{ money(v.summary.separate_compensation) }}</b></p>
     </div>
     @if(v.summary.pending){<p class="error" data-cargo-hold role="status">{{ tr('A cargo financial claim is under review. New freight payment reports are held; existing receipts remain unchanged.','माल का वित्तीय दावा समीक्षाधीन है। नए भाड़ा भुगतान की रिपोर्ट रुकी है; पुरानी रसीदें अपरिवर्तित हैं।') }}</p>}
     @if(v.can_submit&&availableSources().length&&!mode){<button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()" (click)="begin('create')">{{ tr('Submit cargo financial claim','माल का वित्तीय दावा दर्ज करें') }}</button>}
@@ -20,6 +20,7 @@
         <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!r.evidence_available" (click)="download(r)">@if(busy()==='file:'+r.uuid){<span class="spinner"></span>}{{ tr('Download loss evidence','हानि प्रमाण डाउनलोड करें') }}</button>
         @if(r.response;as response){<p data-cargo-response><b>{{ tr('Carrier position','वाहक की स्थिति') }}: {{ label(response.position) }}</b> · {{ dateTime(response.recorded_at) }}<br>{{ response.note }}@if(response.offset_consent){<br>{{ tr('Carrier explicitly accepted this exact freight offset.','वाहक ने सटीक भाड़ा समायोजन स्पष्ट स्वीकार किया।') }}}</p>}
         @if(r.decision;as d){<p data-cargo-decision><b>{{ label(d.outcome) }} · {{ money(d.amount) }}</b> · {{ dateTime(d.recorded_at) }}<br>{{ d.review_reference }} · {{ d.summary }}</p>}
+        @if(r.status==='approved'&&r.settlement_mode==='separate_compensation'){<a class="btn btn-outline btn-sm" [routerLink]="[session.portal().basePath,'compensation']" [queryParams]="{booking:bookingUuid(),claim:r.uuid}">{{ tr('Compensation payments','मुआवज़ा भुगतान') }}</a>}
         @if(r.withdrawal_note){<p>{{ r.withdrawal_note }}</p>}
         <div class="actions">
           @if(v.side==='provider'&&r.status==='submitted'){<button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()||!!mode" (click)="begin('respond',r)">{{ tr('Record carrier position','वाहक की स्थिति दर्ज करें') }}</button>}
