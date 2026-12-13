@@ -1,0 +1,243 @@
+{
+  "date": "06/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Two-admin corrections of final extra-charge receipt findings",
+  "status": "Implemented and locally verified",
+  "owner_decisions": [
+    "A different authorised admin must approve a correction requested by another independent authorised admin.",
+    "Dependent later payment reports or linked corrections block the change for manual reconciliation.",
+    "Create one clearly labelled second QA Super Admin locally for visible two-admin testing."
+  ],
+  "design": [
+    "The requester supplies a changed exact received amount, evidence, both-party contact reference, declaration, source fingerprint and current password. A pending request leaves balances unchanged.",
+    "A different currently authorised administrator approves or rejects the immutable proposal with their own evidence, case reference, declaration and password. Only the requester can withdraw it. Both administrators must still have the dedicated capability at approval.",
+    "The original approved charge, payment report, recipient dispute and original finding remain unchanged. Approved corrections replace the effective amount in version order; old and new amounts are never double-counted.",
+    "One pending request per receipt, unique terminal proposal decision, unique approved source version, booking locks, idempotent requests and stale-source fingerprints protect writes. No correction override exists.",
+    "A linked child correction or same-charge report on/after the original finding blocks new proposals and approval. Timestamp ties conservatively count as dependencies. Changed earlier reports invalidate pending-source fingerprints; projected totals still must fit the approved charge.",
+    "Rejected/withdrawn requests remain in history and do not affect accounting. A proposal can still be rejected or withdrawn after a later transfer blocks approval.",
+    "Actual parties and scoped reviewers see the original finding, current amount and paginated correction history. Private downloads are scoped and hash checked; reasons and case references are encrypted. Exact bell destinations reuse the booking and receipt UUID.",
+    "No correction changes trip state, freight, fees, token status or unrelated holds. A newly reported transfer still needs current reviewed bank instructions, normal eligibility, a fresh reference and recipient confirmation."
+  ],
+  "users": {
+    "created": [
+      {
+        "email": "qa-second-review-20261206@transportseva.test",
+        "uuid": "0730def2-d5b9-4958-956f-414dead41269",
+        "role": "SUPER_ADMIN",
+        "name": "QA Second Financial Reviewer",
+        "local_only": true,
+        "owner_approved": true,
+        "credentials_location": ".local-runtime/extra-finding-corrections-20261206/second-reviewer.json"
+      }
+    ],
+    "reused": [
+      {
+        "role": "Existing Super Admin / correction requester",
+        "email": "admin@test.local"
+      },
+      {
+        "role": "Shipper / extra-charge payer",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / extra-charge recipient",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / privacy check",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      }
+    ],
+    "existing_passwords_or_memberships_changed": false,
+    "local_capability": "marketplace.extra_receipts.correct"
+  },
+  "execution": {
+    "date": "06/12/2026",
+    "database": "transportseva",
+    "synthetic": true,
+    "load_id": "LD-000079",
+    "load_uuid": "66b39a11-6ca5-4283-b27e-c1534845d71f",
+    "booking_id": "TS-QEBKAMAMA0",
+    "booking_uuid": "182bb59c-a86f-431c-8a5b-fc65b492eedd",
+    "operational_status": "confirmed",
+    "charge_uuid": "7f1db3c5-4891-4aed-8186-96ad8b69828c",
+    "charge_amount": "1000.00",
+    "original_receipt_uuid": "85baed59-78f7-4e38-941c-09e1de9e1fe2",
+    "original_status": "disputed",
+    "original_review_uuid": "ffa2d01b-3ea1-474e-a163-9177eb023648",
+    "original_verified": "1000.00",
+    "effective_verified": 400,
+    "effective_released_reservation": 600,
+    "approved_correction_version": 1,
+    "correction_requests": [
+      {
+        "uuid": "29ddf50d-557b-4437-a4ff-1a466af79363",
+        "before_confirmed": "1000.00",
+        "proposed_confirmed": "400.00",
+        "source_version": 0,
+        "outcome": "approved",
+        "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+        "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269",
+        "decision_uuid": "1f3d8c42-771f-4e41-8c64-ff224bcbae08",
+        "recorded_at": "2026-12-06T16:56:34+00:00",
+        "proof_hashes_intact": true
+      },
+      {
+        "uuid": "9abe21a4-b05b-4e80-b294-ba1d1ed74544",
+        "before_confirmed": "400.00",
+        "proposed_confirmed": "700.00",
+        "source_version": 1,
+        "outcome": "rejected",
+        "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+        "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269",
+        "decision_uuid": "eb5cc929-6ecb-4524-bec2-3aa7af4c7704",
+        "recorded_at": "2026-12-06T16:57:05+00:00",
+        "proof_hashes_intact": true
+      },
+      {
+        "uuid": "4c2a0ff0-4356-4149-ad90-d76d363d1dbb",
+        "before_confirmed": "400.00",
+        "proposed_confirmed": "300.00",
+        "source_version": 1,
+        "outcome": "withdrawn",
+        "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+        "checker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+        "decision_uuid": "894b01a5-1109-4017-92be-106a1d84730a",
+        "recorded_at": "2026-12-06T16:57:25+00:00",
+        "proof_hashes_intact": true
+      }
+    ],
+    "recipient_confirmed_child_uuid": "bf0a4600-e88a-44da-a2f4-304cf23a17ec",
+    "recipient_confirmed": 600,
+    "extra_charge_totals": {
+      "recipient_confirmed": 600,
+      "admin_verified": 400,
+      "released_by_review": 600,
+      "approved": 1000,
+      "confirmed": 1000,
+      "awaiting_confirmation": 0,
+      "disputed": 0,
+      "unpaid": 0,
+      "available_to_report": 0
+    },
+    "further_correction_blockers": [
+      "later_charge_reports",
+      "linked_corrections"
+    ],
+    "gross_freight": "17000.00",
+    "freight_unpaid": 17000,
+    "shipper_fee": "1003.00",
+    "provider_fee": "1003.00",
+    "security_tokens": [
+      {
+        "party_role": "owner",
+        "amount": "1000.00",
+        "status": "paid"
+      },
+      {
+        "party_role": "provider",
+        "amount": "1000.00",
+        "status": "paid"
+      }
+    ],
+    "new_qa_reviewer": {
+      "email": "qa-second-review-20261206@transportseva.test",
+      "uuid": "0730def2-d5b9-4958-956f-414dead41269",
+      "role": "SUPER_ADMIN",
+      "local_only": true
+    },
+    "browser_checks": {
+      "pending_no_effect_and_second_admin_approval": true,
+      "rejection_and_withdrawal_no_balance_change": true,
+      "dependent_transfer_blocks_correction_and_private_exact_bell": true
+    }
+  },
+  "tests": {
+    "backend_regression": {
+      "passed": 318,
+      "assertions": 2887,
+      "duration_ms": 670236,
+      "database": "transportseva_employee_test",
+      "includes_new_correction_cases": 27,
+      "includes_existing_extra_receipt_cases": 36
+    },
+    "frontend": {
+      "passed": 729,
+      "new_correction_component_cases": 12
+    },
+    "source_audit": {
+      "passed": 18
+    },
+    "visible_chrome": {
+      "passed": 3,
+      "headed": true,
+      "workers": 1,
+      "reopened_same_records_again": true,
+      "trace_video_screenshots": "disabled for private financial information"
+    },
+    "production_build": {
+      "passed": true,
+      "initial_bundle_kb": 965.1,
+      "existing_warning": "Initial bundle exceeds the existing 500 kB warning budget."
+    },
+    "whitespace_checks": {
+      "frontend": true,
+      "backend": true
+    },
+    "installed_backend_files_hash_matched": 10,
+    "scenarios": [
+      "Pending proposal leaves the balance unchanged; requesting admin cannot approve or reject it",
+      "Different admin approval updates only effective receipt accounting and correction capacity",
+      "Independent rejection and maker withdrawal retain the previously approved amount",
+      "Idempotent proposal/decision retries, conflicting payloads, stale fingerprints and duplicate final decisions",
+      "Exact amount precision/bounds, proof/declaration/password validation, current grants and revoked maker authority",
+      "Linked and unlinked later charge reports block new requests or later approval; rejection remains possible",
+      "Original charge/proposal proof tampering, encrypted immutable history and rollback-safe notifications/file cleanup",
+      "Repeated corrections replace the effective amount; a full zero-receipt reversal releases only the reservation and preserves permanent reference identity",
+      "Private proof and exact notification routes; unrelated/party/unmapped-admin boundaries; held/cancelled booking facts without clearing holds",
+      "Separate freight, fees and mock token balances; retained original disputed report, finding and approved charge"
+    ]
+  },
+  "preservation": {
+    "database": "transportseva",
+    "backup": {
+      "path": ".local-backups/transportseva-before-extra-finding-corrections-2026-12-06.sql",
+      "bytes": 2608491,
+      "sha256": "82132C51A1D58FD49D15E42093C5EACDEF75B4B23509030D72AEC533F7EE8052",
+      "reverified": true
+    },
+    "original_audited_rows": 1279,
+    "audited_tables": 46,
+    "original_rows_modified": 0,
+    "original_rows_missing": 0,
+    "audit_exclusions": "User last_login_at and updated_at omitted to allow normal logins; not a full-database row audit.",
+    "tables_before": 145,
+    "tables_after": 147,
+    "new_tables": [
+      "extra_finding_correction_decisions",
+      "extra_finding_correction_requests"
+    ],
+    "removed_tables": [],
+    "configuration_unchanged": true,
+    "new_qa_admins": 1,
+    "new_qa_admin_memberships": 1,
+    "existing_memberships_changed": 0,
+    "bank_versions_created": 0,
+    "vehicles_or_drivers_created": 0,
+    "local_capability_grants_added": 1
+  },
+  "execution_notes": [
+    "MariaDB rejected an automatically generated index name. The corrected migration uses an explicit short name. Missing unique indexes were completed on only the empty tables newly created by this task; original tables were not dropped, reset or imported.",
+    "The final frontend rerun exposed two existing compensation label assertions inheriting persisted Hindi language state. Those tests now explicitly use English; application language behaviour was unchanged.",
+    "Separate unfinished freight-correction files were observed in the shared backend workspace and left untouched. Their existence is not evidence of a completed freight-correction feature."
+  ],
+  "limits": [
+    "Synthetic QA records, simulated both-party call attestations and private proof files; no real call, independent bank verification, transfer, payout or refund.",
+    "The QA booking remains confirmed; this is extra-charge receipt correction coverage, not a newly completed transport trip.",
+    "Blocked dependencies have no deletion/override or automatic refund path. Reconciliation of dependent records requires separately reviewed work.",
+    "This implementation applies only to extra-charge receipt findings. Existing platform-fee reversal endpoints have not yet been upgraded to two-admin approval; freight/compensation findings and cargo-award corrections remain separate work.",
+    "Statutory tax invoicing remains deferred pending approved billing identity and tax treatment. Local verification is not production sign-off."
+  ],
+  "next_recommended": "Apply the approved two-admin and dependency-blocking rules to the existing platform-fee reversal workflow, then implement the remaining freight/compensation/award correction scopes."
+}

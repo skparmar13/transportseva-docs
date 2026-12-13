@@ -137,8 +137,8 @@ was changed. See the [03/12 execution report](../e2e/CARGO_FINANCIAL_CLAIMS_RUN_
 - Freight reports are party attestations; they do not establish receipt of
   platform fees or execution of token refunds.
 - Final receipt findings have no reversal workflow in this feature. Extra-charge
-  receipt disputes need a separate adjudication workflow. Do not work around
-  either boundary by editing retained records or reusing transfer references.
+  disputes use the dedicated adjudication workflow documented below. Do not
+  simulate reversals by editing retained records or reusing transfer references.
 - There is no automatic payout or bank-verification integration in this feature.
   Platform-fee evidence and reconciliation use the separate workflow below;
   recording a fee receipt does not execute or independently verify a transfer.
@@ -223,6 +223,11 @@ link a previously reconciled report's unreceived portion. References stay
 quarantined across freight, extra charges and fees even after rejection or
 reversal.
 
+From 07/12, new credit/collection reversals require the two-admin request and
+approval workflow documented below. The earlier direct adjustment endpoint
+accepts new credits only; it rejects direct reversals. Historical reversal
+entries remain unchanged and are not retroactively labelled as dual-approved.
+
 ```text
 Net credit = credits − credit reversals
 Verified fee collection = confirmed fee receipts − collection reversals
@@ -303,3 +308,282 @@ workflows; neither can be simulated by editing retained records or recycling
 references. Statutory invoices/credit notes, automated compensation payments,
 refunds and independent bank verification are outside this feature. See the
 [05/12 compensation execution report](../e2e/COMPENSATION_SETTLEMENT_RUN_2026-12-05.json).
+
+### Disputed extra-charge receipt adjudication — 06/12/2026
+
+**Extra-charge receipt reviews** retains the approved charge, original transfer
+and recipient dispute. Actual booking parties may append private redacted
+PDF/JPG/PNG evidence. An independent authorised admin records full, partial or
+no receipt after contacting both parties, checking the approved-charge proof
+and transfer evidence, entering a case/method reference and reauthenticating
+with the current password. Charge approval is never replaced by a receipt
+finding, and an admin finding never rewrites the original recipient position.
+
+The received portion is labelled admin-verified separately from actual
+recipient confirmations. Only the unreceived portion releases its reservation;
+release is not a refund. Each charge and the booking's extra-charge totals use
+the same effective balances:
+
+```text
+Confirmed extra charge = recipient-confirmed charge receipts + admin-verified amounts
+Unpaid extra charge = original approved charge − confirmed extra charge
+Available for another report = unpaid extra charge − unresolved pending/disputed reports
+```
+
+A linked corrected transfer must concern the same booking and approved charge,
+use an unused reference and fit the parent's unused released amount as well as
+the charge's available balance. Its request identity binds the original receipt.
+The recipient confirms the new report through normal booking receipts. Current
+manually reviewed bank instructions must still be acknowledged; bank rotation,
+booking cancellation and operational/cargo/dispute holds still block new reports.
+Historical disputed facts may be reviewed without lifting those holds.
+
+The standalone paginated queue opens the exact booking and extra-charge receipt,
+including cases without a generic booking dispute. It requires the dedicated
+`marketplace.extra_receipts.resolve` capability plus existing independent booking
+and dispute-review authority. The existing local Super Admin received that narrow
+grant; generic Finance access, staff memberships and other deployments' defaults
+remain unchanged. Actual parties see only their cases. Admin detail responses
+omit bank instructions and mask transfer references; password-and-reason reveals
+expire after 60 seconds and clear on navigation/actions.
+
+Booking row locks, request identities, unique final findings, immutable records,
+charge/receipt/evidence fingerprints, hash-checked private downloads and atomic
+notifications protect review writes. New proof invalidates a stale review form.
+Approved-charge and party evidence remain available through scoped downloads;
+party history is paginated. Bell links target the exact extra-charge receipt.
+
+Three additive tables retain party evidence, final findings and linked corrected
+reports: `extra_receipt_evidence`, `extra_receipt_reviews`,
+`extra_receipt_corrections`. Notes, review references, summaries and original
+source snapshots are encrypted. Original references remain permanently reserved
+across freight, extra charges, platform fees and compensation reports.
+
+Freight, platform fees, compensation awards, approved extra-charge amounts and
+booking tokens remain distinct. The original adjudication feature does not
+reverse a final finding. The retained two-admin correction follow-on below
+addresses extra-charge findings only. Statutory tax documents, automatic
+transfers/refunds and independent bank verification remain outside this feature.
+See the [06/12 execution report](../e2e/EXTRA_RECEIPT_REVIEW_RUN_2026-12-06.json).
+
+### Two-admin extra-charge finding corrections — 06/12/2026
+
+The owner approved two rules: a different authorised administrator must approve
+a requested final-decision correction, and dependent reports/corrections block
+the change for manual reconciliation. This first implementation applies those
+rules to **extra-charge receipt findings**. It does not retrofit freight,
+compensation, cargo-award or existing platform-fee reversal endpoints.
+
+An independent administrator with both the existing extra-receipt review grants
+and `marketplace.extra_receipts.correct` proposes an exact changed received
+amount, from zero through the original report amount. The administrator supplies
+a reason, both-party contact/case reference, declaration, private redacted proof
+and current password. One request can be pending per receipt. A pending request
+does not change balances or freeze payment reporting.
+
+A different currently authorised administrator approves or rejects the exact
+proposal with their own evidence, explanation, declaration and password. The
+requester can withdraw it, but cannot approve or reject it. Approval rechecks
+both administrators' current authority, source version/fingerprint, retained
+proof hashes and dependent payments under the booking lock. No alternate amount
+can be submitted through approval. Rejection and withdrawal retain history and
+leave balances unchanged. Identical request retries are idempotent; altered
+retries conflict.
+
+Every decision and proposal is append-only. The original approved charge,
+transfer, recipient dispute and original finding remain unchanged. Approved
+corrections replace the effective received amount in version order; they are not
+additional receipts. The booking totals, charge totals, queue label and released
+correction capacity use the same effective result. Both the original finding and
+the approved correction history remain visible to the actual parties and scoped
+reviewers. Encrypted notes/references, private hash-checked downloads, transaction
+rollback/file cleanup, request keys and exact receipt notifications apply.
+
+Approval and new proposals are blocked if the source has any linked child
+correction, or another report for the same charge recorded on/after the original
+finding. Timestamp ties are treated conservatively as dependencies. Changed
+earlier charge reports also invalidate a pending request's fingerprint, and
+projected totals must still fit the approved charge. Later reports may be added
+while a proposal is pending; they make approval fail rather than being silently
+overwritten. A blocked proposal can still be rejected or withdrawn with intact
+evidence. This release has no override or automatic reconciliation/refund path;
+retained dependent records cannot simply be deleted to make a correction pass.
+
+Historical corrections may be recorded while a booking is cancelled or on hold,
+but they never clear those holds, modify trip progress, change freight/fees/tokens
+or execute money. Any newly reported transfer still needs the normal current
+reviewed bank instructions, eligibility, fresh reference and recipient decision.
+Original references remain permanently quarantined.
+
+Two additive tables retain requests and decisions:
+`extra_finding_correction_requests` and `extra_finding_correction_decisions`.
+Unique proposal decisions and approved source versions prevent duplicate effects.
+The dedicated capability was activated locally for the existing Super Admin
+role. With explicit owner approval, one clearly labelled second QA Super Admin
+was created locally; existing users, passwords and role memberships were retained.
+
+The platform-fee reversal upgrade is documented below. Remaining correction
+rollout: freight receipt findings, compensation findings and cargo-award changes
+with their own downstream dependencies. None is enabled by this extra-charge
+feature. See the
+[correction execution report](../e2e/EXTRA_FINDING_CORRECTIONS_RUN_2026-12-06.json).
+
+### Two-admin platform-fee reversals — 07/12/2026
+
+New **credit reversals** and **recorded-collection reversals** require a retained
+request followed by a different independent authorised administrator's approval.
+Both administrators need `marketplace.fees.reconcile` and the dedicated
+`marketplace.fees.reverse` capability, and neither may be a party to the booking.
+The approved local QA reviewers were reused; no users, passwords or memberships
+were added or changed by this feature. Other deployments need reviewed grants
+for two eligible people before using this workflow.
+
+The requester chooses an exact positive original fee credit or collection
+finding from the same billed statement. The server derives the reversal amount;
+there is no editable amount, alternative source or approval override. The
+requester supplies a reason, documented both-party contact/case reference,
+declaration, redacted private PDF/JPG/PNG evidence and current password. Only
+one request can be pending per statement, and pending requests do not change
+balances or freeze normal fee reporting/reconciliation.
+
+A different currently authorised admin approves or rejects the immutable
+proposal with their own proof, explanation, reference, declaration and password.
+Only the requesting admin may withdraw it. Rejection and withdrawal retain the
+request and leave all fee balances unchanged. Approval rechecks both admins'
+current authority, exact source identity/amount, retained proof integrity,
+statement fingerprint, available accounting state and dependencies while
+holding the booking and statement locks.
+
+Later fee reports or adjustments for that statement block a new reversal request
+or its approval. A corrected child of a collection report also blocks reversal.
+Timestamp ties are treated conservatively as dependencies. Any other changed
+fee evidence/balance invalidates a pending fingerprint. A blocked request can
+still be rejected or withdrawn; there is no delete, bypass or automatic
+reconciliation/refund action. Dependent records require separately reviewed
+manual reconciliation.
+
+Only successful second-admin approval appends the exact existing
+`credit_reversal` or `collection_reversal` adjustment. The original statement,
+report, finding and credit remain unchanged. The linked decision identifies the
+requester, approver and posted adjustment, with retained before/after ledger
+snapshots. Unique request keys, terminal proposal decisions and approved-source
+identities prevent duplicate effects. Source, request, decision and posted
+adjustment evidence are private and hash checked. Sensitive notes, references
+and snapshots are encrypted. Failed transactions remove only newly uploaded
+files and roll back the reversal, decision, events and notifications together.
+
+Both the existing fee-review filter and the billed party's fee list show pending
+reversals without labelling them as collected money. History and source choices
+are paginated. Bell links identify the exact fee statement and reversal request;
+only the billed party and eligible independent reviewers receive them. The
+other booking party cannot read that billed statement or its reversal proof.
+The original fee, net credits, net collection and unpaid balance remain visible.
+
+The two additive tables are `platform_fee_reversal_requests` and
+`platform_fee_reversal_decisions`. Earlier single-admin reversal adjustments
+remain in their original history. New direct reversal calls to the old adjustment
+endpoint are blocked, including attempts to skip the new capability/approval.
+New fee credits and original collection reconciliation retain their existing
+authorisation rules; this change upgrades reversals specifically.
+
+No approval sends money, refunds a payment, releases an original transfer
+reference, changes freight or tokens, lifts a booking hold or issues a statutory
+tax document. Fresh reports still need new permanently reserved references and
+normal reconciliation. See the
+[07/12 execution report](../e2e/PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json).
+
+## Freight receipt-finding corrections
+
+Final direct-freight findings now have append-only correction requests and
+independent decisions in `freight_finding_correction_requests` and
+`freight_finding_correction_decisions`. The original transfer report, recipient
+dispute, original admin resolution and proofs remain unchanged. The current
+verified/released amounts include only approved correction deltas. Original
+received amounts remain visible beside the effective finding in receipt history.
+
+An eligible independent reviewer needs `marketplace.receipts.correct` as well
+as the existing receipt-review authorities. This grant is activated only on the
+existing local QA Super Admin role; deployment grants remain a separate review.
+The requester supplies the exact new received amount, redacted proof, reason,
+documented both-party contact declaration and case reference, and their current
+password. A different currently authorised admin approves or rejects with their
+own evidence and password. Only the requester can withdraw. Neither a pending
+proposal nor a rejection/withdrawal changes money or holds departure.
+
+Loading completion/confirmation precedes advance reporting, so it alone does
+not prevent correcting an advance finding. Approved changes affect the overall
+freight ledger, the advance/mid-trip capacity and the accepted advance-before-
+dispatch check consistently. Insufficient effective advance prevents departure.
+After departure or a retained dispatch snapshot, an advance finding cannot be
+changed implicitly. Trip completion after a finding, later freight reports,
+incoming/outgoing corrected-transfer links, later saved milestones, awarded
+freight offsets or legacy settled records block changes for manual
+reconciliation. Timestamp ties are treated conservatively. Missing/reduced
+milestones, over-reserved freight, revoked maker authority, changed proofs or a
+stale financial/workflow fingerprint also prevent approval. Blocked/stale
+requests can still be rejected or withdrawn with intact evidence.
+
+The ledger treats a correction as replacement of the effective finding, never
+an additional full receipt. Released reservation permits only a capped linked
+fresh transfer through the normal reporting and recipient-confirmation flow;
+the original reference remains permanently reserved. All mutations take the
+booking lock. Request identities and unique final decisions prevent duplicate
+effects. Proof integrity, encrypted notes/references/before-state snapshots,
+private downloads and atomic event/notification rollback retain the audit trail.
+
+The existing disputed-receipt queue includes a “Corrections awaiting second
+admin” filter. Both booking parties can read their correction history; only
+eligible independent admins can change it. Bell notifications identify the exact
+booking and receipt, preserving normal role-scoped navigation. No correction
+moves money, refunds a transfer, changes agreed freight or platform fees, adjusts
+tokens, reopens delivery or removes an independent booking hold.
+
+Local execution evidence: [09/12 freight finding-correction report](../e2e/FREIGHT_FINDING_CORRECTIONS_RUN_2026-12-09.json).
+
+## Compensation receipt-finding corrections
+
+Compensation remains a separate carrier-to-booking-owner obligation against an
+approved `separate_compensation` award. Corrections never turn compensation into
+freight received, an offset, fee collection, token release or an actual refund.
+
+An existing final compensation receipt review can be corrected through the
+append-only `comp_finding_correction_requests` and
+`comp_finding_correction_decisions` tables. Both the original carrier report and
+booking-owner dispute remain unchanged, along with the original award, admin
+finding and evidence. Effective confirmed compensation includes approved deltas
+only; the current finding and original received amount remain separately visible.
+
+The requester needs `marketplace.compensation.correct` plus the existing
+independent compensation, cargo, dispute and booking-review authorities. The
+same currently authorised administrator cannot approve or reject their own
+request. Only the maker can withdraw it. Both stages require a current password,
+redacted proof, reason, case reference and a documented both-party contact
+declaration. Pending, rejected and withdrawn requests have no balance effect.
+Activation of the new grant is local only on the existing QA Super Admin role.
+
+Approval takes the booking lock and rechecks the original award identity, source
+finding, version/fingerprint, maker authority, claim/delivery/transfer proof
+hashes and unreserved award capacity. An amount must differ from the effective
+finding, remain between zero and the original report, and fit the award after
+existing receipts and reservations. Later compensation reports, timestamp ties
+and either side of a linked corrected-report lineage block changes for manual
+reconciliation. Changed award identities fail closed. Unrelated freight or trip
+changes do not alter a separate compensation finding or undo operational holds.
+
+Released reservation supports only a capped fresh report through the normal
+carrier-report and booking-owner-confirmation process. Original references stay
+reserved. Request keys, terminal decisions and approved-source uniqueness avoid
+double effects. Proofs stay private; sensitive notes, case references and
+financial/source snapshots are encrypted. Failed transactions remove only their
+new file and roll back the decision, workflow projection, audit and bell events.
+
+The compensation award list has a pending-correction filter. Notifications carry
+the exact booking, claim and report identity, with role-scoped navigation and
+server-filtered history. Invalid report links are rejected before private reads.
+
+Admin Bookings now avoids loading operational evidence panels when the existing
+staff policy requires a recorded booking dispute or evidence permission. It
+explains that boundary and leaves independent financial receipt review available.
+This is a UI access fix; backend permissions and dispute requirements are retained.
+
+Local execution evidence: [09/12 compensation finding-correction report](../e2e/COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json).

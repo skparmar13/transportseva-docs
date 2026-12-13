@@ -1,0 +1,376 @@
+{
+  "task": "Two-admin compensation receipt-finding corrections and admin evidence visibility",
+  "completed_at_ist": "09/12/2026 09:03 PM",
+  "result": "passed",
+  "environment": "Local transportseva; isolated backend tests use transportseva_employee_test",
+  "booking": {
+    "load_id": "LD-000082",
+    "load_uuid": "6b576512-ac56-4fc1-9f67-7ff52c57cd4c",
+    "booking_reference": "TS-DEMTCYYRQN",
+    "booking_uuid": "e2dede8c-3ef8-4886-86b6-b53c88ee2a89",
+    "status": "completed",
+    "vehicle": "QACOMPCORR091226OA1",
+    "driver": "QA Compensation Correction original Driver",
+    "delivery": "Closed with exceptions after synthetic POD/cargo review"
+  },
+  "award": {
+    "claim_uuid": "c29e5deb-f890-4b42-924a-5a4818420d6f",
+    "claim_reference": "QA-CARGO-claim-LD-000082",
+    "amount": 1500.25,
+    "mode": "separate_compensation",
+    "payer": "Booked carrier",
+    "recipient": "Booking owner",
+    "original_report": 1000,
+    "original_recipient_position": "disputed",
+    "original_finding": 1000,
+    "effective_finding": 400,
+    "linked_new_recipient_confirmed_receipt": 600,
+    "received_total": 1000,
+    "outstanding": 500.25
+  },
+  "freight_and_fees": {
+    "freight": 17000,
+    "freight_received": 0,
+    "freight_unpaid": 17000,
+    "fee_each": 1003,
+    "fee_collection": "not recorded",
+    "token_each": 1000,
+    "token_status": "Separate paid mock records",
+    "actual_bank_transfer_or_refund": false
+  },
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "uuid": "0730def2-d5b9-4958-956f-414dead41269",
+        "email": "qa-second-review-20261206@transportseva.test",
+        "user_type": "admin",
+        "full_name": " "
+      },
+      {
+        "uuid": "48280850-7731-440c-905d-248ed1e1bd96",
+        "email": "qa-full-20261122-01-s@transportseva.test",
+        "user_type": "customer",
+        "full_name": " "
+      },
+      {
+        "uuid": "ad71cfd6-a142-46d2-b9b2-18a51d016928",
+        "email": "qa-full-20261122-01-oa@transportseva.test",
+        "user_type": "truck-owner",
+        "full_name": " "
+      },
+      {
+        "uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+        "email": "admin@test.local",
+        "user_type": "admin",
+        "full_name": " "
+      }
+    ],
+    "passwords_changed": false,
+    "memberships_changed": false,
+    "unrelated_negative_actor": "qa-full-20261122-01-ob@transportseva.test",
+    "new_grant": "marketplace.compensation.correct",
+    "activation": "Existing local QA Super Admin role only"
+  },
+  "flow": [
+    {
+      "step": 1,
+      "case": "Fresh load/application/booking, bilateral terms and mock tokens, registered fresh fleet assets with synthetic compliance, LR, trip start, damage/shortage POD, owner acknowledgement, admin closure and compensation award",
+      "result": "passed"
+    },
+    {
+      "step": 2,
+      "case": "Carrier report 1000 disputed by booking owner and independently adjudicated at 1000; correction pending has no balance effect; maker approval denied 403; checker rejection retains 1000",
+      "result": "passed"
+    },
+    {
+      "step": 3,
+      "case": "Maker withdraws second request without changing money; pending-correction list opens exact award; different admin approves effective 400 and released 600 while original 1000 finding remains visible",
+      "result": "passed"
+    },
+    {
+      "step": 4,
+      "case": "Another proposal becomes blocked after a fresh linked 600 report; approval disabled and API 409; checker rejects; recipient confirms 600 separately; effective received 1000 and outstanding 500.25",
+      "result": "passed"
+    },
+    {
+      "step": 5,
+      "case": "Private decision proof, exact booking/claim/report bell route, server-filtered history, unrelated user 403 and protected reference identities",
+      "result": "passed"
+    },
+    {
+      "step": 6,
+      "case": "A booking with a freight receipt dispute but no formal booking dispute hides six restricted operational panels, makes no requests to them and retains financial review; a recorded cargo-dispute booking retains operational evidence panels",
+      "result": "passed"
+    }
+  ],
+  "retained_history": [
+    {
+      "request_uuid": "8f9c0f8c-7cf7-4b47-9601-2b010f9512d0",
+      "report_uuid": "5daf9142-a377-4634-bab5-d20bbe9a457c",
+      "before_received": "1000.00",
+      "after_received": "600.00",
+      "source_version": 0,
+      "outcome": "rejected",
+      "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+      "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269"
+    },
+    {
+      "request_uuid": "05910355-d0bc-47e9-8490-2818c17316f7",
+      "report_uuid": "5daf9142-a377-4634-bab5-d20bbe9a457c",
+      "before_received": "1000.00",
+      "after_received": "600.00",
+      "source_version": 0,
+      "outcome": "withdrawn",
+      "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+      "checker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0"
+    },
+    {
+      "request_uuid": "87d0be66-edb1-4e18-a8ad-0b1748788187",
+      "report_uuid": "5daf9142-a377-4634-bab5-d20bbe9a457c",
+      "before_received": "1000.00",
+      "after_received": "400.00",
+      "source_version": 0,
+      "outcome": "approved",
+      "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+      "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269"
+    },
+    {
+      "request_uuid": "e8515d6d-09c0-4967-be4c-1366bc2520d8",
+      "report_uuid": "5daf9142-a377-4634-bab5-d20bbe9a457c",
+      "before_received": "400.00",
+      "after_received": "600.00",
+      "source_version": 1,
+      "outcome": "rejected",
+      "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+      "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269"
+    }
+  ],
+  "proof_hashes_verified": 13,
+  "verification": {
+    "backend": {
+      "tests": 143,
+      "passed": 143,
+      "scope": "CompensationFindingCorrectionTest (32), CompensationSettlementTest, FreightFindingCorrectionTest, CargoFinancialClaimTest and BookingLifecycleTest",
+      "notes": "Supported shipper/transporter/truck-owner role pairs, private scope, changed awards, missing grants, revoked makers, stale fingerprints, evidence integrity, exact report queries, idempotency, source preservation and atomic rollback"
+    },
+    "frontend": {
+      "tests": 776,
+      "passed": 776
+    },
+    "headed_chrome": {
+      "tests": 4,
+      "passed": 4,
+      "trace_video_screenshots": "off for private financial evidence"
+    },
+    "source_audit": {
+      "tests": 18,
+      "passed": 18,
+      "rechecked_on_ist": "13/12/2026"
+    },
+    "production_build": "passed; existing initial bundle budget warning (965.84 kB versus 500 kB)",
+    "whitespace_check": "passed",
+    "overlap": "Separate suite counts are not a count of unique full booking journeys",
+    "executed_on_ist": "09/12/2026"
+  },
+  "preservation": {
+    "verified_on_ist": "09/12/2026",
+    "before_tables": 151,
+    "after_tables": 153,
+    "removed_tables": [],
+    "new_tables": [
+      "comp_finding_correction_decisions",
+      "comp_finding_correction_requests"
+    ],
+    "original_audited_rows": 1426,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0,
+      "platform_fee_statements": 0,
+      "platform_fee_reports": 0,
+      "platform_fee_decisions": 0,
+      "platform_fee_adjustments": 0,
+      "platform_fee_events": 0,
+      "compensation_reports": 0,
+      "compensation_responses": 0,
+      "compensation_reviews": 0,
+      "compensation_events": 0,
+      "extra_receipt_reviews": 0,
+      "extra_receipt_evidence": 0,
+      "extra_receipt_corrections": 0,
+      "extra_finding_correction_requests": 0,
+      "extra_finding_correction_decisions": 0,
+      "platform_fee_reversal_requests": 0,
+      "platform_fee_reversal_decisions": 0,
+      "freight_finding_correction_requests": 0,
+      "freight_finding_correction_decisions": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0,
+      "platform_fee_statements": 0,
+      "platform_fee_reports": 0,
+      "platform_fee_decisions": 0,
+      "platform_fee_adjustments": 0,
+      "platform_fee_events": 0,
+      "compensation_reports": 0,
+      "compensation_responses": 0,
+      "compensation_reviews": 0,
+      "compensation_events": 0,
+      "extra_receipt_reviews": 0,
+      "extra_receipt_evidence": 0,
+      "extra_receipt_corrections": 0,
+      "extra_finding_correction_requests": 0,
+      "extra_finding_correction_decisions": 0,
+      "platform_fee_reversal_requests": 0,
+      "platform_fee_reversal_decisions": 0,
+      "freight_finding_correction_requests": 0,
+      "freight_finding_correction_decisions": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 1,
+      "load_applications": 1,
+      "negotiation_offers": 1,
+      "marketplace_bookings": 1,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 2,
+      "marketplace_vehicles": 1,
+      "marketplace_drivers": 1,
+      "marketplace_disputes": 1,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 1,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 2,
+      "marketplace_consignment_versions": 1,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 2,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 1,
+      "marketplace_delivery_records": 1,
+      "marketplace_delivery_decisions": 1,
+      "marketplace_cargo_claims": 1,
+      "marketplace_cargo_responses": 1,
+      "marketplace_cargo_decisions": 1,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0,
+      "platform_fee_statements": 0,
+      "platform_fee_reports": 0,
+      "platform_fee_decisions": 0,
+      "platform_fee_adjustments": 0,
+      "platform_fee_events": 0,
+      "compensation_reports": 2,
+      "compensation_responses": 2,
+      "compensation_reviews": 1,
+      "compensation_events": 14,
+      "extra_receipt_reviews": 0,
+      "extra_receipt_evidence": 0,
+      "extra_receipt_corrections": 0,
+      "extra_finding_correction_requests": 0,
+      "extra_finding_correction_decisions": 0,
+      "platform_fee_reversal_requests": 0,
+      "platform_fee_reversal_decisions": 0,
+      "freight_finding_correction_requests": 0,
+      "freight_finding_correction_decisions": 0
+    },
+    "config_unchanged": true,
+    "excluded_fields": {
+      "users": [
+        "last_login_at",
+        "updated_at"
+      ]
+    }
+  },
+  "backup": {
+    "Length": 2891863,
+    "Sha256": "07380DAF716A34DAA901FBC0E96F1A953B0EBDDD0739CC27497DF1553731E3D7",
+    "BackupPath": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-compensation-finding-corrections-2026-12-09.sql"
+  },
+  "limitations": [
+    "Synthetic local fleet, cargo, contact and transfer evidence; no external government, phone or bank verification or money movement.",
+    "True parallel multi-worker database contention is not established by the headed local single-server run; booking-lock, stale-source and unique-decision safeguards are covered at the API/test level.",
+    "Admin operational evidence access still requires the recorded dispute and existing permissions; direct forbidden requests remain 403 by design.",
+    "Cargo-award reversals and deployment/staging acceptance remain separate work."
+  ],
+  "next": "Retained cargo-award reversal requests with two-admin approval and dependent-payment blocking",
+  "finalized_on_ist": "13/12/2026",
+  "current_record_recheck": "13/12/2026 09:48 PM",
+  "backend_sources_match_verified_stage": 10,
+  "runtime_resume": {
+    "date_ist": "13/12/2026",
+    "database": "Original MariaDB 10.11 server restarted with unchanged configuration and data directory",
+    "verification": "Read-only booking/award/receipt/proof checks and backup hash passed; no new booking-flow execution or business writes"
+  }
+}

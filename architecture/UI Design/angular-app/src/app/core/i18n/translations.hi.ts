@@ -922,6 +922,7 @@ export const HI: Record<string, string> = {
   'nav.roleTag.admin': 'सुपर एडमिन पोर्टल',
   'nav.roleTag.platformStaff': 'प्लेटफ़ॉर्म स्टाफ पोर्टल',
   'nav.staffAccess': 'स्टाफ एक्सेस',
+  'nav.extraReceiptReviews': 'अतिरिक्त शुल्क प्राप्ति समीक्षा',
   'nav.compensation': 'मुआवज़ा निपटान',
   'nav.platformFees': 'प्लेटफ़ॉर्म शुल्क',
   'nav.feeBilling': 'प्लेटफ़ॉर्म शुल्क मिलान',
@@ -2197,4 +2198,5 @@ export const HI: Record<string, string> = {
   'bookings.tokenStatus.forfeiturePending': 'ज़ब्ती लंबित',
   'bookings.tokenStatus.forfeited': 'ज़ब्त',
   'bookings.tokenStatus.unknown': 'स्थिति उपलब्ध नहीं',
+  'bookings.operationalEvidenceRestricted': 'स्टाफ के लिए परिचालन प्रमाण हेतु अधिकृत बुकिंग विवाद समीक्षा आवश्यक है। प्राप्ति समीक्षा ऊपर उपलब्ध है।',
 };

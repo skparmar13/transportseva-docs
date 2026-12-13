@@ -17,9 +17,11 @@ export class NotificationNavigationService {
     const uuid = (value: unknown): string | null =>
       typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? value : null;
     const feeStatement=uuid(data['fee_statement_uuid']);
-    if(feeStatement&&['admin','shipper','transporter','truck-owner'].includes(role))return this.router.createUrlTree([base,role==='admin'?'fee-billing':'payments'],{queryParams:{statement:feeStatement}});
+    if(feeStatement&&['admin','shipper','transporter','truck-owner'].includes(role)){const reversal=uuid(data['fee_reversal_uuid']);if(data['fee_reversal_uuid']&&!reversal)return null;return this.router.createUrlTree([base,role==='admin'?'fee-billing':'payments'],{queryParams:{statement:feeStatement,...(reversal?{reversal}:{})}});}
+    const extraReceipt=uuid(data['extra_charge_receipt_uuid']);
+    if(extraReceipt&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role))return this.router.createUrlTree([base,'extra-receipt-reviews'],{queryParams:{booking:uuid(data['booking_uuid']),receipt:extraReceipt}});
     const compensation=uuid(data['compensation_claim_uuid']);
-    if(compensation&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role))return this.router.createUrlTree([base,'compensation'],{queryParams:{booking:uuid(data['booking_uuid']),claim:compensation}});
+    if(compensation&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role)){const report=uuid(data['compensation_report_uuid']);if(data['compensation_report_uuid']&&!report)return null;return this.router.createUrlTree([base,'compensation'],{queryParams:{booking:uuid(data['booking_uuid']),claim:compensation,...(report?{report}:{})}});}
     const load = uuid(data['load_uuid']);
     const booking = uuid(data['booking_uuid']);
     const application = uuid(data['application_uuid']);

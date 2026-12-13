@@ -13,6 +13,8 @@
         @if(r.resolution;as d){
           <p data-receipt-finding><b>{{ label(d.outcome) }}</b> · {{ dateTime(d.recorded_at) }}</p>
           <p>{{ tr('Admin verified received','एडमिन द्वारा प्राप्ति सत्यापित') }}: <b>{{ money(d.confirmed_amount) }}</b> · {{ tr('Released reservation; no refund implied','मुक्त आरक्षित राशि; रिफंड नहीं माना गया') }}: <b data-receipt-released>{{ money(d.released_amount) }}</b></p>
+          @if(d.correction_version){@if(d.original_finding;as original){<p data-original-freight-finding>{{ tr('Original retained finding','मूल सुरक्षित निष्कर्ष') }}: {{ label(original.outcome) }} · {{ money(original.confirmed_amount) }}</p>}<p>{{ tr('Current amounts include approved corrections. Original review evidence remains retained.','वर्तमान राशि में स्वीकृत सुधार हैं। मूल समीक्षा प्रमाण सुरक्षित हैं।') }}</p>}
+          <app-freight-finding-corrections [booking]="bookingUuid()" [receipt]="r.uuid" (changed)="load(view()?.page??1)" />
           <p>{{ label(d.method) }} · {{ d.review_reference }}<br>{{ d.summary }}</p>
           <button type="button" class="btn btn-outline btn-sm" [disabled]="!!busy()||!d.evidence_available" (click)="download(r,'resolution',d.uuid)">{{ tr('Download review evidence','समीक्षा प्रमाण डाउनलोड करें') }}</button>
           @if(v.side==='payer'&&r.correction_available>0){<p>{{ tr('Available for linked correction','जुड़ी सुधार रिपोर्ट हेतु उपलब्ध') }}: {{ money(r.correction_available) }}</p><button type="button" class="btn btn-primary btn-sm" [disabled]="!!busy()" (click)="corrected(r)">{{ tr('Open corrected transfer report','सुधारी ट्रांसफर रिपोर्ट खोलें') }}</button>}

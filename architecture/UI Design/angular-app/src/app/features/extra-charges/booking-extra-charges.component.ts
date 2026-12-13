@@ -1,14 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, NgZone, effect, inject, input, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SessionService } from '../../core/services/session.service';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, Subscription, finalize } from 'rxjs';
+import { Observable, Subscription, interval, finalize } from 'rxjs';
 import { ApiExtraChargeService, ExtraCharge, ExtraChargeKind, ExtraChargeView, ChargeQuote, ExtraChargeReceipt, extraChargeLabel } from '../../core/api/api-extra-charge.service';
 import { LanguageService } from '../../core/i18n';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { formatDate, formatDateTime } from '../../core/utils/date-format';
 
-@Component({selector:'app-booking-extra-charges',standalone:true,imports:[FormsModule],templateUrl:'./booking-extra-charges.component.html',styleUrl:'../consignments/consignment.scss',changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-booking-extra-charges',standalone:true,imports:[FormsModule,RouterLink],templateUrl:'./booking-extra-charges.component.html',styleUrl:'../consignments/consignment.scss',changeDetection:ChangeDetectionStrategy.OnPush})
 export class BookingExtraChargesComponent {
+ protected readonly session=inject(SessionService);
+ private readonly zone=inject(NgZone);
  readonly bookingUuid=input.required<string>();readonly revision=input('');private readonly api=inject(ApiExtraChargeService);private readonly destroy=inject(DestroyRef);private readonly lang=inject(LanguageService);
  readonly view=signal<ExtraChargeView|null>(null);readonly busy=signal('');readonly error=signal('');readonly notice=signal('');readonly quote=signal<ChargeQuote|null>(null);
  editing=false;form:Record<string,any>={};file:File|null=null;attested=false;notes:Record<string,string>={};receiptNotes:Record<string,string>={};reporting:ExtraCharge|null=null;
@@ -20,7 +24,14 @@ export class BookingExtraChargesComponent {
  detention(kind:string|undefined){return !!kind&&kind.startsWith('detention_');}
  private today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());}
  private localTime(value?:string){return value?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value)).replace(' ','T'):'';}
- constructor(){effect(cleanup=>{this.bookingUuid();this.revision();untracked(()=>{this.operation?.unsubscribe();this.busy.set('');this.view.set(null);this.editing=false;this.reporting=null;this.load();});cleanup(()=>this.operation?.unsubscribe());});}
+ constructor(){
+  effect(cleanup=>{this.bookingUuid();this.revision();untracked(()=>{this.operation?.unsubscribe();this.busy.set('');this.view.set(null);this.editing=false;this.reporting=null;this.load();});cleanup(()=>this.operation?.unsubscribe());});
+  this.zone.runOutsideAngular(()=>{
+   interval(15000).pipe(takeUntilDestroyed(this.destroy)).subscribe(()=>{
+    if(typeof document!=='undefined'&&document.visibilityState==='visible'&&!this.editing&&!this.reporting&&!this.busy()&&!this.error())this.zone.run(()=>this.load(this.view()?.page??1,this.view()?.receipt_page?.page??1));
+   });
+  });
+ }
  load(page=1,receiptPage=1){if(this.busy())return;this.run(this.api.get(this.bookingUuid(),page,receiptPage),'load',v=>this.view.set(v));}
  private run<T>(call:Observable<T>,action:string,accept:(value:T)=>void,refresh=false){if(this.busy())return;this.busy.set(action);this.error.set('');let succeeded=false;
   this.operation=call.pipe(takeUntilDestroyed(this.destroy),finalize(()=>{this.busy.set('');if(succeeded&&refresh&&!this.destroy.destroyed)this.load(this.view()?.page??1,this.view()?.receipt_page?.page??1);})).subscribe({next:v=>{accept(v);succeeded=true;},error:e=>this.error.set(apiErrorMessage(e,'The charge action could not be completed. Please retry.'))});}
@@ -41,5 +52,5 @@ export class BookingExtraChargesComponent {
   this.run(this.api.report(this.bookingUuid(),c.uuid,{amount:this.transferAmount,reference:this.transferReference,transfer_date:this.transferDate,instruction_version:v.instruction.version,request_uuid:this.transferRequest}),'report',next=>{this.view.set(next);this.reporting=null;this.transferRequest=crypto.randomUUID();this.notice.set(this.tr('Extra-charge transfer reported. Recipient confirmation is required.','अतिरिक्त शुल्क का ट्रांसफ़र रिपोर्ट हुआ। प्राप्तकर्ता की पुष्टि आवश्यक है।'));});}
  receiptDecision(r:ExtraChargeReceipt,decision:'confirmed_received'|'disputed'){const v=this.view();if(v?.side!=='provider'||!v.receipt_actions||this.busy()||r.status!=='reported_by_payer')return;const note=(this.receiptNotes[r.uuid]??'').trim();if(decision==='disputed'&&note.length<3){this.error.set('Explain why this transfer is disputed.');return;}
   this.run(this.api.receiptDecision(this.bookingUuid(),r.uuid,decision,note),'receipt:'+r.uuid+':'+decision,next=>{this.view.set(next);this.notice.set(this.tr('Recipient decision recorded for the extra charge.','अतिरिक्त शुल्क की प्राप्ति का निर्णय दर्ज हुआ।'));});}
- receiptStatus(status:string){return status==='confirmed_received'?this.tr('Receipt confirmed','प्राप्ति पुष्ट'):status==='disputed'?this.tr('Disputed — amount reserved','विवादित — राशि आरक्षित'):this.tr('Awaiting recipient confirmation','प्राप्तकर्ता की पुष्टि लंबित');}
+ receiptStatus(status:string,resolved=false){if(resolved)return this.tr('Adjudicated; original dispute retained','निर्णय दर्ज; मूल विवाद सुरक्षित');return status==='confirmed_received'?this.tr('Receipt confirmed','प्राप्ति पुष्ट'):status==='disputed'?this.tr('Disputed — amount reserved','विवादित — राशि आरक्षित'):this.tr('Awaiting recipient confirmation','प्राप्तकर्ता की पुष्टि लंबित');}
 }

@@ -57,6 +57,9 @@ interface AssignmentVehicleOption {
   templateUrl: './bookings.component.html',
 })
 export class BookingsComponent {
+  protected operationalEvidenceVisible(booking: MarketplaceBooking): boolean {
+    return this.session.role() !== 'admin' || (!!booking.dispute && this.session.canStaffAction('marketplace.pod.evidence'));
+  }
   protected readonly focusedReceiptId=signal('');
   protected readonly receiptRevision=signal<Partial<Record<string,number>>>({});
   protected readonly receiptCorrections=signal<Partial<Record<string,ReceiptCorrectionTarget>>>({});

@@ -4,6 +4,16 @@ import { NotificationNavigationService } from './notification-navigation.service
 import { SessionService } from './session.service';
 
 describe('NotificationNavigationService', () => {
+  it('opens the exact fee reversal request within the billed party or admin statement',()=>{
+    const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),statement='12345678-1234-1234-1234-123456789012',reversal='22345678-1234-1234-1234-123456789012';
+    for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'fee-reversal',category:'Payment',title:'Fee reversal',message:'',timestamp:'',read:false,data:{fee_statement_uuid:statement,fee_reversal_uuid:reversal}})!)).toBe('/'+role+'/'+(role==='admin'?'fee-billing':'payments')+'?statement='+statement+'&reversal='+reversal);}
+    expect(service.destination({id:'invalid',category:'Payment',title:'Fee reversal',message:'',timestamp:'',read:false,data:{fee_statement_uuid:statement,fee_reversal_uuid:'https://external.test'}})).toBeNull();
+  });
+  it('opens an extra-charge receipt bell at the exact private review for every marketplace portal',()=>{
+    const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),booking='12345678-1234-1234-1234-123456789012',receipt='22345678-1234-1234-1234-123456789012';
+    for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'extra',category:'Payment',title:'Receipt review',message:'',timestamp:'',read:false,data:{booking_uuid:booking,extra_charge_receipt_uuid:receipt}})!)).toBe('/'+role+'/extra-receipt-reviews?booking='+booking+'&receipt='+receipt);}
+    session.setRole('driver');expect(service.destination({id:'extra',category:'Payment',title:'Review',message:'',timestamp:'',read:false,data:{booking_uuid:booking,extra_charge_receipt_uuid:receipt}})).toBeNull();
+  });
   it('opens compensation bells at the exact booking and approved claim for each supported portal',()=>{
     const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),booking='12345678-1234-1234-1234-123456789012',claim='22345678-1234-1234-1234-123456789012';
     for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'comp',category:'Payment',title:'Compensation receipt',message:'',timestamp:'',read:false,data:{booking_uuid:booking,compensation_claim_uuid:claim}})!)).toBe('/'+role+'/compensation?booking='+booking+'&claim='+claim);}
@@ -83,4 +93,7 @@ describe('NotificationNavigationService', () => {
     session.setRole('admin');
     expect(router.serializeUrl(service.destination({ id: 'staff', category: 'System', title: 'Staff access updated', message: '', timestamp: '', read: false, data: { staff_access_changed: true } })!)).toBe('/admin/access');
   });
+
+ it('opens correction notifications at the exact compensation report for all eligible roles',()=>{const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),booking='12345678-1234-1234-1234-123456789012',claim='22345678-1234-1234-1234-123456789012',report='32345678-1234-1234-1234-123456789012';for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);const n={id:'correction',category:'Payment' as const,title:'Finding corrected',message:'',timestamp:'',read:false,data:{booking_uuid:booking,compensation_claim_uuid:claim,compensation_report_uuid:report}};expect(router.serializeUrl(service.destination(n)!)).toBe('/'+role+'/compensation?booking='+booking+'&claim='+claim+'&report='+report);expect(service.destination({...n,data:{...n.data,compensation_report_uuid:'https://external.test'}})).toBeNull();}});
+
 });

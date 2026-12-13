@@ -4,12 +4,21 @@
   "groups": [
     {
       "files": [
+        "extra-charges/extra-receipt-review"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiExtraReceiptReviewService",
+      "note": "06/12 party proof and independent full/partial/no receipt findings preserve approved extra charges and original disputes. Effective balance reconciliation and capped linked corrections retain transfer identities, bank-version checks and booking holds. See EXTRA_RECEIPT_REVIEW_RUN_2026-12-06.json."
+    },
+    {
+      "files": [
         "compensation/compensation"
       ],
       "status": "api_connected",
       "priority": "P1",
       "anchor": "ApiCompensationSettlementService",
-      "note": "05/12 approved separate cargo-compensation awards retain carrier reports, booking-owner receipt positions and independent disputed-receipt findings. Separate from freight offsets, platform fees, tokens and award reversal. See COMPENSATION_SETTLEMENT_RUN_2026-12-05.json."
+      "note": "09/12 separate compensation settlements now retain immutable original findings, two-admin corrections, encrypted before-state snapshots and private evidence. Effective amounts and capped linked reports remain separate from freight, fees and tokens. Later reports/links block approval; pending queue and exact report bells passed. See COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json."
     },
     {
       "files": [
@@ -18,7 +27,7 @@
       "status": "api_connected",
       "priority": "P1",
       "anchor": "ApiPlatformFeeService",
-      "note": "05/12 separate party-scoped non-tax fee statements, evidence reports, independent admin reconciliation, credit/collection reversals and private documents. Statutory invoices remain disabled by owner approval. See PLATFORM_FEE_BILLING_RUN_2026-12-05.json."
+      "note": "07/12 party-scoped non-tax fee statements and evidence reconciliation now require retained requests plus a different authorised admin for exact credit/collection reversals. Direct one-admin reversals are blocked. Later fee entries block approval; pending reversals appear in the review filter and bells target the exact request. Original records retained; tax invoices disabled. See PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json."
     },
     {
       "files": [
@@ -28,7 +37,7 @@
       "status": "api_connected",
       "priority": "P1",
       "anchor": "ApiReceiptAdjudicationService",
-      "note": "04/12 dedicated independent receipt adjudication: private party evidence, password-protected findings, immutable original disputes, full/partial/no receipt accounting, linked corrections and exact notification routes. See RECEIPT_ADJUDICATION_RUN_2026-12-04.json."
+      "note": "09/12 direct-freight findings now retain requests, original findings, private proof and independent second-admin decisions. Approved deltas update milestone capacity and advance dispatch checks; later reports, links, departure and settlement dependencies block changes. Pending correction queue and exact receipt bells verified. See FREIGHT_FINDING_CORRECTIONS_RUN_2026-12-09.json."
     },
     {
       "files": [
@@ -339,7 +348,7 @@
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiMarketplaceService",
-      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md."
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json."
     },
     {
       "files": [

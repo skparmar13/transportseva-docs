@@ -1,3 +1,4 @@
+import {FeeReversalsComponent} from './fee-reversals.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,18 +9,18 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { LanguageService } from '../../core/i18n';
 import { formatDate, formatDateTime } from '../../core/utils/date-format';
 type Mode='report'|'review'|'credit'|'credit_reversal'|'collection_reversal'|'reveal';
-@Component({selector:'app-platform-fees',standalone:true,imports:[FormsModule],templateUrl:'./platform-fees.component.html',styleUrl:'../recipient-payments/payment-panel.scss',changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-platform-fees',standalone:true,imports:[FormsModule,FeeReversalsComponent],templateUrl:'./platform-fees.component.html',styleUrl:'../recipient-payments/payment-panel.scss',changeDetection:ChangeDetectionStrategy.OnPush})
 export class PlatformFeesComponent {
   private readonly api=inject(ApiPlatformFeeService);private readonly route=inject(ActivatedRoute);private readonly router=inject(Router);private readonly destroy=inject(DestroyRef);private readonly language=inject(LanguageService);
   private operation?:Subscription;private timer?:ReturnType<typeof setTimeout>;
   readonly list=signal<FeeList|null>(null);readonly statement=signal<FeeStatement|null>(null);readonly busy=signal('');readonly error=signal('');readonly notice=signal('');readonly revealed=signal<string|null>(null);
-  search='';pending=false;mode:Mode|null=null;form:Record<string,any>={};password='';file:File|null=null;selectedReport:FeeReport|null=null;selectedEntry='';request='';selectedId='';
+  search='';pending=false;mode:Mode|null=null;form:Record<string,any>={};password='';file:File|null=null;selectedReport:FeeReport|null=null;selectedEntry='';request='';selectedId='';selectedReversal='';
   readonly date=formatDate;readonly dateTime=formatDateTime;
   money(value:number|string|null){return value===null?this.tr('Not recorded','दर्ज नहीं'):new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(Number(value));}
   tr(en:string,hi:string){return this.language.lang()==='hi'?hi:en;}
   constructor(){
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params=>{this.operation?.unsubscribe();this.busy.set('');this.clear();this.statement.set(null);this.selectedId=params.get('statement')??'';
-      if(this.selectedId&&!/^[0-9a-f-]{36}$/i.test(this.selectedId)){this.error.set(this.tr('Invalid statement link.','अमान्य विवरण लिंक।'));return;}
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params=>{this.operation?.unsubscribe();this.busy.set('');this.clear();this.statement.set(null);this.selectedId=params.get('statement')??'';this.selectedReversal=params.get('reversal')??'';
+      if((this.selectedId&&!/^[0-9a-f-]{36}$/i.test(this.selectedId))||(this.selectedReversal&&(!this.selectedId||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(this.selectedReversal)))){this.error.set(this.tr('Invalid statement link.','अमान्य विवरण लिंक।'));return;}
       this.refresh();
     });
     interval(15000).pipe(takeUntilDestroyed(this.destroy)).subscribe(()=>{if(this.selectedId&&!this.mode&&!this.busy()&&!this.error()&&!this.revealed()&&typeof document!=='undefined'&&document.visibilityState==='visible')this.refresh();});
@@ -31,18 +32,19 @@ export class PlatformFeesComponent {
   private run<T>(call:Observable<T>,action:string,accept:(value:T)=>void){if(this.busy())return;this.busy.set(action);this.error.set('');this.hideReference();this.operation=call.pipe(takeUntilDestroyed(this.destroy),finalize(()=>{this.busy.set('');this.password='';})).subscribe({next:accept,error:e=>this.error.set(apiErrorMessage(e,'The platform-fee request could not be completed. Please retry.'))});}
   refresh(page=1){if(this.busy())return;this.clear();if(this.selectedId)this.run(this.api.get(this.selectedId,page),'load',v=>this.statement.set(v));else this.run(this.api.list(page,this.search,this.pending),'load',v=>this.list.set(v));}
   open(id:string){this.router.navigate([],{relativeTo:this.route,queryParams:{statement:id}});}
+  clearReversalTarget(){this.router.navigate([],{relativeTo:this.route,queryParams:{statement:this.selectedId}});}
   back(){this.router.navigate([],{relativeTo:this.route,queryParams:{}});}
   issue(row:FeeListRow){this.run(this.api.issue(row),'issue:'+row.booking_uuid+row.side,v=>{this.statement.set(v);this.open(v.uuid);});}
-  begin(mode:Mode,report?:FeeReport,adjustment?:FeeAdjustment){const s=this.statement();if(!s||this.busy()||(mode==='report'?!s.can_report:!s.can_review))return;
+  begin(mode:Mode,report?:FeeReport,adjustment?:FeeAdjustment){if(mode==='credit_reversal'||mode==='collection_reversal')return;const s=this.statement();if(!s||this.busy()||(mode==='report'?!s.can_report:!s.can_review))return;
     if(mode==='report'&&report?.decision&&(report.correction_available??0)<=0)return;
-    if(mode==='review'&&(!report||report.decision))return;if(mode==='credit_reversal'&&(!adjustment||adjustment.kind!=='credit'||adjustment.reversed))return;if(mode==='collection_reversal'&&(!report?.decision||report.decision.reversed||Number(report.decision.confirmed_amount)<=0))return;
+    if(mode==='review'&&(!report||report.decision))return;
     this.clear();this.notice.set('');this.error.set('');this.mode=mode;this.selectedReport=report??null;this.selectedEntry=adjustment?.uuid??report?.decision?.uuid??'';this.request=crypto.randomUUID();
-    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());this.form={amount:mode==='credit_reversal'?adjustment?.amount:mode==='collection_reversal'?report?.decision?.confirmed_amount:'',transfer_date:today,reference:'',note:'',outcome:'',confirmed_amount:'',method:'',review_reference:'',attested:false,reason:'',corrects_report_uuid:report?.decision?report.uuid:''};
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());this.form={amount:'',transfer_date:today,reference:'',note:'',outcome:'',confirmed_amount:'',method:'',review_reference:'',attested:false,reason:'',corrects_report_uuid:report?.decision?report.uuid:''};
   }
   reportLimit(){const s=this.statement();return Math.min(s?.amounts.available??0,this.selectedReport?.decision?(this.selectedReport.correction_available??0):(s?.amounts.available??0));}
   outcomeChanged(){this.form['confirmed_amount']=this.form['outcome']==='received'?this.selectedReport?.amount:this.form['outcome']==='not_received'?0:'';}
   choose(event:Event){const target=event.target as HTMLInputElement;this.file=null;const f=target.files?.item(0);if(!f)return;if(f.size>5*1024*1024||!['application/pdf','image/png','image/jpeg'].includes(f.type)){target.value='';this.error.set(this.tr('Select a PDF, JPG or PNG up to 5 MB.','अधिकतम 5 MB की PDF, JPG या PNG चुनें।'));return;}this.file=f;this.error.set('');}
-  submit(){const s=this.statement(),mode=this.mode;if(!s||!mode||this.busy())return;
+  submit(){const s=this.statement(),mode=this.mode;if(!s||!mode||this.busy()||mode==='credit_reversal'||mode==='collection_reversal')return;
     if(mode==='reveal'){if(!s.can_review||!this.selectedReport||!this.password||String(this.form['reason']).trim().length<10)return;this.run(this.api.reveal(s.uuid,this.selectedReport.uuid,this.password,this.form['reason']),'reveal',r=>{this.mode=null;this.revealed.set(r.reference);this.timer=setTimeout(()=>this.hideReference(),60000);});return;}
     if(!this.file||String(this.form['note']).trim().length<10||!this.form['attested'])return;
     const data=new FormData();data.set('file',this.file);data.set('request_uuid',this.request);data.set('note',this.form['note']);data.set('attested','1');

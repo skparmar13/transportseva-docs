@@ -62,7 +62,7 @@
               </div>
 
               <div style="display:flex;flex-direction:column;gap:14px;">
-                @if (backendEnabled) {
+                @if (backendEnabled && operationalEvidenceVisible(booking)) {
                   <app-booking-consignment [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.pod?.status ?? '')" (reference)="consignmentReference(booking.id,$event)" />
                   <app-transport-documents [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '')" (fingerprint)="supportingFingerprint(booking.id,$event)" (changed)="supportingChanged(booking.id)" />
                 }
@@ -72,10 +72,14 @@
                 }
                 @if (backendEnabled) {
                   <app-receipt-adjudication [bookingUuid]="booking.id" [selectedReceipt]="focusedReceiptId()" [revision]="booking.status + '|' + (booking.dispute?.status ?? '')" (changed)="receiptReviewChanged(booking.id)" (correct)="correctReceipt(booking.id,$event)" />
+                  @if (operationalEvidenceVisible(booking)) {
                     <app-booking-delivery [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
                   <app-booking-cargo-claims [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="cargoChanged(booking.id)" />
                     <app-booking-recovery [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
                   <app-booking-extra-charges [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" />
+                  } @else {
+                    <p data-operational-evidence-restricted>{{ 'bookings.operationalEvidenceRestricted' | t }}</p>
+                  }
                 }
                 @if (backendEnabled && booking.status === 'Trip Started' && mySide(booking) === 'owner') {
                   <button type="button" class="btn btn-outline btn-sm" [disabled]="booking.lifecycle?.trip?.blocked_by_dispute" (click)="openAddMilestone(booking)">{{ 'bookings.settlement.addMidTrip' | t }}</button>

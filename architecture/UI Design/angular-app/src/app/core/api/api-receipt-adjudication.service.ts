@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, timeout } from 'rxjs';
 import { ApiClientService } from './api-client.service';
 export interface ReceiptResolutionView {
+  correction_version?:number;original_finding?:{outcome:string;confirmed_amount:string;released_amount:string};
   uuid:string; outcome:'received'|'partially_received'|'not_received'; confirmed_amount:string; released_amount:string;
   method:string; review_reference:string; summary:string; recorded_at:string; evidence_available:boolean;
 }
@@ -12,7 +13,7 @@ export interface ReceiptReviewRow {
 }
 export interface ReceiptReviewView {booking_uuid:string;side:'payer'|'recipient'|'reviewer';can_review:boolean;rows:ReceiptReviewRow[];page:number;last_page:number}
 export interface ReceiptCorrectionTarget {uuid:string;reference_mask:string;available:number;milestone:string;milestone_uuid?:string|null}
-export interface ReceiptReviewQueue {rows:{uuid:string;booking_uuid:string;booking_reference:string;amount:string;transfer_date:string;reference_mask:string;disputed_at:string|null}[];page:number;last_page:number;total:number}
+export interface ReceiptReviewQueue {rows:{uuid:string;booking_uuid:string;booking_reference:string;amount:string;transfer_date:string;reference_mask:string;disputed_at:string|null;correction_pending?:boolean}[];page:number;last_page:number;total:number}
 @Injectable({providedIn:'root'})
 export class ApiReceiptAdjudicationService {
   private readonly api=inject(ApiClientService);

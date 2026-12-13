@@ -1,0 +1,13 @@
+import { Injectable,inject } from '@angular/core';import { map,timeout } from 'rxjs';import { ApiClientService } from './api-client.service';import { ChargePayment } from './api-extra-charge.service';
+export interface ExtraReceiptFinding {correction_version?:number;original_finding?:{outcome:string;confirmed_amount:string;released_amount:string};uuid:string;outcome:string;confirmed_amount:string;released_amount:string;method:string;review_reference:string;summary:string;recorded_at:string;evidence_available:boolean}
+export interface ExtraReceiptCase {booking_uuid:string;booking_reference:string;receipt_uuid:string;charge_uuid:string;charge_reference:string;charge_kind:string;approved_amount:string;charge_payment:ChargePayment;amount:string;transfer_date:string;reference_mask:string;original_status:string;recipient_note:string;disputed_at:string;fingerprint:string;side:'payer'|'recipient'|'reviewer';can_review:boolean;can_report:boolean;instruction:{version:number;current:boolean}|null;review:ExtraReceiptFinding|null;correction_available:number;evidence:{uuid:string;side:string;note:string;recorded_at:string;available:boolean}[];evidence_page:number;evidence_last_page:number;evidence_total:number}
+export interface ExtraReceiptQueue {rows:{uuid:string;booking_uuid:string;booking_reference:string;charge_reference:string;amount:string;reference_mask:string;disputed_at:string;review_outcome:string|null}[];page:number;last_page:number;total:number;can_review:boolean}
+@Injectable({providedIn:'root'})export class ApiExtraReceiptReviewService {
+ private api=inject(ApiClientService);private root(b:string,r:string){return 'extra-receipt-reviews/'+b+'/'+r;}
+ list(page=1,q='',status='unresolved'){return this.api.get<ExtraReceiptQueue>('extra-receipt-reviews',{page,q,status}).pipe(timeout(30000),map(r=>r.data));}
+ get(b:string,r:string,page=1){return this.api.get<ExtraReceiptCase>(this.root(b,r),{page}).pipe(timeout(30000),map(r=>r.data));}
+ evidence(b:string,r:string,d:FormData){return this.api.post<ExtraReceiptCase>(this.root(b,r)+'/evidence',d).pipe(timeout(60000),map(r=>r.data));}
+ resolve(b:string,r:string,d:FormData){return this.api.post<ExtraReceiptCase>(this.root(b,r)+'/resolve',d).pipe(timeout(60000),map(r=>r.data));}
+ reveal(b:string,r:string,password:string,reason:string){return this.api.post<{reference:string}>(this.root(b,r)+'/reveal-reference',{current_password:password,reason}).pipe(timeout(30000),map(r=>r.data));}
+ file(b:string,r:string,kind:'charge'|'party'|'review',id:string){return this.api.getBlob(this.root(b,r)+'/files/'+kind+'/'+id).pipe(timeout(30000));}
+}

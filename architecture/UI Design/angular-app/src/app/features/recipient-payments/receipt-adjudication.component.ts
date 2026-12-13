@@ -1,3 +1,4 @@
+import {FreightFindingCorrectionsComponent} from './freight-finding-corrections.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,7 +8,7 @@ import { LanguageService } from '../../core/i18n';
 import { apiErrorMessage } from '../../core/api/api-error';
 import { formatDate, formatDateTime } from '../../core/utils/date-format';
 
-@Component({selector:'app-receipt-adjudication',standalone:true,imports:[FormsModule],templateUrl:'./receipt-adjudication.component.html',styleUrl:'./payment-panel.scss',changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-receipt-adjudication',standalone:true,imports:[FormsModule,FreightFindingCorrectionsComponent],templateUrl:'./receipt-adjudication.component.html',styleUrl:'./payment-panel.scss',changeDetection:ChangeDetectionStrategy.OnPush})
 export class ReceiptAdjudicationComponent {
   readonly bookingUuid=input.required<string>();readonly selectedReceipt=input('');readonly revision=input('');readonly changed=output<void>();readonly correct=output<ReceiptCorrectionTarget>();
   private readonly api=inject(ApiReceiptAdjudicationService);private readonly destroy=inject(DestroyRef);private readonly language=inject(LanguageService);private operation?:Subscription;private revealTimer?:ReturnType<typeof setTimeout>;
@@ -23,7 +24,7 @@ export class ReceiptAdjudicationComponent {
   }
   private clear(){this.mode=null;this.selected=null;this.password='';this.hideReference();}
   hideReference(){this.revealed.set(null);if(this.revealTimer)clearTimeout(this.revealTimer);}
-  private signature(v:ReceiptReviewView|null){return v?.rows.map(r=>r.uuid+'|'+(r.resolution?.uuid??'')+'|'+r.correction_available+'|'+r.evidence.map(e=>e.uuid).join(',')).join(';');}
+  private signature(v:ReceiptReviewView|null){return v?.rows.map(r=>r.uuid+'|'+(r.resolution?.uuid??'')+'|'+(r.resolution?.correction_version??0)+'|'+(r.resolution?.confirmed_amount??'')+'|'+r.correction_available+'|'+r.evidence.map(e=>e.uuid).join(',')).join(';');}
   load(page=1){if(this.busy())return;if(this.mode){this.clear();this.file=null;}const previous=this.signature(this.view());const target=this.filtered?this.selectedReceipt():'';this.run(this.api.get(this.bookingUuid(),page,target||undefined),'load',v=>{this.view.set(v);if(previous!==undefined&&this.signature(v)!==previous)this.changed.emit();});}
   showAll(){this.filtered=false;this.load();}
   private run<T>(call:Observable<T>,action:string,accept:(v:T)=>void){if(this.busy())return;this.busy.set(action);this.error.set('');this.hideReference();this.operation=call.pipe(takeUntilDestroyed(this.destroy),finalize(()=>{this.busy.set('');this.password='';})).subscribe({next:accept,error:e=>this.error.set(apiErrorMessage(e,'The receipt review could not be saved. Please retry.'))});}

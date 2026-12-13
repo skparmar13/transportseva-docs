@@ -6,7 +6,7 @@ export interface FeeDecision {uuid:string;confirmed_amount:string;outcome:string
 export interface FeeReport {uuid:string;amount:string;transfer_date:string;reference_mask:string;note:string;fingerprint:string;corrects_report_uuid:string|null;correction_available?:number;evidence_available:boolean;decision:FeeDecision|null}
 export interface FeeAdjustment {uuid:string;number:string;kind:string;amount:string;reverses_uuid:string|null;note:string;review_reference:string;recorded_at:string;reversed:boolean}
 export interface FeeStatement {uuid:string;number:string;booking_uuid:string;booking_reference:string;booking_status:string;side:string;party_uuid:string;party_name:string;issued_at:string;can_review:boolean;can_report:boolean;tax_invoice_enabled:false;balance_fingerprint:string;amounts:FeeAmounts;reports:FeeReport[];adjustments:FeeAdjustment[];page:number;last_page:number}
-export interface FeeListRow {booking_uuid:string;booking_reference:string;booking_status:string;party_uuid:string;original_amount:string|null;side:string;statement_uuid:string|null;number:string|null;amounts:FeeAmounts|null}
+export interface FeeListRow {reversal_pending?:boolean;booking_uuid:string;booking_reference:string;booking_status:string;party_uuid:string;original_amount:string|null;side:string;statement_uuid:string|null;number:string|null;amounts:FeeAmounts|null}
 export interface FeeList {rows:FeeListRow[];page:number;last_page:number;total:number;can_review:boolean;tax_invoice_enabled:false}
 @Injectable({providedIn:'root'})
 export class ApiPlatformFeeService {

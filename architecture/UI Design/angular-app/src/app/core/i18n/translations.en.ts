@@ -936,6 +936,7 @@ export const EN: Record<string, string> = {
   'nav.roleTag.admin': 'Super Admin Portal',
   'nav.roleTag.platformStaff': 'Platform Staff Portal',
   'nav.staffAccess': 'Staff Access',
+  'nav.extraReceiptReviews': 'Extra-charge receipt reviews',
   'nav.compensation': 'Compensation settlements',
   'nav.platformFees': 'Platform fees',
   'nav.feeBilling': 'Platform Fee Reconciliation',
@@ -2211,4 +2212,5 @@ export const EN: Record<string, string> = {
   'bookings.tokenStatus.forfeiturePending': 'Forfeiture pending',
   'bookings.tokenStatus.forfeited': 'Forfeited',
   'bookings.tokenStatus.unknown': 'Status unavailable',
+  'bookings.operationalEvidenceRestricted': 'Staff operational evidence requires an authorised booking-dispute review. Receipt reviews remain available above.',
 };

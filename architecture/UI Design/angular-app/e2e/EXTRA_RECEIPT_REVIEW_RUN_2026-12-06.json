@@ -1,0 +1,268 @@
+{
+  "date": "06/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Disputed extra-charge receipt adjudication",
+  "status": "Implemented and locally verified",
+  "design": [
+    "Retain the approved extra charge and original disputed transfer unchanged. Parties append private redacted proof; independent authorised admin records full, partial or no receipt after documented both-party contact, evidence review and password reauthentication.",
+    "Admin-verified receipts and recipient-confirmed receipts remain separately labelled. Only the unreceived amount releases its reservation. A linked correction needs a fresh permanently reserved reference, the same booking and charge, unused released-parent capacity and available approved-charge balance.",
+    "The existing normal recipient receipt decision confirms corrected transfers. Current reviewed bank instructions, active canonical parties, operational/cargo holds and token/payment eligibility continue to apply. Historical review never clears unrelated holds or executes funds.",
+    "Root booking locks, immutable evidence/findings/correction links, unique final findings, idempotency bound to source receipt, encrypted sensitive data, stale-evidence fingerprints, private hash-checked files and rollback-safe notifications protect retained history.",
+    "Standalone paginated party/admin queues support cases without a generic booking dispute. Extra-charge booking links and bell notifications target the exact receipt. Admin responses omit bank instructions, mask references and allow password-and-reason reveals for 60 seconds.",
+    "The dedicated extra-receipt review capability was granted only to the existing local Super Admin mapping. Existing memberships, generic Finance permissions and other deployments remain unchanged."
+  ],
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "role": "Shipper / extra-charge payer",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / extra-charge recipient",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / privacy checks",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "Existing mapped Super Admin / independent receipt review",
+        "email": "admin@test.local"
+      }
+    ],
+    "credentials": "Existing QA credentials reused; no passwords, bank versions, vehicles, drivers or staff memberships changed.",
+    "backend_role_pairs": [
+      "Shipper → Truck Owner",
+      "Shipper → Transporter",
+      "Transporter → Truck Owner",
+      "Transporter → Transporter"
+    ]
+  },
+  "execution": {
+    "date": "06/12/2026",
+    "database": "transportseva",
+    "synthetic": true,
+    "load_id": "LD-000078",
+    "load_uuid": "a1f6f450-f376-44de-920f-5c0820795f9c",
+    "booking_id": "TS-P0AFOCBF7Q",
+    "booking_uuid": "b0229f56-b690-4521-8afc-bcf37cb5f735",
+    "operational_status": "confirmed",
+    "charges": [
+      {
+        "uuid": "883e61b0-ad7c-405e-889c-ff19485823a4",
+        "reference": "QA-EXTRA-REVIEW-061226-A",
+        "amount": "1000.00",
+        "status": "approved",
+        "ledger": {
+          "recipient_confirmed": 600,
+          "admin_verified": 400,
+          "released_by_review": 1200,
+          "approved": 1000,
+          "confirmed": 1000,
+          "awaiting_confirmation": 0,
+          "disputed": 0,
+          "unpaid": 0,
+          "available_to_report": 0
+        },
+        "charge_source_and_proof_retained": true
+      },
+      {
+        "uuid": "b1a548c6-4607-4148-a6d6-d4d5c4b42e62",
+        "reference": "QA-EXTRA-REVIEW-061226-B",
+        "amount": "500.00",
+        "status": "approved",
+        "ledger": {
+          "recipient_confirmed": 0,
+          "admin_verified": 500,
+          "released_by_review": 0,
+          "approved": 500,
+          "confirmed": 500,
+          "awaiting_confirmation": 0,
+          "disputed": 0,
+          "unpaid": 0,
+          "available_to_report": 0
+        },
+        "charge_source_and_proof_retained": true
+      }
+    ],
+    "reports": [
+      {
+        "uuid": "53dc63bb-374e-4130-b519-bb39fb5be8b6",
+        "charge_uuid": "883e61b0-ad7c-405e-889c-ff19485823a4",
+        "amount": "1000.00",
+        "original_status": "disputed",
+        "corrects_receipt_uuid": null,
+        "review": {
+          "uuid": "bb0d9a07-3bad-4157-a514-1edd492d485d",
+          "outcome": "partially_received",
+          "confirmed_amount": "400.00",
+          "released_amount": "600.00"
+        },
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "retained_source_and_review_proof_intact": true
+      },
+      {
+        "uuid": "140f17d1-283f-4623-b9cc-53299d789cd1",
+        "charge_uuid": "883e61b0-ad7c-405e-889c-ff19485823a4",
+        "amount": "600.00",
+        "original_status": "disputed",
+        "corrects_receipt_uuid": "53dc63bb-374e-4130-b519-bb39fb5be8b6",
+        "review": {
+          "uuid": "9dcb9727-867a-4b46-9eca-3bcd2e922818",
+          "outcome": "not_received",
+          "confirmed_amount": "0.00",
+          "released_amount": "600.00"
+        },
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "retained_source_and_review_proof_intact": true
+      },
+      {
+        "uuid": "be7d751c-669a-4641-9ca3-d405a6e53f98",
+        "charge_uuid": "883e61b0-ad7c-405e-889c-ff19485823a4",
+        "amount": "600.00",
+        "original_status": "confirmed_received",
+        "corrects_receipt_uuid": "140f17d1-283f-4623-b9cc-53299d789cd1",
+        "review": null,
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "retained_source_and_review_proof_intact": true
+      },
+      {
+        "uuid": "56a36204-9edb-48ab-adbf-851d26c02959",
+        "charge_uuid": "b1a548c6-4607-4148-a6d6-d4d5c4b42e62",
+        "amount": "500.00",
+        "original_status": "disputed",
+        "corrects_receipt_uuid": null,
+        "review": {
+          "uuid": "fa0eac02-797d-4c50-a08b-88c72281e2b7",
+          "outcome": "received",
+          "confirmed_amount": "500.00",
+          "released_amount": "0.00"
+        },
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "retained_source_and_review_proof_intact": true
+      }
+    ],
+    "extra_charge_totals": {
+      "approved": 1500,
+      "recipient_confirmed": 600,
+      "admin_verified": 900,
+      "confirmed": 1500,
+      "unpaid": 0,
+      "unresolved_disputed": 0
+    },
+    "party_evidence": 2,
+    "original_disputed_reports_retained": 3,
+    "correction_links": 2,
+    "gross_freight": "17000.00",
+    "freight_confirmed": 0,
+    "freight_unpaid": 17000,
+    "shipper_fee": "1003.00",
+    "provider_fee": "1003.00",
+    "other_financial_record_counts": {
+      "direct_payment_receipts": 0,
+      "compensation_reports": 0,
+      "platform_fee_statements": 0
+    },
+    "security_tokens": [
+      {
+        "party_role": "owner",
+        "amount": "1000.00",
+        "status": "paid"
+      },
+      {
+        "party_role": "provider",
+        "amount": "1000.00",
+        "status": "paid"
+      }
+    ],
+    "browser_checks": {
+      "partial_400_verified_no_receipt_release_then_linked_600_confirmed": true,
+      "full_500_received_original_charge_and_dispute_retained": true,
+      "private_proof_and_exact_extra_receipt_notification": true
+    }
+  },
+  "tests": {
+    "backend_regression": {
+      "passed": 271,
+      "assertions": 2446,
+      "includes_focused_cases": true,
+      "database": "transportseva_employee_test"
+    },
+    "backend_focused_subset": {
+      "passed": 36,
+      "assertions": 328
+    },
+    "frontend": {
+      "passed": 717
+    },
+    "source_audit": {
+      "passed": 18
+    },
+    "visible_chrome": {
+      "passed": 3,
+      "headed": true,
+      "workers": 1,
+      "trace_video_screenshots": "disabled for private financial records"
+    },
+    "production_build": {
+      "passed": true,
+      "initial_bundle_kb": 965.1,
+      "existing_warning": "Initial bundle exceeds the existing 500 kB warning budget."
+    },
+    "whitespace_checks": {
+      "frontend": true,
+      "backend": true
+    },
+    "installed_backend_files_hash_matched": 12,
+    "scenarios": [
+      "Full, partial and no receipt findings; original charge/report/dispute retention; effective per-charge and booking totals",
+      "Same-charge released-cap corrections, repeated correction lineage and normal recipient confirmation",
+      "Concurrent/stale writes, changed party/charge proof, idempotent retry conflicts and permanent cross-purpose reference quarantine",
+      "Canonical party boundaries, unrelated users, unscoped admins, self-review, four permitted marketplace role pairs",
+      "Mandatory reauthentication, exact money precision, contact attestation, evidence and current source fingerprint",
+      "Cancelled bookings, cargo/operational holds, bank rotation and independent freight/fee/token balances",
+      "Private approved-charge/party/review downloads, masked admin details, expiring reveal, evidence pagination and exact bell destination",
+      "Visible partial ₹400 / released ₹600 / no receipt / corrected ₹600 confirmation; visible full ₹500; visible private-proof and bell-routing journey"
+    ]
+  },
+  "preservation": {
+    "database": "transportseva",
+    "backup": {
+      "path": ".local-backups/transportseva-before-extra-receipt-review-2026-12-06.sql",
+      "bytes": 2547385,
+      "sha256": "E17977624292D0A3522BECFF0B38F2928C90FA4BF9732EF3A71CC43FAF87A325",
+      "reverified": true
+    },
+    "original_audited_rows": 1239,
+    "audited_tables": 43,
+    "original_rows_modified": 0,
+    "original_rows_missing": 0,
+    "audit_exclusions": "User last_login_at and updated_at are omitted from row hashes to allow normal QA logins; this is not a full-database row audit.",
+    "tables_before": 142,
+    "tables_after": 145,
+    "new_tables": [
+      "extra_receipt_corrections",
+      "extra_receipt_evidence",
+      "extra_receipt_reviews"
+    ],
+    "removed_tables": [],
+    "configuration_unchanged": true,
+    "users_created": 0,
+    "bank_versions_created": 0,
+    "staff_memberships_changed": 0,
+    "local_capability_grants_added": 1
+  },
+  "limits": [
+    "Controlled local evidence and mock token statuses; synthetic phone-contact attestations and proof files, no actual phone call, bank verification, transfer, payout or refund.",
+    "The new QA booking is confirmed, not a newly completed trip. This feature verifies extra-charge receipt handling rather than another complete transport journey.",
+    "Final receipt-finding reversals need a separately authorised retained correction workflow. Tax invoices remain disabled pending approved billing identity and tax treatment.",
+    "Production release still requires staging acceptance and approved deployment configuration."
+  ],
+  "next_recommended": "Controlled financial correction/reversal design, retaining source decisions and specifying downstream-balance handling."
+}

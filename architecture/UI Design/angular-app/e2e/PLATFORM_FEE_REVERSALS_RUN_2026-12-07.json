@@ -1,0 +1,354 @@
+{
+  "run_started_on": "07/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Two-admin approval for platform-fee credit and collection reversals",
+  "status": "Implemented and locally verified",
+  "design": [
+    "New credit/collection reversals require an immutable request and a different independent authorised admin’s approval. Both need current fee-reconciliation plus dedicated fee-reversal authority. The requesting admin cannot approve or reject their own proposal; only they may withdraw it.",
+    "The exact positive original source must belong to the same billed statement. The server derives the amount. A pending request does not change balances or freeze ordinary fee reporting.",
+    "Only successful second-admin approval posts one exact linked reversal adjustment. Original statements, reports, receipt findings and credits are retained. Rejection and withdrawal leave accounting unchanged.",
+    "Later fee reports or adjustments and linked corrected reports block new proposals or approval for manual reconciliation. Timestamp ties are conservative dependencies. Any changed source/balance invalidates a pending fingerprint. There is no override, deletion or automatic refund path.",
+    "Booking/statement locks, one pending request per statement, unique terminal decisions/approved source identities, idempotent requests, encrypted snapshots/notes, private hash-checked evidence and atomic rollback protect records. Both admins’ current authority is checked again at approval.",
+    "The old single-admin adjustment endpoint blocks direct reversals. New credits and original collection reconciliation retain their existing rules. Historical single-admin reversal entries remain unchanged and are not retrospectively relabelled as dual-approved.",
+    "Pending reversals appear in the existing review filter and list marker. Source choices and history are paginated. Bell destinations identify the exact statement and reversal request; the other booking party cannot view that billed party’s statement or proof.",
+    "No reversal transfers/refunds money, releases references, changes gross freight/party-fee snapshots/tokens or clears unrelated holds. Existing local QA reviewers were reused; no memberships or deployment defaults changed."
+  ],
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "role": "Existing QA Super Admin / requester",
+        "email": "admin@test.local"
+      },
+      {
+        "role": "Existing QA Super Admin / independent approver",
+        "email": "qa-second-review-20261206@transportseva.test"
+      },
+      {
+        "role": "Shipper / owner-side billed party",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / provider-side billed party",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / negative privacy checks",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      }
+    ],
+    "passwords_changed": false,
+    "memberships_changed": false,
+    "local_capability": "marketplace.fees.reverse"
+  },
+  "execution": {
+    "date": "07/12/2026",
+    "database": "transportseva",
+    "synthetic": true,
+    "load_id": "LD-000080",
+    "load_uuid": "c3542e36-5c55-493d-9a0f-9573d45209b3",
+    "booking_id": "TS-DLL9YOY7DS",
+    "booking_uuid": "9512e95c-6626-44c9-9675-b51f23b254a4",
+    "booking_status": "awaiting_tokens",
+    "statements": {
+      "owner": {
+        "uuid": "d6a3ec21-faad-4308-889e-ce76dba21e61",
+        "number": "PF-2026-FYLX96BCPVZ9",
+        "party_uuid": "48280850-7731-440c-905d-248ed1e1bd96",
+        "original_amount": "1003.00",
+        "amounts": {
+          "original": 1003,
+          "credit": 0,
+          "verified": 500,
+          "reversed": 500,
+          "pending": 0,
+          "unpaid": 503,
+          "available": 503,
+          "status": "partially_collected"
+        },
+        "reports": [
+          {
+            "uuid": "b0999477-8e8b-42e1-818e-a0e4cdcec4d7",
+            "amount": "500.00",
+            "original_confirmed": "500.00",
+            "finding_uuid": "dc9d39d3-c427-4866-a0e6-b79863e8312b",
+            "collection_reversed": true,
+            "reference_still_reserved": true
+          },
+          {
+            "uuid": "8f458d8a-a5f2-40ae-b32a-36303c978333",
+            "amount": "500.00",
+            "original_confirmed": "500.00",
+            "finding_uuid": "197f42f2-d780-4396-9a83-0cf2587c424d",
+            "collection_reversed": false,
+            "reference_still_reserved": true
+          }
+        ],
+        "reversal_requests": [
+          {
+            "uuid": "fe662679-7975-4f0b-9710-0858714f23f6",
+            "kind": "collection_reversal",
+            "amount": "500.00",
+            "original_source_uuid": "dc9d39d3-c427-4866-a0e6-b79863e8312b",
+            "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "outcome": "approved",
+            "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269",
+            "decision_uuid": "c70a848a-2003-4ce7-9233-d3294ea082d2",
+            "adjustment_uuid": "0b471e2f-55d9-498a-a59c-8de068975620",
+            "original_source_retained": true,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "47f201de-9b8c-4ac9-9dfe-112d545a0880",
+            "kind": "collection_reversal",
+            "amount": "500.00",
+            "original_source_uuid": "197f42f2-d780-4396-9a83-0cf2587c424d",
+            "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "outcome": "withdrawn",
+            "checker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "decision_uuid": "39a6a23b-9fb4-4378-9ac3-2e01a2eec002",
+            "adjustment_uuid": null,
+            "original_source_retained": true,
+            "proof_hashes_intact": true
+          }
+        ],
+        "adjustments": [
+          {
+            "uuid": "0b471e2f-55d9-498a-a59c-8de068975620",
+            "kind": "collection_reversal",
+            "amount": "500.00",
+            "reverses_uuid": "dc9d39d3-c427-4866-a0e6-b79863e8312b"
+          }
+        ]
+      },
+      "provider": {
+        "uuid": "fa2b652c-fff8-4c7e-a37b-40da291e78e1",
+        "number": "PF-2026-NDIMUV9HLHFQ",
+        "party_uuid": "ad71cfd6-a142-46d2-b9b2-18a51d016928",
+        "original_amount": "1003.00",
+        "amounts": {
+          "original": 1003,
+          "credit": 300,
+          "verified": 200,
+          "reversed": 0,
+          "pending": 0,
+          "unpaid": 503,
+          "available": 503,
+          "status": "partially_collected"
+        },
+        "reports": [
+          {
+            "uuid": "a94a3fdd-42b2-4bc3-bf2f-7bd850e0734a",
+            "amount": "200.00",
+            "original_confirmed": "200.00",
+            "finding_uuid": "7d100496-a090-4d6f-bc27-0e7b20f684a7",
+            "collection_reversed": false,
+            "reference_still_reserved": true
+          }
+        ],
+        "reversal_requests": [
+          {
+            "uuid": "8a305cd8-b106-416a-8162-c8957a2c399c",
+            "kind": "credit_reversal",
+            "amount": "1003.00",
+            "original_source_uuid": "55378d72-966e-4d0e-a2ac-ca39a17e96b5",
+            "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "outcome": "rejected",
+            "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269",
+            "decision_uuid": "c36dc895-5c2f-4234-9f3f-bfd6d445a639",
+            "adjustment_uuid": null,
+            "original_source_retained": true,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "15ee5afd-94a5-4eed-b2e4-805ae46eebcd",
+            "kind": "credit_reversal",
+            "amount": "1003.00",
+            "original_source_uuid": "55378d72-966e-4d0e-a2ac-ca39a17e96b5",
+            "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "outcome": "withdrawn",
+            "checker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "decision_uuid": "34860b2a-0608-47f1-a603-61932220cc2c",
+            "adjustment_uuid": null,
+            "original_source_retained": true,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "59c71018-b7c8-43c5-86b8-023773d4be66",
+            "kind": "credit_reversal",
+            "amount": "1003.00",
+            "original_source_uuid": "55378d72-966e-4d0e-a2ac-ca39a17e96b5",
+            "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "outcome": "approved",
+            "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269",
+            "decision_uuid": "92b9750c-308f-42d6-8241-f811a9676e76",
+            "adjustment_uuid": "4565195a-e951-4f41-983d-c45920d3426d",
+            "original_source_retained": true,
+            "proof_hashes_intact": true
+          },
+          {
+            "uuid": "d93e32fb-d732-4b87-b835-81d71dedc8d0",
+            "kind": "credit_reversal",
+            "amount": "300.00",
+            "original_source_uuid": "cc08719c-e914-4207-b00a-7e012e196ef7",
+            "maker_uuid": "ddf20522-1558-4c80-ae1b-22b6c8860bd0",
+            "outcome": "rejected",
+            "checker_uuid": "0730def2-d5b9-4958-956f-414dead41269",
+            "decision_uuid": "295fee8d-289e-4a38-8b9a-702bf863055b",
+            "adjustment_uuid": null,
+            "original_source_retained": true,
+            "proof_hashes_intact": true
+          }
+        ],
+        "adjustments": [
+          {
+            "uuid": "55378d72-966e-4d0e-a2ac-ca39a17e96b5",
+            "kind": "credit",
+            "amount": "1003.00",
+            "reverses_uuid": null
+          },
+          {
+            "uuid": "4565195a-e951-4f41-983d-c45920d3426d",
+            "kind": "credit_reversal",
+            "amount": "1003.00",
+            "reverses_uuid": "55378d72-966e-4d0e-a2ac-ca39a17e96b5"
+          },
+          {
+            "uuid": "cc08719c-e914-4207-b00a-7e012e196ef7",
+            "kind": "credit",
+            "amount": "300.00",
+            "reverses_uuid": null
+          }
+        ]
+      }
+    },
+    "reversal_outcomes": {
+      "approved": 2,
+      "rejected": 2,
+      "withdrawn": 2
+    },
+    "gross_freight": "17000.00",
+    "freight_confirmed": 0,
+    "freight_unpaid": 17000,
+    "original_platform_fees": 2006,
+    "net_fee_credit": 300,
+    "net_verified_fee_collection": 700,
+    "unreconciled_fee_balance": 1006,
+    "unrelated_record_counts": {
+      "booking_token_orders": 0,
+      "direct_payment_receipts": 0,
+      "marketplace_extra_charges": 0,
+      "compensation_reports": 0,
+      "booking_bank_instructions": 0
+    },
+    "browser_checks": {
+      "main_api_blocks_direct_and_self_reversal": true,
+      "pending_no_balance_effect_and_second_admin_collection_reversal": true,
+      "main_api_blocks_dependent_reversal": true,
+      "credit_rejection_withdrawal_approval_and_later_report_block": true,
+      "private_proof_exact_reversal_bell_and_untouched_freight_tokens": true,
+      "pending_reversal_queue_visible_and_clears_after_withdrawal": true
+    }
+  },
+  "tests": {
+    "final_targeted_backend": {
+      "passed": 73,
+      "assertions": 453,
+      "fee_cases": 72,
+      "includes_repaired_multi_charge_case": 1,
+      "database": "transportseva_employee_test"
+    },
+    "initial_fee_subset": {
+      "passed": 71,
+      "assertions": 429
+    },
+    "broader_backend": {
+      "executed": 353,
+      "initial_passed": 352,
+      "initial_failed": 1,
+      "failed_case": "Tests\\Feature\\ExtraReceiptReviewTest::test_each_charge_and_booking_total_reconcile_without_borrowing_another_charge_balance",
+      "resolution": "Existing multi-charge test selected receipts[0], which can belong to another charge when timestamps tie. It now selects the exact charge_uuid. The repaired case passed in the final 73-case run. No business logic changed for this repair.",
+      "full_broader_suite_repeated": false
+    },
+    "test_sets_overlap": true,
+    "frontend": {
+      "passed": 746,
+      "new_reversal_component_cases": 14,
+      "new_exact_notification_case": 1,
+      "new_pending_or_target_cases": 2
+    },
+    "visible_chrome": {
+      "current_reversal_cases_passed": 4,
+      "historical_retained_record_cases_passed": 3,
+      "headed": true,
+      "workers": 1,
+      "saved_records_reused_on_rerun": true,
+      "trace_video_screenshots": "disabled for financial privacy"
+    },
+    "source_audit": {
+      "passed": 18,
+      "inventory_refreshed": true
+    },
+    "production_build": {
+      "passed": true,
+      "initial_bundle_kb": 965.1,
+      "existing_warning": "Initial bundle exceeds the existing 500 kB warning budget."
+    },
+    "whitespace_checks": {
+      "frontend": true,
+      "backend": true
+    },
+    "installed_backend_files_hash_matched": 12,
+    "scenarios": [
+      "Exact credit reversal and recorded-collection reversal require a distinct approver; pending proposal has no balance effect",
+      "Legacy direct endpoint and requesting-admin approval/rejection are blocked; amount/source overrides are rejected",
+      "Rejected or withdrawn requests retain history; repeated requests/decisions are idempotent and conflicting retries fail",
+      "Later report/adjustment and linked correction dependencies block proposal or approval; blocked requests remain rejectable/withdrawable",
+      "Source statement/type/positive amount, current grants, revoked requester, stale fingerprint, password, proof and declaration validation",
+      "Private source/request/decision proof, changed-file detection, encrypted append-only history and atomic notification/file rollback",
+      "Exact statement/request bell target, cross-party privacy, independent source/history pagination and pending-review queue discovery",
+      "Historical fee statements and legacy adjustments remain readable without modifying their accounting; freight/tokens stay separate"
+    ]
+  },
+  "preservation": {
+    "backup": {
+      "path": ".local-backups/transportseva-before-fee-reversals-2026-12-07.sql",
+      "bytes": 2667231,
+      "sha256": "7BA5136E6C9B8BC2D4C2D1D53B7B56E6CCD37E3FD9CD44B493E6C7AE25ED8BB5",
+      "reverified": true
+    },
+    "original_audited_rows": 1315,
+    "audited_tables": 48,
+    "original_rows_modified": 0,
+    "original_rows_missing": 0,
+    "audit_exclusions": "User last_login_at and updated_at omitted for normal QA logins; this is not a full-database row audit.",
+    "tables_before": 147,
+    "tables_after": 149,
+    "new_tables": [
+      "platform_fee_reversal_decisions",
+      "platform_fee_reversal_requests"
+    ],
+    "removed_tables": [],
+    "configuration_unchanged": true,
+    "users_created": 0,
+    "bank_versions_created": 0,
+    "vehicles_or_drivers_created": 0,
+    "role_memberships_changed": 0,
+    "new_local_capability_grants": 1
+  },
+  "execution_notes": [
+    "A historical browser test selected the most recent matching notification title from a different booking. Shared test navigation now locates exact statement/request notification data and traverses real notification pages.",
+    "A later combined browser run exceeded its timeout after an 11.3-hour interruption at staff login. Its three historical cases passed. The four current cases were then rerun successfully in a fresh visible run.",
+    "The final frontend run logged a nonfatal Chrome shutdown warning after all 746 tests passed.",
+    "The historical browser spec now uses the two-admin reversal path for future fresh runs and orders reversals before later dependent entries. This execution reopened its already-completed dated booking; it did not recreate that historic financial flow."
+  ],
+  "limits": [
+    "All payment evidence and both-party contact declarations are labelled synthetic. No actual bank collection, transfer, refund or external verification occurred.",
+    "The new booking remains awaiting tokens. This task tests fee accounting and reversal approval, not a newly completed transport trip.",
+    "No tax invoices, dependent-record reconciliation override, reversal of a reversal, freight/compensation finding correction or cargo-award reversal is implemented by this feature.",
+    "Original fee-credit creation and original collection reconciliation remain under their existing authorisation rules; this feature upgrades reversals specifically.",
+    "The new permission was activated locally only; other deployments require reviewed access for two independent authorised people and staging acceptance."
+  ],
+  "next_recommended": "Freight receipt-finding corrections with two-admin approval and explicit blocking for linked payments and dispatch progress already enabled by the original advance receipt."
+}

@@ -1,0 +1,368 @@
+{
+  "date": "05/12/2026",
+  "verification_completed_on": "06/12/2026",
+  "timezone": "Asia/Kolkata",
+  "database": "transportseva",
+  "feature": "Separate compensation-award settlement evidence",
+  "status": "Implemented and locally verified",
+  "design": [
+    "Only an approved separate-compensation award is eligible. Approved freight offsets, unanswered/rejected/withdrawn claims and different booking claims cannot be treated as cash compensation.",
+    "The canonical booked carrier reports payment to the booking owner. Reports require date, new reference, relevant private redacted proof, signed declaration and the exact award fingerprint. They reserve the amount without confirming receipt.",
+    "Only the actual booking owner records a compensation receipt confirmation or dispute, with current password, supporting proof and declaration. The carrier cannot confirm its own transfer. Partial settlements use separate reports.",
+    "A recipient-disputed report stays reserved until an independent authorised administrator records full, partial or no receipt after contacting both parties and reviewing supporting evidence. Admin reauthentication, case reference and method are required. Admin-verified money remains separate from recipient-confirmed money.",
+    "Original award, transfer reports, recipient positions and final findings are retained. Only the unreceived portion releases its reservation; release does not imply a refund. A linked corrected report needs a new reference and unused released-parent capacity.",
+    "Transfer references remain quarantined across compensation, freight, extra charges and platform fees. Stale awards/receipt identities, changed evidence, overpayments, conflicting retries, double corrections and foreign/self-review actions are rejected.",
+    "Booking locks serialize financial writes. Unique requests, append-only models, proof hashes, strict canonical parties, atomic notifications and file cleanup on rollback preserve financial history.",
+    "A new award immediately appears as outstanding compensation. Later settlement evidence updates that independent balance without reducing gross freight, collecting party fees, modifying cargo quantities, changing token dispositions or removing unrelated operational/cargo/dispute holds.",
+    "Marketplace users and scoped reviewers have paginated real award/settlement screens. Cargo-award links and bell notifications open the exact booking and claim. References are encrypted/masked; reviewer password-and-reason reveals expire in 60 seconds and pause polling. Downloads are private, no-store and integrity checked."
+  ],
+  "users": {
+    "created": 0,
+    "reused": [
+      {
+        "role": "Shipper / compensation recipient",
+        "email": "qa-full-20261122-01-s@transportseva.test"
+      },
+      {
+        "role": "Truck Owner / compensation payer",
+        "email": "qa-full-20261122-01-oa@transportseva.test"
+      },
+      {
+        "role": "Unrelated Truck Owner / negative privacy checks",
+        "email": "qa-full-20261122-01-ob@transportseva.test"
+      },
+      {
+        "role": "Existing mapped Super Admin / award and receipt review",
+        "email": "admin@test.local"
+      }
+    ],
+    "credentials": "Existing QA credentials reused; no passwords, marketplace identities, bank versions or staff memberships changed.",
+    "backend_role_pairs": [
+      "Shipper → Truck Owner",
+      "Shipper → Transporter",
+      "Transporter → Truck Owner",
+      "Transporter → Transporter"
+    ]
+  },
+  "execution": {
+    "date": "05/12/2026",
+    "database": "transportseva",
+    "synthetic": true,
+    "load_id": "LD-000077",
+    "load_uuid": "721faab4-2b4f-4f39-9e7d-cd8ad4238d20",
+    "booking_id": "TS-2EUGOEKI2G",
+    "booking_uuid": "325940be-ea0a-4f63-aa14-622ee74a759c",
+    "operational_status": "completed",
+    "claim_uuid": "fecb8ef7-ee39-4b5e-8651-0d5d66f9c9e0",
+    "claim_reference": "QA-CARGO-claim-LD-000077",
+    "award_uuid": "6af1839a-6d68-4fd1-9273-baaf26602c90",
+    "award_amount": "1500.25",
+    "settlement_mode": "separate_compensation",
+    "amounts": {
+      "awarded": 1500.25,
+      "recipient_confirmed": 900.25,
+      "admin_verified": 600,
+      "confirmed": 1500.25,
+      "awaiting_confirmation": 0,
+      "disputed": 0,
+      "reserved": 0,
+      "outstanding": 0,
+      "available": 0,
+      "status": "settled"
+    },
+    "reports": [
+      {
+        "uuid": "63fe23ad-ae6d-4c6e-b913-bb10353fc244",
+        "amount": "500.25",
+        "payer": "Canonical carrier",
+        "recipient": "Booking owner",
+        "recipient_position": "received",
+        "review": null,
+        "corrects_report_uuid": null,
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "proof_hashes_intact": true
+      },
+      {
+        "uuid": "73fe65ce-ec36-4a09-a906-58a012ccf0b7",
+        "amount": "1000.00",
+        "payer": "Canonical carrier",
+        "recipient": "Booking owner",
+        "recipient_position": "disputed",
+        "review": {
+          "uuid": "f6a46f6d-6842-4754-ae26-585b89bbc832",
+          "outcome": "partially_received",
+          "confirmed_amount": "600.00"
+        },
+        "corrects_report_uuid": null,
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "proof_hashes_intact": true
+      },
+      {
+        "uuid": "22a9f8b8-1244-4e2a-bcf9-6deedf929a3e",
+        "amount": "400.00",
+        "payer": "Canonical carrier",
+        "recipient": "Booking owner",
+        "recipient_position": "disputed",
+        "review": {
+          "uuid": "f846f983-3d68-422b-a4c2-958d5026c3c5",
+          "outcome": "not_received",
+          "confirmed_amount": "0.00"
+        },
+        "corrects_report_uuid": "73fe65ce-ec36-4a09-a906-58a012ccf0b7",
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "proof_hashes_intact": true
+      },
+      {
+        "uuid": "32a70287-cb75-49e5-a09d-865ae291f2e0",
+        "amount": "400.00",
+        "payer": "Canonical carrier",
+        "recipient": "Booking owner",
+        "recipient_position": "received",
+        "review": null,
+        "corrects_report_uuid": "22a9f8b8-1244-4e2a-bcf9-6deedf929a3e",
+        "correction_available": 0,
+        "reference_still_reserved": true,
+        "proof_hashes_intact": true
+      }
+    ],
+    "gross_freight": "17000.00",
+    "freight_confirmed": 0,
+    "freight_unpaid": 17000,
+    "shipper_fee": "1003.00",
+    "provider_fee": "1003.00",
+    "platform_fee_statements_created": 0,
+    "security_tokens": [
+      {
+        "party_role": "owner",
+        "amount": "1000.00",
+        "status": "paid"
+      },
+      {
+        "party_role": "provider",
+        "amount": "1000.00",
+        "status": "paid"
+      }
+    ],
+    "cargo_quantities": {
+      "case_uuid": "30a45205-1535-4c02-a055-66bda353b702",
+      "version": 4,
+      "quantity_basis": "packages",
+      "unit": "cartons",
+      "expected": 100,
+      "received": 98,
+      "good": 95,
+      "damaged": 3,
+      "short": 2,
+      "remaining": 0,
+      "cancelled": 0,
+      "pending": 0,
+      "has_exception": true,
+      "status": "closed_with_exceptions",
+      "operational_hold": false,
+      "financial_hold": false,
+      "post_delivery_exception": false,
+      "closed_at": "2026-12-05T15:35:08+00:00"
+    },
+    "browser_checks": {
+      "award_not_payment_correct_carrier_to_owner_direction": true,
+      "partial_admin_600_and_no_receipt_release_then_linked_400_confirmed": true,
+      "private_download_and_exact_award_bell_route": true
+    }
+  },
+  "test_results": {
+    "backend_focused": {
+      "passed": 32,
+      "assertions": 391,
+      "scope": "Award eligibility, reversed payment direction, recipient-only confirmation, signed proof and passwords, partial/disputed/full/no receipt findings, retained corrections, exact caps, idempotency, encrypted references, stale/source/recipient evidence integrity, private list/download scope, rollback, lifecycle projection and four marketplace role pairs."
+    },
+    "backend_broad": {
+      "passed": 214,
+      "scope": "Compensation settlements, platform fee billing, direct freight receipt adjudication, recipient payments, lifecycle, cargo awards, delivery exceptions, booking performance, staff policy and commercial terms."
+    },
+    "frontend": {
+      "passed": 697
+    },
+    "headed_chrome": {
+      "passed": 3,
+      "setup": "Fresh labelled vehicle, driver, load, booking, agreed terms, synthetic tokens, compliant dispatch, LR/GR and exceptional POD lead to an approved 1500.25 separate award. Setup/prerequisite APIs are combined with visible operational/cargo UI. Compensation reporting, recipient decisions, independent review queue, password reference reveal, linked corrections, evidence download and exact bell navigation run in visible Chrome.",
+      "screenshots_video_trace": "Disabled for financial privacy."
+    },
+    "source_audit": {
+      "passed": 18,
+      "note": "The expected Shipper screen count increased from 19 to 20 for the new reviewed compensation route."
+    },
+    "production_build": {
+      "passed": true,
+      "initial_bundle_kb": 963.45,
+      "warning": "Existing 500 kB initial bundle budget remains exceeded."
+    },
+    "overlap": "The 32 focused backend cases are included in the 214 broader regressions; do not add them as unique cases."
+  },
+  "activation": {
+    "local_only": true,
+    "capability": "marketplace.compensation.resolve",
+    "additional_required_capabilities": [
+      "marketplace.cargo.resolve",
+      "marketplace.disputes.resolve",
+      "marketplace.bookings.view"
+    ],
+    "granted_to": "Existing SUPER_ADMIN mapped to admin@test.local",
+    "new_permission_grants": 1,
+    "staff_memberships_changed": false,
+    "generic_finance_enabled": false,
+    "other_deployment_enforcement_changed": false
+  },
+  "preservation": {
+    "before_tables": 138,
+    "after_tables": 142,
+    "removed_tables": [],
+    "new_tables": [
+      "compensation_events",
+      "compensation_reports",
+      "compensation_responses",
+      "compensation_reviews"
+    ],
+    "original_audited_rows": 1194,
+    "modified": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0,
+      "platform_fee_statements": 0,
+      "platform_fee_reports": 0,
+      "platform_fee_decisions": 0,
+      "platform_fee_adjustments": 0,
+      "platform_fee_events": 0
+    },
+    "missing": {
+      "users": 0,
+      "loads": 0,
+      "load_applications": 0,
+      "negotiation_offers": 0,
+      "marketplace_bookings": 0,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 0,
+      "marketplace_vehicles": 0,
+      "marketplace_drivers": 0,
+      "marketplace_disputes": 0,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 0,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 0,
+      "marketplace_consignment_versions": 0,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 0,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 0,
+      "marketplace_delivery_records": 0,
+      "marketplace_delivery_decisions": 0,
+      "marketplace_cargo_claims": 0,
+      "marketplace_cargo_responses": 0,
+      "marketplace_cargo_decisions": 0,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0,
+      "platform_fee_statements": 0,
+      "platform_fee_reports": 0,
+      "platform_fee_decisions": 0,
+      "platform_fee_adjustments": 0,
+      "platform_fee_events": 0
+    },
+    "new_rows": {
+      "users": 0,
+      "loads": 1,
+      "load_applications": 1,
+      "negotiation_offers": 1,
+      "marketplace_bookings": 1,
+      "marketplace_settlements": 0,
+      "booking_token_orders": 2,
+      "marketplace_vehicles": 1,
+      "marketplace_drivers": 1,
+      "marketplace_disputes": 1,
+      "role_user": 0,
+      "roles": 0,
+      "role_permission": 1,
+      "recipient_bank_accounts": 0,
+      "booking_bank_instructions": 0,
+      "direct_payment_receipts": 0,
+      "recipient_payment_events": 0,
+      "marketplace_extra_charges": 0,
+      "marketplace_extra_charge_receipts": 0,
+      "direct_payment_transfer_keys": 4,
+      "marketplace_consignment_versions": 1,
+      "marketplace_transport_documents": 0,
+      "fleet_compliance_versions": 2,
+      "marketplace_assignment_changes": 0,
+      "marketplace_reawards": 0,
+      "marketplace_delivery_cases": 1,
+      "marketplace_delivery_records": 1,
+      "marketplace_delivery_decisions": 1,
+      "marketplace_cargo_claims": 1,
+      "marketplace_cargo_responses": 1,
+      "marketplace_cargo_decisions": 1,
+      "direct_receipt_evidence": 0,
+      "direct_receipt_resolutions": 0,
+      "direct_receipt_corrections": 0,
+      "platform_fee_statements": 0,
+      "platform_fee_reports": 0,
+      "platform_fee_decisions": 0,
+      "platform_fee_adjustments": 0,
+      "platform_fee_events": 0
+    },
+    "config_unchanged": true,
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-compensation-settlements-2026-12-05.sql",
+      "bytes": 2467073,
+      "sha256": "6EB5442D21750CC1B1E2FE5AA8BD8D37209A4C8B8508122635ED16B6ECE6ACA6"
+    },
+    "note": "Read-only row hashes compare original data across 39 audited tables, excluding user login/updated timestamps. Four additive compensation tables, one dedicated permission grant and labelled new QA records were added. No original table, record, bank version or membership was removed or rewritten."
+  },
+  "boundaries": [
+    "Every transfer, bank-proof artifact, recipient attestation, admin phone review and booking token in these journeys is synthetic. No real call, transfer, bank/provider verification, automatic compensation payment or refund was executed.",
+    "This is evidence capture for independently agreed compensation payments. It does not capture or publish a new compensation recipient bank account, and freight bank instructions are not compensation instructions.",
+    "Final compensation receipt reversal and original award reversal require separate future append-only correction workflows. Existing records/references cannot be edited or reused to simulate them.",
+    "Extra-charge receipt adjudication, statutory invoice/credit-note issuance and external-service activation remain separate. The compensation feature does not establish a tax or legal-liability classification.",
+    "The operational trip closed with the retained exceptional delivery. Compensation is fully evidenced in this synthetic run, while 17000 freight remains unpaid and platform fees remain uncollected."
+  ],
+  "next": "Disputed extra-charge receipt adjudication; see BACKEND_DEVELOPMENT_PLAN.md."
+}

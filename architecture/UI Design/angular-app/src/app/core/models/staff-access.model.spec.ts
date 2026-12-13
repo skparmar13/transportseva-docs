@@ -6,6 +6,10 @@ describe('Staff capability navigation', () => {
   const access: StaffAccess = { enforced: true, ready: true, role_code: 'OPERATIONS_MANAGER', role_name: 'Operations Manager',
     permissions: ['marketplace.reviews.view', 'admin.audit.view'], routes: ['access', 'notifications', 'reviews', 'audit'], blocked_reason: null };
   afterEach(() => localStorage.clear());
+  it('requires the dedicated extra-charge review grant plus independent book/dispute authority',()=>{
+    const review={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['extra-receipt-reviews'],permissions:['marketplace.extra_receipts.resolve','marketplace.disputes.resolve','marketplace.bookings.view']};
+    expect(staffRouteAllowed(review,'extra-receipt-reviews')).toBeTrue();expect(staffRouteAllowed({...review,permissions:['marketplace.extra_receipts.resolve']},'extra-receipt-reviews')).toBeFalse();expect(staffRouteAllowed({...review,role_code:'FINANCE_MANAGER'},'extra-receipt-reviews')).toBeFalse();expect(staffRouteAllowed(undefined,'extra-receipt-reviews')).toBeFalse();
+  });
   it('requires all independent compensation-review capabilities on the mapped Super Admin',()=>{
     const review={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['compensation'],permissions:['marketplace.compensation.resolve','marketplace.cargo.resolve','marketplace.disputes.resolve','marketplace.bookings.view']};
     expect(staffRouteAllowed(review,'compensation')).toBeTrue();expect(staffRouteAllowed({...review,permissions:['marketplace.compensation.resolve']},'compensation')).toBeFalse();expect(staffRouteAllowed({...review,role_code:'FINANCE_MANAGER'},'compensation')).toBeFalse();expect(staffRouteAllowed(undefined,'compensation')).toBeFalse();
