@@ -17,6 +17,9 @@ export interface StaffAccessReadiness {
 
 // Display/navigation only: the API independently authorizes every request.
 export function staffRouteAllowed(access: StaffAccess | null | undefined, path: string): boolean {
+  if(path==='documents')return !!access?.ready&&access.routes.includes('documents')&&((['SUPER_ADMIN','KYC_OFFICER'].includes(access.role_code??'')&&access.permissions.includes('marketplace.kyc.view'))||(access.role_code==='SUPER_ADMIN'&&['marketplace.bookings.view','marketplace.pod.evidence'].every(p=>access.permissions.includes(p))));
+  if(path==='trips')return !!access?.ready&&access.role_code==='SUPER_ADMIN'&&access.routes.includes('trips')&&access.permissions.includes('marketplace.bookings.view');
+  if(path==='cargo-award-reversals')return !!access?.ready&&access.role_code==='SUPER_ADMIN'&&access.routes.includes(path)&&['marketplace.cargo.reverse','marketplace.cargo.resolve','marketplace.disputes.resolve','marketplace.bookings.view','marketplace.pod.evidence'].every(p=>access.permissions.includes(p));
   if(path==='extra-receipt-reviews')return !!access?.ready&&access.role_code==='SUPER_ADMIN'&&access.routes.includes(path)&&['marketplace.extra_receipts.resolve','marketplace.disputes.resolve','marketplace.bookings.view'].every(p=>access.permissions.includes(p));
   if(path==='compensation')return !!access?.ready&&access.role_code==='SUPER_ADMIN'&&access.routes.includes(path)&&['marketplace.compensation.resolve','marketplace.cargo.resolve','marketplace.disputes.resolve','marketplace.bookings.view'].every(p=>access.permissions.includes(p));
   if(path==='fee-billing')return !!access?.ready&&access.role_code==='SUPER_ADMIN'&&access.routes.includes(path)&&access.permissions.includes('marketplace.fees.reconcile');

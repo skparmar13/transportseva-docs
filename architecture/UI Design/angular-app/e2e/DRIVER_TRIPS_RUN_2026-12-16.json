@@ -1,0 +1,174 @@
+{
+  "date": "16/12/2026",
+  "scope": "Driver Trips and Trip Details using consented real registered-driver assignments",
+  "environment": "Local transportseva; not production acceptance",
+  "result": "passed",
+  "approved_policy": {
+    "onboarding": "Carrier invites; verified Driver explicitly accepts",
+    "access": "Operational details and POD status only",
+    "history": "Current active assignments adopted on consent; future assignments stamped with link/account identity; older closed history excluded"
+  },
+  "changes": [
+    "Invitation-only Driver signup with phone OTP, mandatory profile and email verification",
+    "Password/declaration-bound invitation, acceptance, decline and revocation with retained consent audit",
+    "Exact canonical carrier/registered-driver/account scoping; replacement/revocation removes access",
+    "Assigned Trips, Trip Details, completed history and POD status use real backend records",
+    "Driver assignment notification opens its exact trip; carrier and Driver account-link notices resolve within their own portal",
+    "Freight, private POD metadata, KYC and original downloads remain restricted; Driver cannot invoke commercial booking actions",
+    "Legacy sample Driver dashboard redirects to real Assigned Trips"
+  ],
+  "verification": {
+    "backend": {
+      "tests": 101,
+      "passed": 101,
+      "assertions": 874,
+      "includes": "24 new Driver access cases plus signup, trip, driver directory, booking recovery and lifecycle regressions",
+      "database": "transportseva_employee_test; transactional test fixtures"
+    },
+    "frontend": {
+      "tests": 852,
+      "passed": 852
+    },
+    "headed_browser": {
+      "scenarios": 3,
+      "passed": 3,
+      "initial_run": "New accounts actually signed up and verified in visible Chrome; later runs reused their saved identities.",
+      "checks": {
+        "invitation_signup_otp_profile_email_no_implicit_access": true,
+        "real_future_assignment_stamp_private_detail_unrelated_denial": true,
+        "history_pod_status_active_only_adoption_revocation": true
+      }
+    },
+    "source_checks": {
+      "tests": 21,
+      "passed": 21
+    },
+    "production_build": {
+      "result": "passed",
+      "initial_bundle_kb": 969.4,
+      "warning": "Existing 500 kB initial bundle budget exceeded; no compilation errors."
+    }
+  },
+  "users": {
+    "created": [
+      {
+        "email": "qa-driver-trips-35554221-0@transportseva.test",
+        "uuid": "e3666ffe-41d3-440a-9332-97b8b16a33ec",
+        "registered_driver_uuid": "4c574af1-cfee-4ea5-b47e-c04bccf1b0e0",
+        "role": "driver",
+        "verified_profile": true,
+        "carrier_link_status": "accepted",
+        "test_purpose": "Future assignment, notification and completed history"
+      },
+      {
+        "email": "qa-driver-trips-35554221-1@transportseva.test",
+        "uuid": "930b2193-248d-425c-91b0-69d30348bd45",
+        "registered_driver_uuid": "e487d58f-8195-4351-bbde-acb590ea54a0",
+        "role": "driver",
+        "verified_profile": true,
+        "carrier_link_status": "revoked",
+        "test_purpose": "Active-only adoption, older-history denial and revocation"
+      }
+    ],
+    "reused_carrier": "qa-full-20261122-01-oa@transportseva.test",
+    "reused_load_owner": "qa-full-20261122-01-s@transportseva.test",
+    "privileged_users_created": 0,
+    "credentials": "Private local credentials retained in .local-runtime/driver-trips-20261215/credentials.json; login was verified in Chrome."
+  },
+  "bookings": {
+    "future": {
+      "uuid": "239532ce-d4fe-4cda-a93c-9bde95dd98c4",
+      "reference": "QA-DT-B-WFIRTSQQ4L",
+      "load_uuid": "f819e4a0-741d-426b-af12-65995fdba5ed",
+      "load_reference": "QA-DT-L-WFIRTSQQ4L"
+    },
+    "active": {
+      "uuid": "f278218c-7c0d-48fc-9173-8d0c738c4fb6",
+      "reference": "QA-DT-B-MMGOLEJTIH",
+      "load_uuid": "21cc20b1-28c1-4234-9e67-2c4d426b94d3",
+      "load_reference": "QA-DT-L-MMGOLEJTIH"
+    },
+    "old": {
+      "uuid": "af0e1d07-4512-49a1-896d-ef3b69abdbf7",
+      "reference": "QA-DT-B-HVW8AWFUEO",
+      "load_uuid": "db16ab64-6abb-422e-aab7-9f609d1b3f96",
+      "load_reference": "QA-DT-L-HVW8AWFUEO"
+    }
+  },
+  "scenario_flow": [
+    {
+      "step": 1,
+      "flow": "Carrier registers drivers and creates private invitations",
+      "result": "passed; two fresh registered drivers"
+    },
+    {
+      "step": 2,
+      "flow": "Invited Driver signup -> phone OTP -> Profile -> email verification",
+      "result": "passed; both new Driver accounts; sandbox OTP only"
+    },
+    {
+      "step": 3,
+      "flow": "Unaccepted invitation -> Trips",
+      "result": "passed; zero records and consent instruction"
+    },
+    {
+      "step": 4,
+      "flow": "Verified acceptance -> carrier assigns the registered Driver in Bookings UI",
+      "result": "passed; account/link identity saved on assignment"
+    },
+    {
+      "step": 5,
+      "flow": "Driver notification Open -> exact Trip Details",
+      "result": "passed; operational details visible, money/private evidence denied"
+    },
+    {
+      "step": 6,
+      "flow": "Controlled completed QA fixture -> Trip History and POD Status",
+      "result": "passed; original metadata and download controls absent"
+    },
+    {
+      "step": 7,
+      "flow": "Second Driver accepts currently active physical assignment",
+      "result": "passed; earlier completed assignment returns 404"
+    },
+    {
+      "step": 8,
+      "flow": "Carrier ends second link -> refresh previously open Trip Details",
+      "result": "passed; displayed record cleared and API returns 404; physical assignment retained"
+    }
+  ],
+  "limitations": [
+    "Operational bookings were fresh explicitly labelled synthetic fixtures, not a newly executed full commercial marketplace lifecycle.",
+    "The completed fixture was moved to completed with a synthetic pending-approval POD status, without creating a real delivery or evidence file.",
+    "No payment status, token order, bank instruction or financial ledger was changed.",
+    "Phone/email verification used the configured local sandbox and does not prove real message delivery.",
+    "Driver Documents and other remaining prototype screens are separate work."
+  ],
+  "preservation": {
+    "original_audited_rows": 1546,
+    "original_tables": 155,
+    "current_tables": 157,
+    "new_tables": [
+      "driver_account_link_events",
+      "driver_account_links"
+    ],
+    "removed_tables": [],
+    "modified_original_rows": 0,
+    "missing_original_rows": 0,
+    "user_login_timestamps_excluded": true,
+    "new_audited_rows": {
+      "users": 2,
+      "loads": 3,
+      "load_applications": 3,
+      "marketplace_bookings": 3,
+      "marketplace_drivers": 2
+    },
+    "configuration_unchanged": true,
+    "backup": {
+      "path": "C:\\laragon\\www\\ts\\transportseva-docs\\architecture\\UI Design\\angular-app\\.local-backups\\transportseva-before-driver-trips-2026-12-15.sql",
+      "bytes": 3263615,
+      "sha256": "069b8f9437c5e68df059e0abd70e3762272afb78bcb7abfd71ace478ba32b32c"
+    }
+  },
+  "next": "Driver Documents using authorised own records; keep carrier KYC and original booking POD private"
+}

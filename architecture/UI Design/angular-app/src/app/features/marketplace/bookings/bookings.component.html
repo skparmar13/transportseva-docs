@@ -74,7 +74,7 @@
                   <app-receipt-adjudication [bookingUuid]="booking.id" [selectedReceipt]="focusedReceiptId()" [revision]="booking.status + '|' + (booking.dispute?.status ?? '')" (changed)="receiptReviewChanged(booking.id)" (correct)="correctReceipt(booking.id,$event)" />
                   @if (operationalEvidenceVisible(booking)) {
                     <app-booking-delivery [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
-                  <app-booking-cargo-claims [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="cargoChanged(booking.id)" />
+                  <app-booking-cargo-claims [selectedClaim]="focusedCargoClaimId()" [selectedReversal]="focusedCargoReversalId()" [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="cargoChanged(booking.id)" />
                     <app-booking-recovery [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
                   <app-booking-extra-charges [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" />
                   } @else {

@@ -451,8 +451,8 @@ export class ApiMarketplaceService {
   }
   private validKyc(r: ApiMarketplaceKycProfile): boolean { return !!r && typeof r.uuid === 'string' && ['pending','approved','rejected'].includes(r.status); }
 
-  listMarketplaceKyc(status?: MarketplaceKycStatus): Observable<ApiMarketplaceKycProfile[]> {
-    return this.api.get<ApiMarketplaceKycProfile[]>('admin/marketplace-kyc', status ? { status } : undefined).pipe(map((response) => response.data));
+  listMarketplaceKyc(status?: MarketplaceKycStatus, profile?:string): Observable<ApiMarketplaceKycProfile[]> {
+    return this.api.get<ApiMarketplaceKycProfile[]>('admin/marketplace-kyc', profile?{profile,...(status?{status}:{})}:status?{status}:undefined).pipe(map((response) => response.data));
   }
 
   moderateMarketplaceKyc(profileUuid: string, status: 'approved' | 'rejected', reviewNote = ''): Observable<ApiMarketplaceKycProfile> {

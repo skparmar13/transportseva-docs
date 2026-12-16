@@ -7,12 +7,13 @@ import { ApiMarketplaceDriver, ApiMarketplaceService } from '../../../core/api/a
 import { SessionService } from '../../../core/services/session.service';
 import { LanguageService } from '../../../core/i18n';
 import { formatDate } from '../../../core/utils/date-format';
+import {DriverCarrierLinksComponent} from '../../driver/carrier-links/driver-carrier-links.component';
 import { AssetComplianceComponent } from '../../fleet/compliance/asset-compliance.component';
 
 type State = { status: 'loading' | 'ready' | 'not-found' | 'forbidden' | 'error'; driver?: ApiMarketplaceDriver };
 
 @Component({
-  selector: 'app-registered-driver-details', standalone: true, imports: [RouterLink, AssetComplianceComponent],
+  selector: 'app-registered-driver-details', standalone: true, imports: [RouterLink, AssetComplianceComponent,DriverCarrierLinksComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './registered-driver-details.component.html',
 })

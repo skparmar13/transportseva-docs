@@ -5,6 +5,10 @@
  * complete content in Hindi.
  */
 export const HI: Record<string, string> = {
+"nav.carrierLinks": "वाहक लिंक",
+"signup.driverTitle": "ड्राइवर खाता पंजीकरण",
+"signup.driverSub": "वाहक निमंत्रण से अपना खाता बनाएँ।",
+"signup.driverCode": "वाहक निमंत्रण कोड",
   'nav.contactEnquiries': 'संपर्क पूछताछ',
   'testi.loading': 'ग्राहक समीक्षाएँ लोड हो रही हैं…',
   'testi.empty': 'अभी कोई ग्राहक समीक्षा प्रकाशित नहीं हुई है।',
@@ -2199,4 +2203,5 @@ export const HI: Record<string, string> = {
   'bookings.tokenStatus.forfeited': 'ज़ब्त',
   'bookings.tokenStatus.unknown': 'स्थिति उपलब्ध नहीं',
   'bookings.operationalEvidenceRestricted': 'स्टाफ के लिए परिचालन प्रमाण हेतु अधिकृत बुकिंग विवाद समीक्षा आवश्यक है। प्राप्ति समीक्षा ऊपर उपलब्ध है।',
+  'nav.cargoAwardReversals':'माल मुआवज़ा वापसी',
 };

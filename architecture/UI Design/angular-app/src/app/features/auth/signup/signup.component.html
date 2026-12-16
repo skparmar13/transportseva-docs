@@ -1,14 +1,14 @@
 <app-auth-shell
   backLink="/"
   [eyebrow]="'auth.signup.eyebrow' | t"
-  [title]="'signup.title' | t"
-  [sub]="'signup.sub' | t"
+  [title]="(driverSignup?'signup.driverTitle':'signup.title') | t"
+  [sub]="(driverSignup?'signup.driverSub':'signup.sub') | t"
   [visualHeadingLine1]="'signup.visual.title1' | t"
   [visualHeadingLine2]="'signup.visual.title2' | t"
   [visualDescription]="'signup.visual.description' | t"
   visualImage="images/app-truck.png"
 >
-  <div class="plan-indicator">
+  @if(!driverSignup){<div class="plan-indicator">
     <app-icon name="i-check" [size]="16" />
     <span>Free signup · pay only the TransportSeva Platform fee when a booking succeeds</span>
   </div>
@@ -40,7 +40,9 @@
     }
   </div>
 
+  }
   <form #signupForm="ngForm" (ngSubmit)="submit(signupForm)">
+    @if(driverSignup){<div class="field"><label>{{ 'signup.driverCode' | t }}</label><input class="input" name="driverInvitationCode" [ngModel]="invitationCode()" (ngModelChange)="invitationCode.set($event.trim())" pattern="TS-DI-[A-Za-z0-9_-]{43}" maxlength="160" required autocomplete="off"></div>}
     <div class="field">
       <label>{{ 'auth.fullName' | t }} <span class="required-mark" aria-hidden="true">*</span></label>
       <div class="input-wrap">

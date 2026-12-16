@@ -205,35 +205,13 @@ describe('portal route browser smoke checks', () => {
     expect(fleet.vehicles().some((vehicle) => vehicle.regNumber === 'SMOKE-TS-1001')).toBeTrue();
   });
 
-  it('lets a driver upload POD metadata and the selected file name for a delivered trip', async () => {
+  it('does not expose prototype POD editing on the real driver trip route', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/driver/trips/t5');
-    (Array.from(harness.routeNativeElement?.querySelectorAll('.tab-row .tab-btn') ?? []) as HTMLButtonElement[])
-      .find((button) => button.textContent?.trim() === 'POD')?.click();
     harness.fixture.detectChanges();
-
-    for (const [field, value] of [['podNumber', 'POD-SMOKE-1'], ['receivedByName', 'Smoke Receiver']]) {
-      const input = harness.routeNativeElement?.querySelector(`[name="${field}"]`) as HTMLInputElement;
-      input.value = value;
-      input.dispatchEvent(new Event('input'));
-    }
-    const fileInput = harness.routeNativeElement?.querySelector('input[type="file"]') as HTMLInputElement;
-    const transfer = new DataTransfer();
-    transfer.items.add(new File(['prototype delivery receipt'], 'signed-pod-smoke.pdf', { type: 'application/pdf' }));
-    fileInput.files = transfer.files;
-    fileInput.dispatchEvent(new Event('change'));
-    harness.fixture.detectChanges();
-
-    const upload = Array.from(harness.routeNativeElement?.querySelectorAll('button') ?? [])
-      .find((button) => button.textContent?.includes('Upload POD')) as HTMLButtonElement;
-    expect(upload.disabled).toBeFalse();
-    upload.click();
-    await harness.fixture.whenStable();
-
-    const savedPod = TestBed.inject(TripMockService).getTrip('t5')?.pod;
-    expect(savedPod?.uploaded).toBeTrue();
-    expect(savedPod?.fileName).toBe('signed-pod-smoke.pdf');
-    expect(savedPod?.receivedByName).toBe('Smoke Receiver');
+    expect(harness.routeNativeElement?.querySelector('input[type="file"]')).toBeNull();
+    expect(harness.routeNativeElement?.textContent).not.toContain('Upload POD');
+    expect(harness.routeNativeElement?.querySelector('app-shipper-trip-details')).not.toBeNull();
   });
 
   it('lets a platform admin create a company and suspend its workspace', async () => {

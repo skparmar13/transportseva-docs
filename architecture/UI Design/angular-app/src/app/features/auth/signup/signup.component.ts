@@ -49,7 +49,9 @@ export class SignupComponent {
   private readonly apiAuth = inject(ApiAuthService);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly roleOptions = this.auth.roleOptions;
+  protected readonly roleOptions = this.auth.roleOptions.filter(r=>!API_CONFIG.useBackend||r.role!=='driver');
+  protected readonly driverSignup=this.route.snapshot.data?.['driverSignup']===true;
+  protected readonly invitationCode=signal('');
   protected readonly selectedRole = signal<SignupRole>('shipper');
   protected readonly fullName = signal('');
   protected readonly mobile = signal('');
@@ -77,12 +79,13 @@ export class SignupComponent {
   });
 
   constructor() {
+    if(this.driverSignup)this.selectedRole.set('driver');
     const requestedPlan = this.route.snapshot.queryParamMap.get('plan');
     this.planTier.set(requestedPlan === 'professional' ? 'professional' : 'starter');
   }
 
   protected selectRole(role: SignupRole): void {
-    this.selectedRole.set(role);
+    if(!this.driverSignup)this.selectedRole.set(role);
   }
 
   /** Maps a SignupRole to its translation-key stem under `signup.role.*`. Kept in
@@ -144,10 +147,10 @@ export class SignupComponent {
     if (API_CONFIG.useBackend) {
       sessionStorage.setItem('transportseva.pending_signup', JSON.stringify({
         fullName: this.fullName().trim(), mobile: this.mobile(), email: this.email().trim(),
-        password: this.password(), role: this.selectedRole(),
+        password: this.password(), role: this.selectedRole(),...(this.driverSignup?{driver_invitation_token:this.invitationCode().trim()}:{}),
       }));
       sessionStorage.setItem('transportseva.pending_signup_role', this.selectedRole());
-      this.apiAuth.requestSignupOtp('+91' + this.mobile())
+      (this.driverSignup?this.apiAuth.requestSignupOtp('+91'+this.mobile(),this.invitationCode().trim()):this.apiAuth.requestSignupOtp('+91'+this.mobile()))
         .pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef), finalize(() => this.submitting.set(false))).subscribe({
         next: (data) => {
           if (data?.debug_otp) sessionStorage.setItem('transportseva.debug_otp', data.debug_otp);

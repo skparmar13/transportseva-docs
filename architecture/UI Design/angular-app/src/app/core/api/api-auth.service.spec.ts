@@ -72,6 +72,13 @@ describe('ApiAuthService', () => {
     expect(sessionStorage.getItem('transportseva.debug_otp')).toBe('903744');
   });
 
+  it('binds invited Driver OTP requests to the invitation and clears pending acceptance on logout',()=>{
+    service.requestSignupOtp('+919876543210','private-code').subscribe();
+    const r=http.expectOne(`${API_CONFIG.baseUrl}/auth/signup/request-otp`);
+    expect(r.request.body).toEqual({phone:'+919876543210',role:'driver',driver_invitation_token:'private-code'});r.flush({success:true,data:null});
+    sessionStorage.setItem('transportseva.driver_invitation_code','private-code');service.clearTokens();expect(sessionStorage.getItem('transportseva.driver_invitation_code')).toBeNull();
+  });
+
   it('does not replace a valid session with an incomplete verification response',()=>{
     localStorage.setItem('transportseva.access_token','existing');
     for(const body of [{success:false,data:null},{success:true,data:{access_token:'new',refresh_token:'refresh',expires_in:3600}},{success:true,data:{user:{uuid:'u-1'},access_token:'new',refresh_token:'',expires_in:3600}}]){

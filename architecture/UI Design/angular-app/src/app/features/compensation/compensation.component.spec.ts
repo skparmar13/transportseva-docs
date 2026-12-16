@@ -33,4 +33,7 @@ describe('CompensationComponent',()=>{
  it('rejects malformed or incomplete report links before any private request',()=>{params.next(convertToParamMap({booking,claim,report:'https://external.test'}));const c=mount().componentInstance;expect(api.get).not.toHaveBeenCalled();expect(c.error()).toContain('Invalid');});
  it('passes the real pending-correction filter to the award list',()=>{params.next(convertToParamMap({}));const c=mount().componentInstance;c.corrections=true;c.refresh();expect(api.list).toHaveBeenCalledWith(1,'',false,true);});
 
+
+ it('shows reversed compensation as a cancelled obligation and offers no new payment report',()=>{api.get.and.returnValue(of({...view(),award_reversed:true,original_awarded_amount:'1500.25',amounts:{...view().amounts,awarded:0,outstanding:0,available:0,status:'award_reversed'}}));const f=mount();expect(f.nativeElement.querySelector('[data-comp-award-reversed]').textContent).toContain('1,500.25');expect(f.nativeElement.textContent).toContain('no compensation due');expect(Array.from(f.nativeElement.querySelectorAll('button')).some((b:any)=>b.textContent.includes('Report compensation sent'))).toBeFalse();});
+
 });

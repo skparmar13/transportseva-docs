@@ -1,4 +1,5 @@
 <div class="page-toolbar"><div><h1>{{ copy().title }}</h1><p class="desc">{{ copy().hint }}</p></div><button type="button" class="btn btn-outline" [disabled]="loading()" (click)="load(page())">{{ copy().refresh }}</button></div>
+@if(driver){<p><a class="btn btn-outline" [routerLink]="['/driver/carrier-links']">{{ copy().back==='Back to Trips'?'Manage carrier links':'वाहक लिंक प्रबंधित करें' }}</a></p>@if(data()?.driver_access?.linked===false){<p data-driver-unlinked>{{ copy().back==='Back to Trips'?'Accept a verified carrier invitation to see your assignments.':'अपने आवंटन देखने के लिए सत्यापित वाहक निमंत्रण स्वीकारें।' }}</p>}}
 @if (data(); as view) {
   <div class="kpi-grid">
     @for (key of kpiKeys; track key) {

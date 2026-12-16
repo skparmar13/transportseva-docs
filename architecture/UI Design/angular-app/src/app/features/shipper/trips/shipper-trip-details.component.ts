@@ -22,12 +22,14 @@ export class ShipperTripDetailsComponent {
   private readonly language = inject(LanguageService);
   protected languageForDelivery(en:string,hi:string){return this.language.lang()==='hi'?hi:en;}
   protected documentLabel(kind:string){return transportDocumentLabel(kind,this.language.lang());}
+  protected readonly driver=this.route.snapshot?.data?.['tripPortal']==='driver';
+  protected readonly admin = this.route.snapshot?.data?.['tripPortal'] === 'admin';
   protected readonly truckOwner = this.route.snapshot?.data?.['tripPortal'] === 'truck-owner';
   protected readonly transporter = this.route.snapshot?.data?.['tripPortal'] === 'transporter';
-  protected readonly basePath = this.transporter ? '/transporter' : this.truckOwner ? '/truck-owner' : '/shipper';
+  protected readonly basePath = this.driver?'/driver':this.admin ? '/admin' : this.transporter ? '/transporter' : this.truckOwner ? '/truck-owner' : '/shipper';
   protected readonly bookingPath = this.transporter ? 'requests' : 'bookings';
   protected readonly providerSide = computed(() => this.truckOwner || (this.transporter && this.data()?.trip.viewer_side === 'provider'));
-  protected readonly copy = computed(() => tripCopy(this.language.lang(), this.truckOwner, this.transporter, this.providerSide()));
+  protected readonly copy = computed(() => tripCopy(this.language.lang(), this.truckOwner, this.transporter, this.providerSide(), this.admin, this.driver));
   protected readonly dateTime = formatDateTime;
   protected readonly date = formatDate;
   protected readonly data = signal<ShipperTripDetail | null>(null);
@@ -66,7 +68,7 @@ export class ShipperTripDetailsComponent {
     });
   }
   protected download(): void {
-    const view = this.data(); if (!view?.pod.download_available || this.downloading()) return;
+    const view = this.data(); if (this.driver || !view?.pod.download_available || this.downloading()) return;
     this.request?.unsubscribe(); this.fetching = false; this.downloading.set(true); this.downloadError.set('');
     this.downloadRequest = this.api.downloadPod(view.trip.uuid).pipe(timeout(45_000), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (file) => {

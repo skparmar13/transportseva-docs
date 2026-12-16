@@ -4,6 +4,24 @@
   "groups": [
     {
       "files": [
+        "driver/carrier-links/driver-carrier-links"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiDriverLinkService",
+      "note": "Carrier invitations require verified phone-bound Driver acceptance, password confirmation and explicit consent. Exact account links scope current assignments; ending access retains physical assignment records. Driver read access is operational only; no freight, financial controls, KYC or original POD downloads."
+    },
+    {
+      "files": [
+        "cargo-claims/cargo-award-reversal-queue"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiCargoAwardReversalService",
+      "note": "14/12 private two-admin cargo award reversal queue; pending/resolved paging/search and exact booking/claim/request navigation verified. Offset and unpaid compensation effects preserve originals and block dependent records. See CARGO_AWARD_REVERSALS_RUN_2026-12-14.json."
+    },
+    {
+      "files": [
         "extra-charges/extra-receipt-review"
       ],
       "status": "api_connected",
@@ -46,7 +64,7 @@
       "status": "api_connected",
       "priority": "P1",
       "anchor": "ApiCargoClaimService",
-      "note": "03/12 financial claims link to acknowledged damage/shortage or admin-confirmed later exceptions. Owner request, carrier acceptance/dispute, corrections/withdrawal and dedicated independent cargo-review capability preserve immutable evidence. Separate compensation remains unpaid; exact bilaterally agreed offsets reduce only unreserved unpaid freight and are never money receipts. Gross freight/fees/POD quantities remain unchanged. See CARGO_FINANCIAL_CLAIMS_RUN_2026-12-03.json."
+      "note": "03/12 financial claims link to acknowledged damage/shortage or admin-confirmed later exceptions. Owner request, carrier acceptance/dispute, corrections/withdrawal and dedicated independent cargo-review capability preserve immutable evidence. Separate compensation remains unpaid; exact bilaterally agreed offsets reduce only unreserved unpaid freight and are never money receipts. Gross freight/fees/POD quantities remain unchanged. See CARGO_FINANCIAL_CLAIMS_RUN_2026-12-03.json. 14/12 retained full award reversals now show original versus effective amounts and exact request history, with independent approval and dependency blocking. See CARGO_AWARD_REVERSALS_RUN_2026-12-14.json. 14/12 explicit linked replacements now retain approved reversals, require fresh carrier response and independent review, block stale/dependent records and route exact child bells to retained parent history. See CARGO_REPLACEMENT_CLAIMS_RUN_2026-12-14.json."
     },
     {
       "files": [
@@ -282,7 +300,7 @@
       "status": "prototype",
       "priority": "P1",
       "anchor": "DashboardMockService",
-      "note": "Driver landing KPIs and recent records remain samples. Admin and Transporter now have distinct backend operational dashboards."
+      "note": "Legacy Driver dashboard sample implementation is inactive: current /driver/dashboard redirects to real assigned Trips. A dedicated operational dashboard is a future optional feature; no sample landing page is active."
     },
     {
       "files": [
@@ -412,7 +430,7 @@
       "status": "prototype",
       "priority": "P1",
       "anchor": "TripMockService",
-      "note": "Admin, Company and Driver legacy Trips/POD routes still use sample trips. Shipper, Truck Owner and Transporter use real role-scoped booking projections. Existing booking-level POD workflow remains authoritative."
+      "note": "Company legacy Trips still uses sample trips. Driver now selects real consent-scoped operational Trips, Details, History and POD status. Admin, Shipper, Truck Owner and Transporter retain real role-scoped projections. See DRIVER_TRIPS_RUN_2026-12-16.json."
     },
     {
       "files": [
@@ -422,7 +440,7 @@
       "status": "api_connected",
       "priority": "P2",
       "anchor": "ApiShipperTripService",
-      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md."
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips."
     },
     {
       "files": [
@@ -431,7 +449,7 @@
       "status": "prototype",
       "priority": "P1",
       "anchor": "FleetMockService",
-      "note": "Admin, Driver and Company legacy compliance screens still derive sample fleet/driver/trip data and fabricate POD text. Shipper, Truck Owner and Transporter use real private account document hubs; this prototype is not their implementation."
+      "note": "Company and Driver legacy document screens still use sample data. Admin now selects the private real KYC/POD hub; account portals retain their private document hubs."
     },
     {
       "files": [
@@ -562,6 +580,15 @@
       "priority": "P2",
       "anchor": "BookingTrackingComponent",
       "note": "26/11 booking-scoped location API and 10-second polling replace the backend empty placeholder. Both participants see assigned-vehicle positions, exact-coordinate map, bounded history, simulation banner and stale/ended/error states. Local/testing-only simulated AIS-140 ingress is off by default and cannot run in production; actual hardware authentication, device-to-vehicle binding and ingestion remain unverified. Prototype device inventory and geofences are separate."
+    },
+    {
+      "files": [
+        "admin/documents/admin-documents"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "ApiAdminDocumentService",
+      "note": "Real permission-scoped business KYC and recorded-dispute POD metadata, filters/paging and audited private original downloads. Exact KYC profile review and trip/booking links; no PAN/GST or storage paths in the hub, no duplicate review/upload controls. 15/12 local acceptance passed: 92 backend/834 frontend cases, three visible browser scenarios and 20 source checks; exact KYC/booking/trip links and private byte-matching downloads. See ADMIN_DOCUMENTS_RUN_2026-12-15.json."
     }
   ],
   "shared": [

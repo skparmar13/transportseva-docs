@@ -1,11 +1,12 @@
 const COOLDOWN_KEY = 'transportseva.signup_otp_cooldown';
 
-export function pendingSignupContact(): { phone: string; role?: string } | null {
+export function pendingSignupContact(): { phone: string; role?: string; driverInvitationToken?:string } | null {
   try {
     const pending = JSON.parse(sessionStorage.getItem('transportseva.pending_signup') ?? 'null');
     if (!pending || typeof pending.mobile !== 'string' || !/^[6-9]\d{9}$/.test(pending.mobile)
-      || (pending.role !== undefined && !['shipper', 'transporter', 'truck-owner'].includes(pending.role))) return null;
-    return { phone: '+91' + pending.mobile, role: pending.role };
+      || (pending.role !== undefined && !['shipper', 'transporter', 'truck-owner','driver'].includes(pending.role))) return null;
+    if(pending.role==='driver'&&(typeof pending.driver_invitation_token!=='string'||!/^TS-DI-[A-Za-z0-9_-]{43}$/.test(pending.driver_invitation_token)))return null;
+    return { phone: '+91' + pending.mobile, role: pending.role,...(pending.role==='driver'?{driverInvitationToken:pending.driver_invitation_token}:{}) };
   } catch { return null; }
 }
 

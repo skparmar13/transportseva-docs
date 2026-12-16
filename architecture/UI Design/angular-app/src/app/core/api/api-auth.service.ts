@@ -76,8 +76,8 @@ export class ApiAuthService {
     );
   }
 
-  requestSignupOtp(phone: string): Observable<SignupOtpData | null> {
-    return this.api.post<SignupOtpData | null>('auth/signup/request-otp', { phone }).pipe(
+  requestSignupOtp(phone: string, driverInvitationToken?:string): Observable<SignupOtpData | null> {
+    return this.api.post<SignupOtpData | null>('auth/signup/request-otp', { phone,...(driverInvitationToken?{role:'driver',driver_invitation_token:driverInvitationToken}:{}) }).pipe(
       map((response) => {
         if (!response.success) throw new Error('OTP request was not accepted.');
         return response.data;
@@ -90,8 +90,8 @@ export class ApiAuthService {
     );
   }
 
-  verifySignupOtp(phone: string, otp: string, role?: string): Observable<BackendLoginData> {
-    return this.api.post<BackendLoginData>('auth/signup/verify-otp', { phone, otp, role }).pipe(
+  verifySignupOtp(phone: string, otp: string, role?: string, driverInvitationToken?:string): Observable<BackendLoginData> {
+    return this.api.post<BackendLoginData>('auth/signup/verify-otp', { phone, otp, role,...(role==='driver'?{driver_invitation_token:driverInvitationToken}:{}) }).pipe(
       map((response) => {
         const data = response.data;
         if (!response.success || !data?.user || typeof data.user.uuid !== 'string' || !data.user.uuid
@@ -128,6 +128,7 @@ export class ApiAuthService {
   }
 
   clearTokens(): void {
+    sessionStorage.removeItem('transportseva.driver_invitation_code');
     localStorage.removeItem('transportseva.access_token');
     localStorage.removeItem('transportseva.refresh_token');
     localStorage.removeItem('transportseva.api_user');

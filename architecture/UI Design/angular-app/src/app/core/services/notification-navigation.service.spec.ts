@@ -4,6 +4,15 @@ import { NotificationNavigationService } from './notification-navigation.service
 import { SessionService } from './session.service';
 
 describe('NotificationNavigationService', () => {
+  it('opens only exact role-appropriate driver links and assignments',()=>{
+    const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),id='12345678-1234-1234-1234-123456789012';
+    const notice={id:'driver',category:'Booking' as const,title:'Driver assigned',message:'',timestamp:'',read:false,data:{driver_trip_uuid:id}};
+    session.setRole('driver');expect(router.serializeUrl(service.destination(notice)!)).toBe('/driver/trips/'+id);
+    expect(router.serializeUrl(service.destination({...notice,data:{driver_link_uuid:id}})!)).toBe('/driver/carrier-links?link='+id);
+    expect(service.destination({...notice,data:{driver_trip_uuid:'invalid'}})).toBeNull();
+    session.setRole('shipper');expect(service.destination(notice)).toBeNull();
+    session.setRole('truck-owner');expect(router.serializeUrl(service.destination({...notice,data:{driver_link_driver_uuid:id}})!)).toBe('/truck-owner/drivers/'+id);
+  });
   it('opens the exact fee reversal request within the billed party or admin statement',()=>{
     const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),statement='12345678-1234-1234-1234-123456789012',reversal='22345678-1234-1234-1234-123456789012';
     for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);expect(router.serializeUrl(service.destination({id:'fee-reversal',category:'Payment',title:'Fee reversal',message:'',timestamp:'',read:false,data:{fee_statement_uuid:statement,fee_reversal_uuid:reversal}})!)).toBe('/'+role+'/'+(role==='admin'?'fee-billing':'payments')+'?statement='+statement+'&reversal='+reversal);}
@@ -95,5 +104,8 @@ describe('NotificationNavigationService', () => {
   });
 
  it('opens correction notifications at the exact compensation report for all eligible roles',()=>{const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),booking='12345678-1234-1234-1234-123456789012',claim='22345678-1234-1234-1234-123456789012',report='32345678-1234-1234-1234-123456789012';for(const role of ['shipper','truck-owner','transporter','admin']as const){session.setRole(role);const n={id:'correction',category:'Payment' as const,title:'Finding corrected',message:'',timestamp:'',read:false,data:{booking_uuid:booking,compensation_claim_uuid:claim,compensation_report_uuid:report}};expect(router.serializeUrl(service.destination(n)!)).toBe('/'+role+'/compensation?booking='+booking+'&claim='+claim+'&report='+report);expect(service.destination({...n,data:{...n.data,compensation_report_uuid:'https://external.test'}})).toBeNull();}});
+
+
+ it('routes a cargo reversal bell to its exact private claim and request in each eligible portal',()=>{const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),booking='12345678-1234-1234-1234-123456789012',claim='22345678-1234-1234-1234-123456789012',proposal='32345678-1234-1234-1234-123456789012';for(const role of ['admin','shipper','truck-owner','transporter']as const){session.setRole(role);const n={id:'reverse',category:'Booking' as const,title:'Cargo award reversal',message:'',timestamp:'',read:false,data:{booking_uuid:booking,cargo_claim_uuid:claim,cargo_reversal_uuid:proposal}};expect(router.serializeUrl(service.destination(n)!)).toBe('/'+role+'/'+(role==='transporter'?'requests':'bookings')+'?booking='+booking+'&cargo_claim='+claim+'&cargo_reversal='+proposal);expect(service.destination({...n,data:{...n.data,cargo_reversal_uuid:'https://external.test'}})).toBeNull();}});
 
 });

@@ -1,0 +1,12 @@
+<section class="card card-body" data-driver-documents>
+  <h1>My driver records</h1>
+  <p class="doc-hint">Only records connected to an active carrier link appear here. Carrier KYC, addresses, booking POD originals and document files are not shared with this account.</p>
+  @if (loading()) { <p role="status" data-driver-documents-loading><span class="doc-spinner"></span>Loading your driver records…</p> }
+  @if (error()) { <div class="doc-error" role="alert" data-driver-documents-error><p>{{ error() }}</p><button type="button" class="btn btn-outline" (click)="load()">Try again</button></div> }
+  @if (!loading() && !error() && data(); as view) {
+    @if (view.records.length) {
+      <table class="data-table" data-driver-documents-table><thead><tr><th>Registered driver</th><th>License number</th><th>Expiry date</th><th>Status</th><th>Files</th></tr></thead>
+      <tbody>@for (record of view.records; track record.driver_uuid) { <tr data-driver-document-record><td>{{ record.name }}</td><td>{{ record.license.number }}</td><td>{{ record.license.expiry_date ? date(record.license.expiry_date) : 'Not recorded' }}</td><td><span class="status-pill" [class.status-delivered]="record.license.status === 'valid'" [class.status-pending]="record.license.status === 'expiring_soon'" [class.status-cancelled]="record.license.status === 'expired'">{{ record.license.status.replace('_', ' ') }}</span></td><td>Original files are not available to driver accounts.</td></tr> }</tbody></table>
+    } @else { <div class="doc-state" data-driver-documents-empty><p>No connected driver records yet.</p><p>Accept a carrier invitation that matches your verified mobile number, then refresh this page.</p><a class="btn btn-outline" routerLink="/driver/carrier-links">Open carrier links</a></div> }
+  }
+</section>

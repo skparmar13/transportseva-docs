@@ -1,5 +1,9 @@
 # TransportSeva V1 backend development plan
 
+Current progress and next-context handoff (16/12/2026):
+[PROGRESS_AND_NEXT_STEPS.md](PROGRESS_AND_NEXT_STEPS.md). This contains the ordered
+remaining backlog, latest evidence, data-preservation notes and restart instructions.
+
 ## Current implementation status
 
 This section is the current roadmap. The phases below originated as an earlier
@@ -22,7 +26,7 @@ tested. Local verification is not production sign-off.
 - Final financial corrections require a different authorised admin's approval;
   dependent payment reports/corrections block changes for manual reconciliation.
   This policy is implemented for extra-charge, direct-freight and compensation receipt findings
-  and platform-fee reversals. Other correction scopes below remain separate work.
+  and platform-fee reversals. Approved cargo awards also support retained two-admin reversals.
 - Truck Owners provide vehicles; Shippers and Transporters can post loads.
   Company tenancy/staff/billing remain a separate scope. Staff enforcement is
   activated locally only; broader activation requires a reviewed deployment.
@@ -53,6 +57,10 @@ and locally tested through delivery-exception handling:
 | Two-admin fee credit/collection reversals, pending-review queue and exact request notifications | [07/12 fee-reversal report](e2e/PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json) |
 | Two-admin direct-freight finding corrections, effective milestone/dispatch checks and retained proof | [09/12 freight-correction report](e2e/FREIGHT_FINDING_CORRECTIONS_RUN_2026-12-09.json) |
 | Two-admin separate-compensation finding corrections, exact report bells and staff evidence visibility | [09/12 compensation-correction report](e2e/COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json) |
+| Two-admin cargo-award reversals for offsets and unpaid compensation, with dependency blocking and private review queue | [14/12 cargo-reversal report](e2e/CARGO_AWARD_REVERSALS_RUN_2026-12-14.json) |
+| Explicit cargo replacement claims linked to approved reversals, with fresh carrier response and independent review | [14/12 replacement report](e2e/CARGO_REPLACEMENT_CLAIMS_RUN_2026-12-14.json) |
+| Real Admin Trips and Trip Details, with operational totals, valid booking links and existing private POD boundaries | [14/12 Admin Trips report](e2e/ADMIN_TRIPS_RUN_2026-12-14.json) |
+| Real Admin Documents over permission-scoped KYC/POD records, with exact review links and audited private downloads | [15/12 Admin Documents report](e2e/ADMIN_DOCUMENTS_RUN_2026-12-15.json) |
 
 The 02/12 delivery work passed 31 delivery-specific backend tests, 615 frontend
 tests and four visible Chrome scenarios. The 03/12 financial follow-on passed
@@ -217,6 +225,124 @@ recheck verified the booking, compensation balance, 13 proof hashes and backup
 hash. The 18 source-audit checks passed again. The backend/frontend and visible
 booking-flow test execution remains dated 09/12/2026.
 
+The 13–14/12 cargo-award reversal work passed all 34 final targeted reversal
+backend cases, 800 frontend tests, 18 source-audit checks and four visible Chrome
+scenarios. The broader 177-case financial run passed 176 and found a missing policy
+import in the new queue controller. That import was fixed; all 34 reversal cases
+then passed. The other 143 cases passed in the broader run; that entire set was
+not repeated. These counts overlap. Production build passed with the existing
+initial bundle warning. The first browser attempt stopped before departure
+while dispatch checks were loading; the verified local API was refreshed with
+temporary opcode caching. A second attempt reached the correctly locked
+carrier-accepted amount; the test was fixed to verify that value rather than
+edit it, and resumed the same booking and claim. Failed attempts are excluded
+from the final four passing scenarios.
+
+LD-000083 / TS-OIKGNJCWFO: the original ₹2,000 freight-offset award is retained; a different admin approved its reversal and restored unpaid freight from ₹15,000 to ₹17,000.
+
+LD-000084 / TS-BN7OYLTPC5: the original unpaid ₹1,500.25 separate award is retained; approved reversal cancelled its financial effect without recording any money received.
+
+LD-000085 / TS-7UMFSSIZHJ: a ₹100 compensation report during a pending reversal blocked approval. The checker rejected the reversal; recipient confirmation leaves ₹1,400.25 due against the original ₹1,500.25 award.
+
+All three trips remain closed with their original exceptional PODs, ₹17,000
+freight, ₹1,003 fee per party and separate mock tokens. Five requests retain two
+approvals, two rejections and one maker withdrawal. Private proof downloads,
+the admin queue and exact claim/request bells passed, including historical
+receipt/compensation reads. All 1,474 original audited rows across 54 tables were
+preserved (normal login timestamps excluded); schema grew additively from 153
+to 155 tables and the backup was reverified. No users, passwords, bank versions
+or role memberships changed. One fresh QA vehicle and driver were reused across
+the three new bookings. The new grant was activated locally only.
+
+Original awards remain immutable and their delivery sources remain occupied.
+Full reversal is terminal; linked replacement claims need a separate controlled
+workflow. No money/refund or implicit replacement award was created.
+
+On 14/12/2026 controlled linked replacement claims passed 88 backend cases
+(29 replacement cases and 59 original cargo/reversal regressions), 806 frontend
+tests, three visible Chrome scenarios and 18 source-audit checks. Production
+build passed with the existing initial bundle warning. Two initial test-harness
+failures were corrected before any claim submission; the final three passed.
+
+LD-000083 / TS-OIKGNJCWFO now retains the original reversed ₹2,000 award
+and a separately reviewed ₹1,000 replacement offset. Only the new offset counts;
+unpaid freight is ₹16,000. LD-000084 / TS-BN7OYLTPC5 retains the original reversed
+₹1,500.25 award and a new ₹750.25 unpaid compensation obligation; its freight
+remains ₹17,000 unpaid. Fresh carrier responses, exact child notifications,
+original-reversal navigation and private evidence access passed.
+
+No users, roles, grants, loads, bookings or receipts were created/changed in the
+main database by this task, except the intended new claim/response/award records
+and two existing QA booking workflow projections. The 1,536-row baseline across
+56 audited tables retained every original claim, award, reversal and other row;
+only those two financial projections and normal login timestamps were allowed
+to change. Other booking fields and operational projections were separately
+verified unchanged. All 155 tables remain; 16 proof hashes and backup hash passed.
+
+Admin Trips and Trip Details were connected and locally verified on 14/12/2026.
+All 68 backend cases (18 new Admin cases and 50 portal/staff regressions), 816
+frontend tests, three visible Chrome scenarios and 19 source checks passed.
+The build passed with the existing initial bundle warning. Initial test-fixture
+and expectation errors were corrected before the final complete backend run.
+
+The Admin list showed 71 real bookings. TS-OIKGNJCWFO supplied the
+completed trip, saved assignment, recorded timeline and valid booking-review
+navigation. Its existing dispute allowed original POD access; the downloaded
+bytes matched the stored original SHA-256. A non-dispute record exposed neither
+private metadata nor a download. Missing/zero/retry states and marketplace-user
+denial passed; the original Shipper trip endpoint remained usable by its owner.
+
+The current mapped Super Admin and booking capability are required for these
+read routes even with broad enforcement off. Narrow staff access was not widened.
+POD metadata, quantities and downloads retain the existing evidence capability
+and formal dispute requirement. No new trips, users, grants or schema were made.
+All 1,542 original audited business rows across 56 tables remained unchanged
+(normal login timestamps excluded), and all 155 tables remain. Private read
+audit entries are expected. Backup and original POD hashes were reverified.
+Company legacy trip pages remain separate work; Driver Trips was subsequently completed as recorded below.
+
+Admin Documents was completed locally on 15/12/2026. All 92 backend cases
+(24 Admin Documents cases plus existing trip/document/staff regressions), 834
+frontend tests, three visible Chrome scenarios and 20 source checks passed.
+Production build passed with the existing initial bundle warning.
+
+The hub showed 4 KYC records and 10 POD records inside current authorised review
+scope. Existing KYC profile 9108a5e3-9c6f-45be-9ac0-c94ea0fb79f7 opened the exact review card,
+including its recorded approved state. TS-OIKGNJCWFO supplied the disputed POD
+and matching trip/booking links. Both downloaded originals matched stored hashes.
+Non-dispute evidence and marketplace users were denied; a controlled read failure
+proved private rows clear and Reset filters restores the allowed default scope.
+
+KYC view and download permissions remain separate. POD keeps current independent
+booking/evidence authority and a recorded dispute; no broader staff grants were
+added. The hub returns metadata without PAN/GST fields or storage paths. Review
+decisions and resubmissions remain in the existing KYC/booking workflows.
+No users, roles, grants, documents, bookings or business records were created or
+changed. All 1,546 baseline rows across 57 audited tables, including KYC
+profiles, remained unchanged (normal login timestamps excluded). All 155 tables
+remain; backup and both original hashes passed. Private read audit events are
+expected. Company/Driver document prototypes remain separate work.
+
+Driver Trips was completed locally on 16/12/2026: 101 backend tests,
+852 frontend tests, three visible Chrome scenarios and 21 source checks passed.
+Production build passed with the existing initial bundle warning (969.40 kB).
+
+Carrier invitations, invitation-only Driver signup, phone OTP, mandatory profile
+and email verification, explicit acceptance and real assignment were verified.
+Trips and history use exact canonical carrier/registered-driver/account links;
+earlier closed history and unrelated Drivers are denied. Notifications open the
+exact assignment. Carrier revocation clears a previously open trip and retains
+the physical assignment. Drivers see operational details and POD status only.
+
+Two ordinary QA Driver accounts, two registered drivers and three labelled
+synthetic operational booking/load/application fixtures were created. Completion
+and pending POD status were controlled fixture updates, not a real delivery or
+a fresh full commercial booking test. No payments or original business rows
+were changed. All 1,546 original audited rows and all 155 original tables remain;
+two additive consent tables bring the schema to 157 tables. Backup hash passed.
+See [the test report](e2e/DRIVER_TRIPS_RUN_2026-12-16.json) and
+[the invitation workflow](deployment/DRIVER_ACCOUNT_INVITATIONS.md).
+
 ### Remaining work and recommended order
 
 These are remaining implementation/release items, not claims that they are
@@ -233,13 +359,13 @@ charge reports or linked corrections block the change.
 
 | Order | Remaining item | Required result |
 | --- | --- | --- |
-| 1 | Remaining financial corrections and approved tax invoicing | Extra-charge, direct-freight and compensation receipt finding corrections and platform-fee reversals now use two-admin approval and dependency blocking. Next address authorised cargo-award reversals with retained records and exact downstream-balance treatment. The owner explicitly deferred statutory tax invoices pending approved billing identity and tax treatment. Token refund/retention execution remains separate from recording a decision. |
-| 2 | Remaining screen cutover within the chosen release scope | Replace or keep disabled the remaining prototypes, including legacy Driver/Admin Trips/Documents and sample Driver dashboard data. Public marketing figures and Company/workspace prototypes need explicit scope decisions. Use the [screen assessments](audit/screen-assessments.json), not a blanket “all screens working” claim. |
+| 1 | Remaining financial corrections and approved tax invoicing | Extra-charge, direct-freight and compensation receipt finding corrections and platform-fee reversals now use two-admin approval and dependency blocking. Cargo-award reversals now retain original records and block dependent records. Explicit linked replacement claims are now implemented; sources remain closed to implicit reopening. The owner explicitly deferred statutory tax invoices pending approved billing identity and tax treatment. Token refund/retention execution remains separate from recording a decision. |
+| 2 | Remaining screen cutover within the chosen release scope | Replace or keep disabled the remaining prototypes, including Company/Driver Documents and remaining Company/workspace screens. Driver Trips now uses consented assignments and the Driver dashboard redirects there. Public marketing figures and Company/workspace prototypes need explicit scope decisions. Use the [screen assessments](audit/screen-assessments.json), not a blanket “all screens working” claim. |
 | 3 | Staging and release acceptance | Provision approved infrastructure, supervise queues/scheduler, configure private storage and monitoring, restore DB plus files/keys in isolation, and execute security, performance and complete role/route acceptance on staging. Review non-local staff grants and lockout recovery before enforcement. See the [staging/restore plan](deployment/STAGING_AND_RESTORE_PLAN.md). |
 | Deferred by owner | Real external-service activation | Actual SMS/email delivery, live token/payment-provider execution and physical AIS-140 moving-device validation require providers/infrastructure and authorised real tests. They remain deferred; controlled local tests do not establish production delivery, transfers or real GPS operation. |
 
-Recommended next development task: retained cargo-award reversals with
-two-admin approval and dependent-payment/offset reconciliation safeguards.
+Recommended next development task: Driver Documents using authorised own records,
+while retaining carrier KYC and original booking POD restrictions.
 
 ## Earlier phased architecture plan
 

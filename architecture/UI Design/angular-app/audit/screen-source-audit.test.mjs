@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const workspace = fileURLToPath(new URL('../', import.meta.url));
 import { collectInventory } from './screen-source-audit.mjs';
 
 test('every active backend route has a reviewed assessment and a current source anchor', () => {
@@ -118,3 +122,9 @@ test('backend admin reports selects real aggregate reports while Company stays s
   assert.ok(admin);assert.equal(admin.status,'api_connected');assert.match(admin.component,/admin\/reports\/admin-reports/);
   const company=records.find(item=>item.route==='/company/reports');assert.equal(company.status,'prototype');
 });
+
+test('admin trips select the real operational projection and scoped API',()=>{const routes=fs.readFileSync(path.join(workspace,'src/app/app.routes.ts'),'utf8');assert.match(routes,/tripPortal: 'admin'/);assert.match(routes,/useClass: ApiAdminTripService/);const source=fs.readFileSync(path.join(workspace,'src/app/core/api/api-admin-trip.service.ts'),'utf8');assert.match(source,/admin\/trips/);});
+
+test('driver trip and carrier link routes select verified assignment APIs',()=>{const records=collectInventory().records;for(const route of ['/driver/trips','/driver/trips/:id','/driver/trip-history','/driver/pod','/driver/carrier-links']){const row=records.find(r=>r.route===route);assert.ok(row,route);assert.equal(row.status,'api_connected');}const routes=fs.readFileSync(path.join(workspace,'src/app/app.routes.ts'),'utf8');assert.match(routes,/useClass:ApiDriverTripService/);});
+
+test('admin documents select the real scoped hub while legacy company/driver remain separate',()=>{const records=collectInventory().records;const admin=records.find(r=>r.route==='/admin/documents');assert.ok(admin);assert.equal(admin.status,'api_connected');assert.match(admin.component,/admin\/documents\/admin-documents/);assert.equal(records.find(r=>r.route==='/company/documents').status,'prototype');assert.equal(records.find(r=>r.route==='/driver/documents').status,'prototype');});

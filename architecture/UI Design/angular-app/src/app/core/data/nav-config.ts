@@ -16,6 +16,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
     nav: [
       { items: [
         { label: 'Staff Access', labelKey: 'nav.staffAccess', icon: 'i-shield', path: 'access' },
+        {label:'Cargo Award Reversals',labelKey:'nav.cargoAwardReversals',icon:'i-shield',path:'cargo-award-reversals'},
         { label: 'Extra-charge receipt reviews', labelKey: 'nav.extraReceiptReviews', icon: 'i-shield', path: 'extra-receipt-reviews' },
           { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
         { label: 'Platform Fee Reconciliation', labelKey: 'nav.feeBilling', icon: 'i-invoice', path: 'fee-billing' },
@@ -297,11 +298,11 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
     roleTagKey: 'nav.roleTag.driver',
     basePath: '/driver',
     nav: [
-      { items: [{ label: 'Dashboard', labelKey: 'nav.dashboard', icon: 'i-grid', path: 'dashboard' }] },
       {
         title: 'Trips',
         titleKey: 'nav.trips',
         items: [
+          {label:'Carrier links',labelKey:'nav.carrierLinks',icon:'i-users',path:'carrier-links'},
           { label: 'Assigned Trips', labelKey: 'nav.assignedTrips', icon: 'i-route', path: 'trips' },
           { label: 'Trip History', labelKey: 'nav.tripHistory', icon: 'i-clock', path: 'trip-history' },
           { label: 'Digital POD', labelKey: 'nav.digitalPod', icon: 'i-doc', path: 'pod' },

@@ -17,15 +17,23 @@ export class ShipperTripListComponent {
   private readonly api = inject(ApiShipperTripService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly language = inject(LanguageService);
+  protected readonly driver=inject(ActivatedRoute).snapshot?.data?.['tripPortal']==='driver';
+  protected readonly admin = inject(ActivatedRoute).snapshot?.data?.['tripPortal'] === 'admin';
   protected readonly truckOwner = inject(ActivatedRoute).snapshot?.data?.['tripPortal'] === 'truck-owner';
   protected readonly transporter = inject(ActivatedRoute).snapshot?.data?.['tripPortal'] === 'transporter';
-  protected readonly basePath = this.transporter ? '/transporter' : this.truckOwner ? '/truck-owner' : '/shipper';
-  protected readonly copy = computed(() => tripCopy(this.language.lang(), this.truckOwner, this.transporter));
+  protected readonly basePath = this.driver?'/driver':this.admin ? '/admin' : this.transporter ? '/transporter' : this.truckOwner ? '/truck-owner' : '/shipper';
+  private readonly driverView = inject(ActivatedRoute).snapshot?.data?.['driverTripView'];
+  protected readonly copy = computed(() => {
+    const copy = tripCopy(this.language.lang(), this.truckOwner, this.transporter, false, this.admin, this.driver);
+    if (!this.driver || !['history', 'pod'].includes(this.driverView)) return copy;
+    const hi = this.language.lang() === 'hi';
+    return {...copy, title: this.driverView === 'history' ? (hi ? 'यात्रा इतिहास' : 'Trip History') : (hi ? 'POD स्थिति' : 'POD Status')};
+  });
   protected readonly dateTime = formatDateTime;
   protected readonly stages = SHIPPER_TRIP_STAGES;
   protected readonly kpiKeys = ['total', 'active', 'delivered', 'pod_outstanding'] as const;
   protected readonly data = signal<ReturnTypeState | null>(null);
-  protected readonly stage = signal<ShipperTripStage | 'all'>('all');
+  protected readonly stage = signal<ShipperTripStage | 'all'>(inject(ActivatedRoute).snapshot?.data?.['defaultStage']??'all');
   protected readonly search = signal('');
   protected readonly loading = signal(false);
   protected readonly error = signal('');

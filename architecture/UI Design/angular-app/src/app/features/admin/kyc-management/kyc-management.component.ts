@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {ActivatedRoute,RouterLink} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {Subscription} from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ApiMarketplaceKycProfile, ApiMarketplaceService, MarketplaceKycStatus } from '../../../core/api/api-marketplace.service';
 import { apiErrorMessage } from '../../../core/api/api-error';
@@ -11,12 +14,14 @@ type KycFilter = MarketplaceKycStatus | 'all';
 @Component({
   selector: 'app-kyc-management',
   standalone: true,
-  imports: [FormsModule, FleetComplianceReviewComponent],
+  imports: [FormsModule,RouterLink, FleetComplianceReviewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './kyc-management.component.html',
   styleUrl: './kyc-management.component.scss',
 })
 export class KycManagementComponent implements OnInit {
+  private readonly destroy=inject(DestroyRef);private readonly route=inject(ActivatedRoute);private request?:Subscription;
+  protected readonly focusedProfile=signal('');
   private readonly api = inject(ApiMarketplaceService);
   protected readonly session = inject(SessionService);
   protected readonly filter = signal<KycFilter>('pending');
@@ -28,7 +33,7 @@ export class KycManagementComponent implements OnInit {
   protected readonly rejectionNote = signal('');
   protected readonly downloading = signal<string | null>(null);
 
-  ngOnInit(): void { this.load(); }
+  ngOnInit(): void { this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params=>{this.request?.unsubscribe();this.profiles.set([]);this.rejecting.set(null);const id=params.get('profile')??'';this.focusedProfile.set(id);if(id&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)){this.loading.set(false);this.error.set('The selected KYC record is unavailable.');return;}this.load();}); }
   protected setFilter(filter: KycFilter): void { this.filter.set(filter); this.rejecting.set(null); this.load(); }
   protected displayDate(value?: string | null): string { return value ? formatDateTime(value) : '—'; }
   protected roleLabel(value?: string | null): string { return value === 'customer' || value === 'shipper' ? 'Shipper' : 'Fleet owner'; }
@@ -54,9 +59,10 @@ export class KycManagementComponent implements OnInit {
   private load(): void {
     this.loading.set(true); this.error.set('');
     const filter = this.filter();
-    this.api.listMarketplaceKyc(filter === 'all' ? undefined : filter).subscribe({
+    this.request?.unsubscribe();const selected=this.focusedProfile();
+    this.request=this.api.listMarketplaceKyc(selected||filter==='all'?undefined:filter,selected||undefined).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: (profiles) => { this.profiles.set(profiles); this.loading.set(false); },
-      error: (error) => { this.loading.set(false); this.error.set(apiErrorMessage(error, 'KYC submissions could not be loaded. Please retry.')); },
+      error: (error) => { this.profiles.set([]);this.loading.set(false); this.error.set(apiErrorMessage(error, 'KYC submissions could not be loaded. Please retry.')); },
     });
   }
 

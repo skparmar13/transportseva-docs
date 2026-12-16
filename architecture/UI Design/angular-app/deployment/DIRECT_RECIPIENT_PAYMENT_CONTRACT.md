@@ -587,3 +587,93 @@ explains that boundary and leaves independent financial receipt review available
 This is a UI access fix; backend permissions and dispute requirements are retained.
 
 Local execution evidence: [09/12 compensation finding-correction report](../e2e/COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json).
+
+## Cargo-award reversals
+
+An approved cargo award can be reversed in full through retained requests and
+independent decisions in `cargo_award_reversal_requests` and
+`cargo_award_reversal_decisions`. Original claims, carrier positions, award
+decisions, cargo quantities and evidence are unchanged. The original claim stays
+locked; a reversal changes its effective financial amount to zero. It does not
+reopen its delivery source for a replacement claim or reactivate a prior award.
+
+The maker needs `marketplace.cargo.reverse`, cargo/dispute/booking review and
+POD-evidence access, and must be independent of both booking parties. A different
+currently authorised admin approves or rejects with their own proof and current
+password. Only the maker can withdraw. Both stages require redacted evidence,
+a reason, case reference and a documented both-party contact declaration.
+Pending, rejected and withdrawn requests change neither balances nor holds.
+The new grant is activated only on the existing local QA Super Admin role.
+
+For `freight_offset`, approval removes the exact existing offset and restores
+that amount to unpaid, reportable freight. Existing receipts remain intact.
+Later freight reports/findings, settled legacy freight, later cargo financial
+records or a delivery-review version different from the award's retained
+version block reversal for manual reconciliation. Financial timestamp ties are
+treated conservatively. The explicit retained delivery version distinguishes
+the original supporting review from a later changed review.
+
+For `separate_compensation`, an unpaid award becomes a reversed obligation with
+zero currently payable compensation. It is labelled reversed rather than paid.
+Any compensation report against that award blocks reversal, including an
+unconfirmed report made while the reversal is pending. Confirmed receipts and
+receipt-finding corrections are never silently unwound. Unrelated freight
+receipts do not change that separate obligation. New compensation reports after
+an approved reversal are rejected without reserving a new transfer reference.
+
+Approval takes the booking lock and rechecks source identity/fingerprint,
+dependencies, current maker authority, claim/delivery/request proof integrity
+and the resulting ledger. Only then does it append the decision and recompute
+the cargo and compensation projections. Unique request identities, one terminal
+decision per proposal and one approved reversal per original award prevent
+duplicate effects. Reversal notes, references and source/financial snapshots
+are encrypted; downloads are private and hash checked. An event/notification
+failure rolls back the decision/projections and removes only its newly uploaded
+file. Original evidence stays retained.
+
+The private admin reversal queue supports pending/resolved status, real paging
+and booking search. Queue and bell links identify the exact booking, cargo claim
+and reversal request, including historical requests beyond the first page.
+Parties can read their own retained history, but cannot request or decide a
+reversal. Original award amounts and current effects remain separately labelled
+on the cargo and compensation screens.
+
+No reversal transfers money, refunds a receipt, changes freight/fees/tokens,
+alters POD quantities, clears an independent hold or issues a tax document.
+Linked replacement claims now use the explicit controlled workflow below; a reversal
+still does not implicitly create a new award or reopen an occupied source.
+
+Local execution evidence: [14/12 cargo-award reversal report](../e2e/CARGO_AWARD_REVERSALS_RUN_2026-12-14.json).
+
+## Explicit cargo replacement claims after reversal
+
+The booking owner can create a new linked claim after an approved two-admin
+reversal. The original claim, carrier response, award and reversal remain
+immutable. The source remains occupied for ordinary submissions. Replacement
+requires the latest predecessor UUID, exact approved reversal decision UUID,
+current source/financial fingerprint, new evidence and loss estimate, and an
+explicit acknowledgment that the original award is not being reinstated.
+
+The replacement starts submitted with no inherited carrier consent or award.
+The booked carrier records a fresh position. An offset requires explicit consent
+to the exact new amount; a disputed amount cannot be offset. A current independent
+admin with cargo-reversal review authority reviews the new claim, retained
+history and fresh fingerprint before approving. Existing amount, unpaid-capacity,
+operational hold and exceptional-POD checks still apply. A changed settlement
+mode does not bypass dependencies of the original offset. Delivery-review changes,
+original compensation reports and later relevant financial records fail closed
+for manual reconciliation. Rejecting or withdrawing applies no award.
+
+The booking lock serializes submissions and decisions. Idempotent retries return
+the recorded child; a new request cannot fork an active/awarded source or skip a
+later child. A rejected/withdrawn child needs an explicitly linked correction with
+the same retained original reversal lineage and a fresh fingerprint. Notifications
+open the exact child claim; its history link opens the original award/reversal.
+Private proof is scoped and hash checked. A notification failure rolls back the
+child, financial projection and newly uploaded file, preserving original records.
+
+Only an approved new offset reduces unpaid freight. Separate compensation creates
+a new unpaid obligation; the original remains reversed. Freight, fees, tokens,
+delivery quantities and actual transfer/receipt records are not silently changed.
+
+Local execution: [14/12 replacement-claim report](../e2e/CARGO_REPLACEMENT_CLAIMS_RUN_2026-12-14.json).

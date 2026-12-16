@@ -61,6 +61,7 @@ export class BookingsComponent {
     return this.session.role() !== 'admin' || (!!booking.dispute && this.session.canStaffAction('marketplace.pod.evidence'));
   }
   protected readonly focusedReceiptId=signal('');
+  protected readonly focusedCargoClaimId=signal('');protected readonly focusedCargoReversalId=signal('');
   protected readonly receiptRevision=signal<Partial<Record<string,number>>>({});
   protected readonly receiptCorrections=signal<Partial<Record<string,ReceiptCorrectionTarget>>>({});
   protected receiptReviewChanged(id:string){this.receiptRevision.update(v=>({...v,[id]:(v[id]??0)+1}));this.retryBookings();}
@@ -106,6 +107,7 @@ export class BookingsComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const booking = params.get('booking');
       this.focusedReceiptId.set(params.get('receipt')??'');
+      this.focusedCargoClaimId.set(params.get('cargo_claim')??'');this.focusedCargoReversalId.set(params.get('cargo_reversal')??'');
       this.focusedBookingId.set(booking);
       if (booking) this.expandedId.set(booking);
       if (this.backendBookingsLoaded) this.loadFocusedBooking();

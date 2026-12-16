@@ -1,0 +1,13 @@
+import {TestBed} from '@angular/core/testing';
+import {ActivatedRoute,convertToParamMap,provideRouter} from '@angular/router';
+import {BehaviorSubject,Subject,of} from 'rxjs';
+import {KycManagementComponent} from './kyc-management.component';
+import {ApiMarketplaceService} from '../../../core/api/api-marketplace.service';
+import {SessionService} from '../../../core/services/session.service';
+describe('Exact KYC review navigation',()=>{
+ const id='12345678-1234-1234-1234-123456789012';let api:any,query:BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+ beforeEach(()=>{query=new BehaviorSubject(convertToParamMap({profile:id}));api=jasmine.createSpyObj('kyc',['listMarketplaceKyc']);api.listMarketplaceKyc.and.returnValue(of([{uuid:id,status:'approved',business_name:'Selected business',document_name:'original.pdf',business_type:'company'}]));TestBed.configureTestingModule({providers:[provideRouter([]),{provide:ApiMarketplaceService,useValue:api},{provide:SessionService,useValue:{canStaffAction:()=>false}},{provide:ActivatedRoute,useValue:{queryParamMap:query}}]});});
+ it('opens the selected approved record without applying the default pending filter',()=>{const f=TestBed.createComponent(KycManagementComponent);f.detectChanges();expect(api.listMarketplaceKyc).toHaveBeenCalledWith(undefined,id);expect(f.nativeElement.querySelectorAll('[data-kyc-profile]').length).toBe(1);expect(f.nativeElement.querySelector('[data-kyc-profile]').getAttribute('data-kyc-profile')).toBe(id);expect(f.nativeElement.querySelector('[data-focused-kyc]')).not.toBeNull();expect(f.nativeElement.querySelector('app-fleet-compliance-review')).toBeNull();});
+ it('rejects invalid links before requesting private profiles',()=>{query.next(convertToParamMap({profile:'invalid'}));const f=TestBed.createComponent(KycManagementComponent);f.detectChanges();expect(api.listMarketplaceKyc).not.toHaveBeenCalled();expect(f.nativeElement.querySelectorAll('[data-kyc-profile]').length).toBe(0);expect(f.nativeElement.textContent).toContain('selected KYC record is unavailable');});
+ it('cancels stale selected-profile reads and returns to the pending queue',()=>{const first=new Subject<any[]>();api.listMarketplaceKyc.and.returnValue(first);const f=TestBed.createComponent(KycManagementComponent);f.detectChanges();expect(first.observed).toBeTrue();api.listMarketplaceKyc.and.returnValue(of([]));query.next(convertToParamMap({}));f.detectChanges();expect(first.observed).toBeFalse();expect(api.listMarketplaceKyc.calls.mostRecent().args).toEqual(['pending',undefined]);expect(f.nativeElement.querySelector('[data-focused-kyc]')).toBeNull();});
+});

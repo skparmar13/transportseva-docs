@@ -6,6 +6,8 @@ describe('Staff capability navigation', () => {
   const access: StaffAccess = { enforced: true, ready: true, role_code: 'OPERATIONS_MANAGER', role_name: 'Operations Manager',
     permissions: ['marketplace.reviews.view', 'admin.audit.view'], routes: ['access', 'notifications', 'reviews', 'audit'], blocked_reason: null };
   afterEach(() => localStorage.clear());
+  it('permits real documents only for current KYC view or Super Admin POD scope',()=>{const a={...access,enforced:false,ready:true,role_code:'KYC_OFFICER',routes:['documents'],permissions:['marketplace.kyc.view']};expect(staffRouteAllowed(a,'documents')).toBeTrue();expect(staffRouteAllowed({...a,role_code:'SUPPORT_AGENT'},'documents')).toBeFalse();expect(staffRouteAllowed({...a,permissions:[]},'documents')).toBeFalse();expect(staffRouteAllowed({...a,role_code:'SUPER_ADMIN',permissions:['marketplace.bookings.view','marketplace.pod.evidence']},'documents')).toBeTrue();expect(staffRouteAllowed(undefined,'documents')).toBeFalse();});
+  it('requires mapped Super Admin booking authority for real trips even when enforcement is off',()=>{const a={...access,enforced:false,ready:true,role_code:'SUPER_ADMIN',routes:['trips'],permissions:['marketplace.bookings.view']};expect(staffRouteAllowed(a,'trips')).toBeTrue();expect(staffRouteAllowed({...a,role_code:'OPERATIONS_MANAGER'},'trips')).toBeFalse();expect(staffRouteAllowed({...a,permissions:[]},'trips')).toBeFalse();expect(staffRouteAllowed(undefined,'trips')).toBeFalse();});
   it('requires the dedicated extra-charge review grant plus independent book/dispute authority',()=>{
     const review={...access,enforced:false,role_code:'SUPER_ADMIN',routes:['extra-receipt-reviews'],permissions:['marketplace.extra_receipts.resolve','marketplace.disputes.resolve','marketplace.bookings.view']};
     expect(staffRouteAllowed(review,'extra-receipt-reviews')).toBeTrue();expect(staffRouteAllowed({...review,permissions:['marketplace.extra_receipts.resolve']},'extra-receipt-reviews')).toBeFalse();expect(staffRouteAllowed({...review,role_code:'FINANCE_MANAGER'},'extra-receipt-reviews')).toBeFalse();expect(staffRouteAllowed(undefined,'extra-receipt-reviews')).toBeFalse();
@@ -70,4 +72,7 @@ describe('Staff capability navigation', () => {
     expect(session.user().roleTag).toBe('Operations Manager');
     expect(session.portal().roleTag).not.toContain('Super Admin');
   });
+
+ it('requires an active independent Super Admin reversal grant even when broad enforcement is disabled',()=>{const v={...access,enforced:false,ready:true,role_code:'SUPER_ADMIN',routes:['cargo-award-reversals'],permissions:['marketplace.cargo.reverse','marketplace.cargo.resolve','marketplace.disputes.resolve','marketplace.bookings.view','marketplace.pod.evidence']};expect(staffRouteAllowed(v,'cargo-award-reversals')).toBeTrue();expect(staffRouteAllowed({...v,permissions:v.permissions.filter(p=>p!=='marketplace.cargo.reverse')},'cargo-award-reversals')).toBeFalse();expect(staffRouteAllowed({...v,role_code:'FINANCE_MANAGER'},'cargo-award-reversals')).toBeFalse();expect(staffRouteAllowed(undefined,'cargo-award-reversals')).toBeFalse();});
+
 });

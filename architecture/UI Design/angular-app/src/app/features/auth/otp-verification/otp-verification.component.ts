@@ -81,10 +81,11 @@ export class OtpVerificationComponent {
     this.apiError.set(''); this.resendMessage.set('');
     this.verifying.set(true);
     if (API_CONFIG.useBackend) {
-      this.apiAuth.verifySignupOtp(this.pending!.phone, this.digits().join(''), this.pending!.role)
+      (this.pending!.role==='driver'?this.apiAuth.verifySignupOtp(this.pending!.phone,this.digits().join(''),'driver',this.pending!.driverInvitationToken):this.apiAuth.verifySignupOtp(this.pending!.phone,this.digits().join(''),this.pending!.role))
         .pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef), finalize(() => this.verifying.set(false))).subscribe({
         next: (data) => {
           this.verified.set(true);
+          if(this.pending?.driverInvitationToken)sessionStorage.setItem('transportseva.driver_invitation_code',this.pending.driverInvitationToken);
           this.session.setBackendUser(data.user);
           sessionStorage.removeItem('transportseva.debug_otp'); this.debugOtp.set(''); clearSignupOtpWait();
           const role = data.user.role === 'customer' ? 'shipper' : data.user.role;
@@ -115,7 +116,7 @@ export class OtpVerificationComponent {
     if (!this.validFlow || this.resending() || this.verifying() || this.verified() || this.cooldown() > 0) return;
     if (API_CONFIG.useBackend) {
       this.resending.set(true); this.apiError.set(''); this.resendMessage.set('');
-      this.apiAuth.requestSignupOtp(this.pending!.phone)
+      (this.pending!.role==='driver'?this.apiAuth.requestSignupOtp(this.pending!.phone,this.pending!.driverInvitationToken):this.apiAuth.requestSignupOtp(this.pending!.phone))
         .pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef), finalize(() => this.resending.set(false))).subscribe({
         next: (data) => {
           rememberSignupOtpWait(this.pending!.phone); this.cooldown.set(signupOtpWait(this.pending!.phone));

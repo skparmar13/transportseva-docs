@@ -20,6 +20,11 @@ export class NotificationNavigationService {
     if(feeStatement&&['admin','shipper','transporter','truck-owner'].includes(role)){const reversal=uuid(data['fee_reversal_uuid']);if(data['fee_reversal_uuid']&&!reversal)return null;return this.router.createUrlTree([base,role==='admin'?'fee-billing':'payments'],{queryParams:{statement:feeStatement,...(reversal?{reversal}:{})}});}
     const extraReceipt=uuid(data['extra_charge_receipt_uuid']);
     if(extraReceipt&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role))return this.router.createUrlTree([base,'extra-receipt-reviews'],{queryParams:{booking:uuid(data['booking_uuid']),receipt:extraReceipt}});
+    const driverTrip=uuid(data['driver_trip_uuid']);if(driverTrip&&role==='driver')return this.router.createUrlTree([base,'trips',driverTrip]);
+    const driverLink=uuid(data['driver_link_uuid']);if(driverLink&&role==='driver')return this.router.createUrlTree([base,'carrier-links'],{queryParams:{link:driverLink}});
+    const linkedDriver=uuid(data['driver_link_driver_uuid']);if(linkedDriver&&['truck-owner','transporter'].includes(role))return this.router.createUrlTree(role==='transporter'?[base,'fleet','drivers',linkedDriver]:[base,'drivers',linkedDriver]);
+    const cargoClaim=uuid(data['cargo_claim_uuid']);
+    if(cargoClaim&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role)){const reversal=uuid(data['cargo_reversal_uuid']);if(data['cargo_reversal_uuid']&&!reversal)return null;return this.router.createUrlTree([base,role==='transporter'?'requests':'bookings'],{queryParams:{booking:uuid(data['booking_uuid']),cargo_claim:cargoClaim,...(reversal?{cargo_reversal:reversal}:{})}});}
     const compensation=uuid(data['compensation_claim_uuid']);
     if(compensation&&uuid(data['booking_uuid'])&&['admin','shipper','transporter','truck-owner'].includes(role)){const report=uuid(data['compensation_report_uuid']);if(data['compensation_report_uuid']&&!report)return null;return this.router.createUrlTree([base,'compensation'],{queryParams:{booking:uuid(data['booking_uuid']),claim:compensation,...(report?{report}:{})}});}
     const load = uuid(data['load_uuid']);

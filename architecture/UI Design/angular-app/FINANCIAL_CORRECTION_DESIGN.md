@@ -2,7 +2,8 @@
 
 Status: direct-freight and compensation receipt-finding corrections are implemented
 and locally verified on 09/12/2026. Extra-charge finding corrections and platform-fee
-reversals also use the accepted two-admin policy. Cargo-award reversals remain next.
+reversals also use the accepted two-admin policy. Cargo-award reversals are locally implemented and verified on 14/12/2026.
+Controlled linked replacement claims are locally implemented and verified on 14/12/2026.
 See BACKEND_DEVELOPMENT_PLAN.md and the dated execution reports.
 
 A final disputed receipt finding may be corrected only through an additive,
@@ -40,3 +41,15 @@ Approved deltas change compensation receipts only; later compensation reports or
 linked corrected-transfer lineages block further implicit changes. Original
 awards and findings remain immutable. Exact claim/report navigation and private
 evidence are covered in the 09/12 compensation execution report.
+
+Cargo-award reversals preserve original decisions and require a different
+admin to approve a full, terminal change in financial effect. Unpaid separate
+awards become reversed obligations; offsets return to unpaid freight. Payment
+reports and later dependent records block changes. Original delivery sources
+remain occupied; no replacement claim or refund is created implicitly.
+
+Explicit replacement claims retain the original reversal and require the latest
+predecessor, exact approved reversal, current fingerprint and fresh evidence.
+A new carrier response and authorised independent admin review precede any new
+award. Dependency checks and booking locks prevent stale or duplicate effects.
+See e2e/CARGO_REPLACEMENT_CLAIMS_RUN_2026-12-14.json.

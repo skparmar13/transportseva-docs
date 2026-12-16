@@ -6,6 +6,10 @@
  * sibling `translations.<lang>.ts` file with the same key set.
  */
 export const EN: Record<string, string> = {
+"nav.carrierLinks": "Carrier links",
+"signup.driverTitle": "Driver account signup",
+"signup.driverSub": "Create your account with a carrier invitation.",
+"signup.driverCode": "Carrier invitation code",
   'nav.contactEnquiries': 'Contact Enquiries',
   'testi.loading': 'Loading customer reviews…',
   'testi.empty': 'No published customer reviews yet.',
@@ -2213,4 +2217,5 @@ export const EN: Record<string, string> = {
   'bookings.tokenStatus.forfeited': 'Forfeited',
   'bookings.tokenStatus.unknown': 'Status unavailable',
   'bookings.operationalEvidenceRestricted': 'Staff operational evidence requires an authorised booking-dispute review. Receipt reviews remain available above.',
+  'nav.cargoAwardReversals':'Cargo Award Reversals',
 };

@@ -6,6 +6,7 @@ import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { ApiMarketplaceService, ApiMarketplaceDriver } from '../../../core/api/api-marketplace.service';
 import { LanguageService } from '../../../core/i18n';
 import { RegisteredDriverDetailsComponent } from './registered-driver-details.component';
+import { ApiDriverLinkService } from '../../../core/api/api-driver-link.service';
 
 describe('RegisteredDriverDetailsComponent', () => {
   const uuid = '12345678-1234-1234-1234-123456789012';
@@ -17,7 +18,7 @@ describe('RegisteredDriverDetailsComponent', () => {
     params = new BehaviorSubject(convertToParamMap({ id: uuid }));
     api = jasmine.createSpyObj('ApiMarketplaceService', ['listMarketplaceDrivers']);
     api.listMarketplaceDrivers.and.returnValue(of([driver]));
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ApiFleetComplianceService, useValue: { get: () => of({ current: null, subject: {}, keys: ['licence'], history: [] }) } }, { provide: ActivatedRoute, useValue: { paramMap: params } }, { provide: ApiMarketplaceService, useValue: api }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), {provide:ApiDriverLinkService,useValue:{list:()=>of({rows:[],page:1,last_page:1})}}, { provide: ApiFleetComplianceService, useValue: { get: () => of({ current: null, subject: {}, keys: ['licence'], history: [] }) } }, { provide: ActivatedRoute, useValue: { paramMap: params } }, { provide: ApiMarketplaceService, useValue: api }] });
     TestBed.inject(LanguageService).setLang('en');
   });
   it('shows only persisted fields, escaped name, zero experience and real assignment', () => {

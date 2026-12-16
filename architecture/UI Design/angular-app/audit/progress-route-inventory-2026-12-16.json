@@ -1,0 +1,361 @@
+{
+  "date": "16/12/2026",
+  "type": "Source wiring inventory; not runtime or production acceptance",
+  "screen_routes": 162,
+  "classification_totals": {
+    "mixed": 6,
+    "browser_local_content": 10,
+    "static_content": 1,
+    "api_connected": 113,
+    "prototype": 13,
+    "deferred_prototype": 19
+  },
+  "by_portal": {
+    "public": {
+      "total": 13,
+      "mixed": 1,
+      "browser_local_content": 8,
+      "static_content": 1,
+      "api_connected": 3
+    },
+    "auth": {
+      "total": 9,
+      "api_connected": 6,
+      "mixed": 2,
+      "prototype": 1
+    },
+    "admin": {
+      "total": 39,
+      "api_connected": 24,
+      "prototype": 6,
+      "deferred_prototype": 6,
+      "mixed": 1,
+      "browser_local_content": 2
+    },
+    "shipper": {
+      "total": 21,
+      "api_connected": 19,
+      "deferred_prototype": 2
+    },
+    "transporter": {
+      "total": 28,
+      "api_connected": 24,
+      "deferred_prototype": 4
+    },
+    "truck-owner": {
+      "total": 26,
+      "api_connected": 22,
+      "deferred_prototype": 4
+    },
+    "driver": {
+      "total": 10,
+      "api_connected": 8,
+      "deferred_prototype": 1,
+      "prototype": 1
+    },
+    "company": {
+      "total": 16,
+      "prototype": 5,
+      "mixed": 2,
+      "api_connected": 7,
+      "deferred_prototype": 2
+    }
+  },
+  "remaining_routes": [
+    {
+      "route": "/",
+      "status": "mixed",
+      "component": "src/app/features/public/home/home.component.ts",
+      "note": "31/10 repair: public reviews use only the moderation-filtered API, with loading/empty/error/retry and no sample/CMS fallback even during SSR. 17/11 recent-load preview adds bounded loading with animation, explicit failure/retry, separate successful-empty/filter-miss states, clear filters and accessible translated controls. Filters apply only to the latest 20 public records; backend mode never replaces a failed load read with prototype data. Marketing statistics/partner names remain static and explicit prototype-mode load behavior is unchanged, so the page remains mixed. See REVIEWS_VEHICLE_DETAILS_2026-10-31.md and HOME_LOAD_PREVIEW_2026-11-17.md for scoped evidence."
+    },
+    {
+      "route": "/about",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/about/about.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/pricing",
+      "status": "static_content",
+      "component": "src/app/features/public/pricing/pricing.component.ts",
+      "note": "Static plan catalogue/marketing. Reconcile with subscriptions disabled in backend configuration before public launch; no real subscription checkout verified."
+    },
+    {
+      "route": "/blog",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/blog/blog.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/blog-post",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/blog-post/blog-post.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/careers",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/careers/careers.component.ts",
+      "note": "Jobs are seeded/localStorage with client-side filters; not a shared server publishing or application-tracking workflow."
+    },
+    {
+      "route": "/help-center",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/help-center/help-center.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/privacy-policy",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/privacy-policy/privacy-policy.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/terms-conditions",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/terms-conditions/terms-conditions.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/refund-policy",
+      "status": "browser_local_content",
+      "component": "src/app/features/public/refund-policy/refund-policy.component.ts",
+      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+    },
+    {
+      "route": "/auth/business-registration",
+      "status": "mixed",
+      "component": "src/app/features/auth/business-registration/business-registration.component.ts",
+      "note": "API company creation caller exists, but route is not the current signup transition and uses pending browser signup fields. Tenant ownership and pending-profile authorization require review; no company creation exercised by this audit."
+    },
+    {
+      "route": "/auth/workspace-selection",
+      "status": "prototype",
+      "component": "src/app/features/auth/workspace-selection/workspace-selection.component.ts",
+      "note": "Workspace catalogue/selection is mock; no persisted organization membership switch. Portal guard independently checks real identity, so selection is not evidence of new access."
+    },
+    {
+      "route": "/auth/profile-setup",
+      "status": "mixed",
+      "component": "src/app/features/auth/profile-setup/profile-setup.component.ts",
+      "note": "Backend route is now a compatibility redirect to the authenticated owning portal Profile page. The standalone optional/skip form is available only in explicitly disconnected prototype mode; no profile-completion skip exists in backend mode."
+    },
+    {
+      "route": "/admin/companies",
+      "status": "prototype",
+      "component": "src/app/features/admin/company-management/company-management.component.ts",
+      "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
+    },
+    {
+      "route": "/admin/customers",
+      "status": "prototype",
+      "component": "src/app/features/admin/customer-management/customer-management.component.ts",
+      "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
+    },
+    {
+      "route": "/admin/transporters",
+      "status": "prototype",
+      "component": "src/app/features/admin/transporter-management/transporter-management.component.ts",
+      "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
+    },
+    {
+      "route": "/admin/drivers",
+      "status": "prototype",
+      "component": "src/app/features/admin/driver-management/driver-management.component.ts",
+      "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
+    },
+    {
+      "route": "/admin/devices",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/device-inventory/device-inventory.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/admin/devices/:id",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/device-details/device-details.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/admin/geofences",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/geofence-management/geofence-management.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/admin/routes",
+      "status": "prototype",
+      "component": "src/app/features/admin/route-management/route-management.component.ts",
+      "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
+    },
+    {
+      "route": "/admin/financials",
+      "status": "deferred_prototype",
+      "component": "src/app/features/wallet/wallet.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/admin/payments",
+      "status": "deferred_prototype",
+      "component": "src/app/features/payments/payments.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/admin/invoices",
+      "status": "deferred_prototype",
+      "component": "src/app/features/payments/payments.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/admin/settings",
+      "status": "mixed",
+      "component": "src/app/features/business-settings/business-settings.component.ts",
+      "note": "Business details remain separate from personal onboarding and Company tenancy. Self-only business API with versioning, real save/reload and linked notifications is embedded in the completed personal Profile page for business roles. Company tenancy/staff/billing remain deferred. See BUSINESS_PROFILE_2026-10-31.md and ACCOUNT_ONBOARDING_2026-10-31.md."
+    },
+    {
+      "route": "/admin/cms",
+      "status": "browser_local_content",
+      "component": "src/app/features/admin/cms-management/cms-management.component.ts",
+      "note": "Client localStorage publishing/admin records, not shared server persistence. Blocked by strict local staff policy; require permissions and tenant/content contracts before enabling."
+    },
+    {
+      "route": "/admin/careers",
+      "status": "browser_local_content",
+      "component": "src/app/features/admin/careers-management/careers-management.component.ts",
+      "note": "Client localStorage publishing/admin records, not shared server persistence. Blocked by strict local staff policy; require permissions and tenant/content contracts before enabling."
+    },
+    {
+      "route": "/admin/api",
+      "status": "prototype",
+      "component": "src/app/features/admin/api-management/api-management.component.ts",
+      "note": "Inline sample records/client mutations, not server administration. Intentionally inaccessible under strict local staff policy; never enable simply by showing navigation."
+    },
+    {
+      "route": "/shipper/geofences",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/geofence-management/geofence-management.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/shipper/financials",
+      "status": "deferred_prototype",
+      "component": "src/app/features/wallet/wallet.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/transporter/devices",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/device-inventory/device-inventory.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/transporter/devices/:id",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/device-details/device-details.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/transporter/geofences",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/geofence-management/geofence-management.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/transporter/financials",
+      "status": "deferred_prototype",
+      "component": "src/app/features/wallet/wallet.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/truck-owner/devices",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/device-inventory/device-inventory.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/truck-owner/devices/:id",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/device-details/device-details.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/truck-owner/geofences",
+      "status": "deferred_prototype",
+      "component": "src/app/features/gps/geofence-management/geofence-management.component.ts",
+      "note": "Prototype GPS/device/geofence stores. Real GPS excluded by user; no live coordinates, device commands or location submission exercised."
+    },
+    {
+      "route": "/truck-owner/financials",
+      "status": "deferred_prototype",
+      "component": "src/app/features/wallet/wallet.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/driver/financials",
+      "status": "deferred_prototype",
+      "component": "src/app/features/wallet/wallet.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/driver/documents",
+      "status": "prototype",
+      "component": "src/app/features/documents/documents.component.ts",
+      "note": "Company and Driver legacy document screens still use sample data. Admin now selects the private real KYC/POD hub; account portals retain their private document hubs."
+    },
+    {
+      "route": "/company/dashboard",
+      "status": "prototype",
+      "component": "src/app/features/company/dashboard/company-dashboard.component.ts",
+      "note": "Company, fleet, branch, staff and trip counts use mock stores. Backend UserType has no company role; company portal identity/workspace model is unresolved."
+    },
+    {
+      "route": "/company/staff",
+      "status": "mixed",
+      "component": "src/app/features/business-settings/business-settings.component.ts",
+      "note": "Business details remain separate from personal onboarding and Company tenancy. Self-only business API with versioning, real save/reload and linked notifications is embedded in the completed personal Profile page for business roles. Company tenancy/staff/billing remain deferred. See BUSINESS_PROFILE_2026-10-31.md and ACCOUNT_ONBOARDING_2026-10-31.md."
+    },
+    {
+      "route": "/company/trips",
+      "status": "prototype",
+      "component": "src/app/features/trips/trip-list/trip-list.component.ts",
+      "note": "Company legacy Trips still uses sample trips. Driver now selects real consent-scoped operational Trips, Details, History and POD status. Admin, Shipper, Truck Owner and Transporter retain real role-scoped projections. See DRIVER_TRIPS_RUN_2026-12-16.json."
+    },
+    {
+      "route": "/company/trips/:id",
+      "status": "prototype",
+      "component": "src/app/features/trips/trip-details/trip-details.component.ts",
+      "note": "Company legacy Trips still uses sample trips. Driver now selects real consent-scoped operational Trips, Details, History and POD status. Admin, Shipper, Truck Owner and Transporter retain real role-scoped projections. See DRIVER_TRIPS_RUN_2026-12-16.json."
+    },
+    {
+      "route": "/company/financials",
+      "status": "deferred_prototype",
+      "component": "src/app/features/wallet/wallet.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/company/payments",
+      "status": "deferred_prototype",
+      "component": "src/app/features/payments/payments.component.ts",
+      "note": "Standalone ledger/payment/invoice screens read sample data. Real payment work deferred by user; no real charging/refund/payout attempted or claimed."
+    },
+    {
+      "route": "/company/reports",
+      "status": "prototype",
+      "component": "src/app/features/reports/reports.component.ts",
+      "note": "Company legacy report tables/KPIs/CSV still use prototype datasets. Admin, Shipper, Truck Owner and Transporter now select separate real operational reports."
+    },
+    {
+      "route": "/company/documents",
+      "status": "prototype",
+      "component": "src/app/features/documents/documents.component.ts",
+      "note": "Company and Driver legacy document screens still use sample data. Admin now selects the private real KYC/POD hub; account portals retain their private document hubs."
+    },
+    {
+      "route": "/company/profile",
+      "status": "mixed",
+      "component": "src/app/features/business-settings/business-settings.component.ts",
+      "note": "Business details remain separate from personal onboarding and Company tenancy. Self-only business API with versioning, real save/reload and linked notifications is embedded in the completed personal Profile page for business roles. Company tenancy/staff/billing remain deferred. See BUSINESS_PROFILE_2026-10-31.md and ACCOUNT_ONBOARDING_2026-10-31.md."
+    }
+  ],
+  "driver_dashboard": "Redirects to real Driver Trips; legacy sample implementation is inactive"
+}

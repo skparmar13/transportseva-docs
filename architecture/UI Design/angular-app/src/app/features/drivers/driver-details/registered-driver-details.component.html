@@ -24,9 +24,10 @@
     <div class="card-body">
       <p data-driver-assignment>{{ d.assigned_vehicle_reg_number || (d.is_busy ? text('Allocated to an active booking; vehicle not recorded.', 'सक्रिय बुकिंग को आवंटित; वाहन दर्ज नहीं है।') : text('No active booking assignment.', 'कोई सक्रिय बुकिंग आवंटन नहीं है।')) }}</p>
       <p class="desc">{{ text('Driver and vehicle assignments are managed within the booking.', 'ड्राइवर और वाहन का आवंटन बुकिंग में प्रबंधित होता है।') }}</p>
-      <a class="btn btn-outline" [routerLink]="[session.portal().basePath, 'bookings']">{{ text('View Bookings', 'बुकिंग देखें') }}</a>
+      <a class="btn btn-outline" [routerLink]="[session.portal().basePath, session.role()==='transporter'?'requests':'bookings']">{{ text('View Bookings', 'बुकिंग देखें') }}</a>
     </div>
   </section>
+  <app-driver-carrier-links [driverUuid]="d.uuid" />
   <app-asset-compliance kind="driver" [assetUuid]="d.uuid" />
 } @else {
   <div class="card card-body" [attr.role]="state().status === 'error' ? 'alert' : 'status'">
