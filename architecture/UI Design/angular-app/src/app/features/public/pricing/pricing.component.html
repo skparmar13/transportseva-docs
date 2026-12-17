@@ -2,7 +2,7 @@
   <div class="container">
     <span class="eyebrow">{{ 'pricing.eyebrow' | t }}</span>
     <h1>{{ 'pricing.title' | t }}</h1>
-    <p>{{ 'pricing.desc' | t }}</p>
+    <p>{{ 'pricing.model.intro' | t }}</p>
     <div class="breadcrumb"><a routerLink="/">{{ 'breadcrumb.home' | t }}</a><span class="sep">/</span><span class="current">{{ 'pricing.breadcrumb' | t }}</span></div>
   </div>
 </section>
@@ -11,60 +11,22 @@
   <div class="container">
     <div class="pricing-grid">
       <div class="pricing-card highlighted">
-        <span class="pricing-badge">V1 marketplace model</span>
-        <h3>Free signup for every role</h3>
-        <p class="pricing-tagline">No monthly subscription or membership plan.</p>
+        <span class="pricing-badge">{{ 'pricing.model.badge' | t }}</span>
+        <h3>{{ 'pricing.model.title' | t }}</h3>
+        <p class="pricing-tagline">{{ 'pricing.model.description' | t }}</p>
         <div class="pricing-price"><span class="amount">₹0</span></div>
-        <div class="pricing-note">No recurring platform charge</div>
+        <div class="pricing-note">{{ 'pricing.model.recurring' | t }}</div>
         <ul class="pricing-features">
-          <li><app-icon name="i-check" class="icon" [size]="16" /><span>Post loads, apply and manage bookings</span></li>
-          <li><app-icon name="i-check" class="icon" [size]="16" /><span>TransportSeva earns only on successful bookings</span></li>
-          <li><app-icon name="i-check" class="icon" [size]="16" /><span>Optional AIS-140 device and connectivity services are charged separately</span></li>
+          <li><app-icon name="i-check" class="icon" [size]="16" /><span>{{ 'pricing.model.bookings' | t }}</span></li>
+          <li><app-icon name="i-check" class="icon" [size]="16" /><span>{{ 'pricing.model.fees' | t }}</span></li>
         </ul>
-        <a routerLink="/auth/signup" class="btn btn-primary">Create free account</a>
+        <a routerLink="/auth/signup" class="btn btn-primary">{{ 'pricing.model.signup' | t }}</a>
       </div>
     </div>
 
     <p class="pricing-commission-note">
-      <app-icon name="i-info" [size]="14" /> {{ 'pricing.commissionNote' | t }}
+      <app-icon name="i-info" [size]="14" /> {{ 'pricing.model.note' | t }}
     </p>
-  </div>
-</section>
-
-<section class="pg-section muted">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">{{ 'pricing.earning.eyebrow' | t }}</span>
-      <h2>{{ 'pricing.earning.title' | t }}</h2>
-      <p>{{ 'pricing.earning.desc' | t }}</p>
-    </div>
-    <div class="earning-grid">
-      @for (layer of earningLayers(); track layer.titleKey) {
-        <div class="earning-card">
-          <div class="icon-box"><app-icon [name]="layer.icon" /></div>
-          <h4>{{ layer.titleKey | t }}</h4>
-          <p>{{ layer.descKey | t }}</p>
-        </div>
-      }
-    </div>
-  </div>
-</section>
-
-<section class="pg-section">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">{{ 'pricing.faq.eyebrow' | t }}</span>
-      <h2>{{ 'pricing.faq.title' | t }}</h2>
-      <p>{{ 'pricing.faq.desc' | t }}</p>
-    </div>
-    <div class="faq-list">
-      @for (faq of faqs(); track faq.qKey) {
-        <details class="faq-item" [attr.open]="faq.open ? true : null">
-          <summary><span>{{ faq.qKey | t }}</span><span class="faq-plus"><app-icon name="i-plus" [size]="13" /></span></summary>
-          <div class="faq-answer">{{ faq.aKey | t }}</div>
-        </details>
-      }
-    </div>
   </div>
 </section>
 
@@ -73,10 +35,10 @@
     <div class="cta">
       <div>
         <h2>{{ 'cta.title' | t }}</h2>
-        <p>{{ 'cta.desc' | t }}</p>
+        <p>{{ 'market.intro' | t }}</p>
       </div>
       <div class="cta-actions">
-        <a routerLink="/auth/signup" [queryParams]="{ plan: 'starter' }" class="btn btn-white">{{ 'cta.getStartedFree' | t }}</a>
+        <a routerLink="/auth/signup" class="btn btn-white">{{ 'cta.getStartedFree' | t }}</a>
         <a routerLink="/contact" class="btn btn-outline-light">{{ 'cta.talkToSales' | t }}</a>
       </div>
     </div>

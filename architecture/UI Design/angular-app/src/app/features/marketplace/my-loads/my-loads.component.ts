@@ -64,6 +64,14 @@ export class MyLoadsComponent {
     return 'status.' + s.charAt(0).toLowerCase() + s.slice(1).replace(/\s+/g, '');
   }
 
+  protected readonly editable = computed(() => new Set(this.backendLoads()
+    .filter(item => item.viewer_is_owner && item.status === 'open' && item.applications_count === 0)
+    .map(item => item.uuid)));
+
+  protected editLoad(id: string): void {
+    this.router.navigate([this.session.portal().basePath, 'my-loads', id, 'edit']);
+  }
+
   protected viewLoad(loadId: string): void {
     this.router.navigate([this.session.portal().basePath, 'load-board', loadId]);
   }

@@ -410,9 +410,13 @@ test('load identity stays canonical when caller supplies a different permitted p
   for (const j of Object.values(state.journeys)) {
     const owner = actor(j.owner); await login(page, owner);
     const data = { pickup_city: j.load.pickup_city, drop_city: j.load.drop_city, material: j.load.material, weight_tons: Number(j.load.weight_tons), vehicle_type: j.load.vehicle_type, budget: Number(j.load.budget), posted_by_role: owner.role === 'shipper' ? 'transporter' : 'shipper' };
-    j.load = await api(page, `loads/${j.load.uuid}`, 'PUT', data); expect(j.load.posted_by_role).toBe(owner.role); expect(j.load.posted_by_name).toBe(owner.name); await save();
+    const path = `loads/${j.load.uuid}`;
+    await api(page, path, 'PUT', data, 409);
+    const retained = await api(page, path);
+    expect(retained.posted_by_role).toBe(owner.role);
+    expect(retained.posted_by_name).toBe(owner.name);
   }
-  state.checks.canonicalPosterIdentity = 'Passed; only new QA loads updated, shipment terms unchanged'; await save();
+  state.checks.canonicalPosterIdentity = 'Passed. Booked loads rejected edits and retained poster identity.'; await save();
 });
 
 async function focusedBooking(page: Page, key: string): Promise<Journey> {

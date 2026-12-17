@@ -1,1 +1,4 @@
-/* Uses global public classes from src/styles/_public.scss */
+:host .pricing-grid {
+  grid-template-columns: minmax(0, 36rem);
+  justify-content: center;
+}

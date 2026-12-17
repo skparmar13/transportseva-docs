@@ -364,8 +364,9 @@ charge reports or linked corrections block the change.
 | 3 | Staging and release acceptance | Provision approved infrastructure, supervise queues/scheduler, configure private storage and monitoring, restore DB plus files/keys in isolation, and execute security, performance and complete role/route acceptance on staging. Review non-local staff grants and lockout recovery before enforcement. See the [staging/restore plan](deployment/STAGING_AND_RESTORE_PLAN.md). |
 | Deferred by owner | Real external-service activation | Actual SMS/email delivery, live token/payment-provider execution and physical AIS-140 moving-device validation require providers/infrastructure and authorised real tests. They remain deferred; controlled local tests do not establish production delivery, transfers or real GPS operation. |
 
-Recommended next development task: Driver Documents using authorised own records,
-while retaining carrier KYC and original booking POD restrictions.
+17/12 update: Driver Documents is complete for masked licence metadata.
+Follow the marketplace-first order in [the handoff](PROGRESS_AND_NEXT_STEPS.md).
+Next is Phase 1.4, owner cancellation of unbooked loads.
 
 ## Earlier phased architecture plan
 

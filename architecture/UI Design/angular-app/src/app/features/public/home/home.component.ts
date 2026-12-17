@@ -72,9 +72,8 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.update({
-      title: "TransportSeva | India's Trusted Transport & Logistics Platform",
-      description:
-        'Book, track and manage shipments in real-time with TransportSeva — connecting shippers, transporters, truck owners and drivers on one platform across India.',
+      title: 'TransportSeva | Freight Marketplace',
+      description: 'Post loads, compare offers, manage bookings and review proof of delivery.',
       url: '/',
     });
     this.seo.setJsonLd('org-jsonld', {
@@ -86,35 +85,12 @@ export class HomeComponent implements OnInit {
     });
   }
 
-  protected readonly stats = signal([
-    { icon: 'i-users', value: '10,000+', labelKey: 'stats.happyCustomers' },
-    { icon: 'i-truck', value: '50,000+', labelKey: 'stats.shipmentsDelivered' },
-    { icon: 'i-users', value: '500+', labelKey: 'stats.transportPartners' },
-    { icon: 'i-map', value: '20+', labelKey: 'stats.statesCovered' },
-    { icon: 'i-percent', value: '99.5%', labelKey: 'stats.onTimeDelivery' },
-  ]);
-  protected readonly services = signal([
-    { icon: 'i-truck', titleKey: 'services.fullTruckLoad.title', descKey: 'services.fullTruckLoad.desc' },
-    { icon: 'i-box', titleKey: 'services.partLoad.title', descKey: 'services.partLoad.desc' },
-    { icon: 'i-send', titleKey: 'services.parcelDelivery.title', descKey: 'services.parcelDelivery.desc' },
-    { icon: 'i-home', titleKey: 'services.warehousing.title', descKey: 'services.warehousing.desc' },
-    { icon: 'i-globe', titleKey: 'services.freightForwarding.title', descKey: 'services.freightForwarding.desc' },
-    { icon: 'i-truck2', titleKey: 'services.fleetManagement.title', descKey: 'services.fleetManagement.desc' },
-    { icon: 'i-pin', titleKey: 'services.gpsTracking.title', descKey: 'services.gpsTracking.desc' },
-    { icon: 'i-shield', titleKey: 'services.insurance.title', descKey: 'services.insurance.desc' },
-  ]);
-  protected readonly whyItems = signal(['why.item1', 'why.item2', 'why.item3', 'why.item4', 'why.item5', 'why.item6', 'why.item7', 'why.item8']);
-  protected readonly steps = signal([
-    { number: '1', titleKey: 'how.step1.title', descKey: 'how.step1.desc' },
-    { number: '2', titleKey: 'how.step2.title', descKey: 'how.step2.desc' },
-    { number: '3', titleKey: 'how.step3.title', descKey: 'how.step3.desc' },
-    { number: '4', titleKey: 'how.step4.title', descKey: 'how.step4.desc' },
-    { number: '5', titleKey: 'how.step5.title', descKey: 'how.step5.desc' },
-    { number: '6', titleKey: 'how.step6.title', descKey: 'how.step6.desc' },
-    { number: '7', titleKey: 'how.step7.title', descKey: 'how.step7.desc' },
-    { number: '8', titleKey: 'how.step8.title', descKey: 'how.step8.desc' },
-  ]);
-  protected readonly mobileItems = signal(['mobile.item1', 'mobile.item2', 'mobile.item3', 'mobile.item4', 'mobile.item5']);
+  protected readonly services = [
+    { icon: 'i-box', key: 'post' },
+    { icon: 'i-truck', key: 'offer' },
+    { icon: 'i-route', key: 'trip' },
+    { icon: 'i-doc', key: 'proof' },
+  ];
   // Public API is moderation-filtered. Never substitute local CMS/sample reviews,
   // including while loading, on failure, in prototype mode or during SSR.
   protected readonly testimonials = computed(() => this.reviewFeed().reviews
@@ -134,7 +110,6 @@ export class HomeComponent implements OnInit {
     this.destinationQuery.set('');
     this.vehicleTypeFilter.set('All');
   }
-  protected readonly partners = signal(['TATA MOTORS', 'ASHOK LEYLAND', 'mahindra', 'Castrol', 'FASTag', 'ICICI Lombard']);
 
   protected setPreviewLimit(value: string): void { this.previewLimit.set(Number(value) === 20 ? 20 : 10); }
   protected loadBudget(load: Load): string { return load.budget; }

@@ -1,7 +1,14 @@
-<h1>{{ 'postLoad.title' | t }}</h1>
-<p class="desc">{{ 'postLoad.desc' | t }}</p>
+<h1>{{ (editing ? 'loadEdit.title' : 'postLoad.title') | t }} {{ original()?.load_id }}</h1>
+<p class="desc">{{ (editing ? 'loadEdit.hint' : 'postLoad.desc') | t }}</p>
 
-@if (submitted()) {
+@if (editing && (locked() || !original())) {
+  @if (locked()) {
+    <p role="alert">{{ 'loadEdit.unavailable' | t }}</p>
+    <button class="btn btn-outline" type="button" (click)="goToMyLoads()">{{ 'postLoad.success.viewMyLoads' | t }}</button>
+  } @else {
+    <p role="status">{{ 'loadEdit.loading' | t }}</p>
+  }
+} @else if (submitted()) {
   <div class="card">
     <div class="card-body" style="text-align:center;padding:48px 22px;">
       <div class="kpi-icon" style="width:56px;height:56px;margin:0 auto 18px;">
@@ -94,8 +101,11 @@
           @if (errorFor('notes')) { <p class="field-error">{{ errorFor('notes') }}</p> }
         </div>
 
+        @if (editing) {
+          <button type="button" class="btn btn-outline" [disabled]="submitting()" (click)="goToMyLoads()">{{ 'common.cancel' | t }}</button>
+        }
         <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting() || !formValid()">
-          <span>{{ submitting() ? ('postLoad.submitting' | t) : ('postLoad.submit' | t) }}</span>
+          <span>{{ (editing ? (submitting() ? 'loadEdit.saving' : 'common.saveChanges') : (submitting() ? 'postLoad.submitting' : 'postLoad.submit')) | t }}</span>
           @if (!submitting()) {
             <app-icon name="i-arrow-right" [size]="18" />
           }

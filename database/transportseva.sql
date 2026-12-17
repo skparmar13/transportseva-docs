@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 16, 2026 at 04:11 PM
+-- Generation Time: Dec 17, 2026 at 03:58 PM
 -- Server version: 10.11.16-MariaDB-log
 -- PHP Version: 8.3.3
 
@@ -2318,7 +2318,9 @@ INSERT INTO `access_tokens` (`id`, `user_uuid`, `token`, `expires_at`, `revoked`
 (2266, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', 'cde2ce51aae66fbb6fd9ed22becec75a28ba76313b453e33b85574d218639b93', '2026-12-16 10:32:56', 0, '2026-12-16 10:17:56', '2026-12-16 10:17:56'),
 (2267, '930b2193-248d-425c-91b0-69d30348bd45', '5f3561a9ac679a474bfd050e2e4973aa0520e2ac33d72f62a9a55f1bdef59a4e', '2026-12-16 10:33:05', 0, '2026-12-16 10:18:05', '2026-12-16 10:18:05'),
 (2268, 'ad71cfd6-a142-46d2-b9b2-18a51d016928', '59a4006bebd95f7fc7484d8eee55f973752b5b1643b007b21cde4d13ce60b361', '2026-12-16 10:33:14', 0, '2026-12-16 10:18:14', '2026-12-16 10:18:14'),
-(2269, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', '90c8ee61ace91fdf59e0d9b245be147dc72c236f65a48bfedef8e602477fdffd', '2026-12-16 10:33:25', 0, '2026-12-16 10:18:25', '2026-12-16 10:18:25');
+(2269, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', '90c8ee61ace91fdf59e0d9b245be147dc72c236f65a48bfedef8e602477fdffd', '2026-12-16 10:33:25', 0, '2026-12-16 10:18:25', '2026-12-16 10:18:25'),
+(2270, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', 'efe3a39d38954d810cb1736fa7c141884b6f42f7a43d72bb1c4306a7bb04dcae', '2026-12-17 10:18:29', 0, '2026-12-17 10:03:29', '2026-12-17 10:03:29'),
+(2271, '930b2193-248d-425c-91b0-69d30348bd45', '468f24cb9eef17fe8145fac8e3f408c2a0f98bb1b56fb531d8c78d4871c7a2ae', '2026-12-17 10:18:34', 0, '2026-12-17 10:03:34', '2026-12-17 10:03:34');
 
 -- --------------------------------------------------------
 
@@ -11294,7 +11296,9 @@ INSERT INTO `refresh_tokens` (`id`, `user_uuid`, `token`, `expires_at`, `revoked
 (2266, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', '5fc3dd65dc6fc3bd40880db98ec5d146d3bb991171978a8b2cc96bb076e28a92', '2026-12-23 10:17:56', 0, '2026-12-16 10:17:56', '2026-12-16 10:17:56'),
 (2267, '930b2193-248d-425c-91b0-69d30348bd45', '31634bab3533b78e59de70b2c75a98afec5da73f95e9d3987dc246184968ca82', '2026-12-23 10:18:05', 0, '2026-12-16 10:18:05', '2026-12-16 10:18:05'),
 (2268, 'ad71cfd6-a142-46d2-b9b2-18a51d016928', '09fb84a68a5f22b9a0ea513f99e59d36f17ff548c05ca6d20c1e04faf3bc6af3', '2026-12-23 10:18:14', 0, '2026-12-16 10:18:14', '2026-12-16 10:18:14'),
-(2269, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', '0e735817750fa40c428d1ba982e77f34c42b7f40bc9260334b3223a9ff1e567b', '2026-12-23 10:18:25', 0, '2026-12-16 10:18:25', '2026-12-16 10:18:25');
+(2269, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', '0e735817750fa40c428d1ba982e77f34c42b7f40bc9260334b3223a9ff1e567b', '2026-12-23 10:18:25', 0, '2026-12-16 10:18:25', '2026-12-16 10:18:25'),
+(2270, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', '3e5cea7924777a1fdb174e434817c4f1d10cd01f2f8819d9a51ecbe36b6438f2', '2026-12-24 10:03:29', 0, '2026-12-17 10:03:29', '2026-12-17 10:03:29'),
+(2271, '930b2193-248d-425c-91b0-69d30348bd45', '4400da83b665da415d8698aa1a5a82ea6f6b73fa2096ded9eec705898fc75c8c', '2026-12-24 10:03:34', 0, '2026-12-17 10:03:34', '2026-12-17 10:03:34');
 
 -- --------------------------------------------------------
 
@@ -12232,8 +12236,8 @@ INSERT INTO `users` (`id`, `uuid`, `email`, `first_name`, `last_name`, `phone`, 
 (112, 'ad71cfd6-a142-46d2-b9b2-18a51d016928', 'qa-full-20261122-01-oa@transportseva.test', 'QA', 'Full truck-owner oa', '+917911220104', 'truck-owner', '$2y$12$Sgncbq/0h.LNPaRCeDquTuB/ksvbbIUqyP/TwWOafHuKxPyxT63l.', NULL, NULL, 'active', 1, '2026-12-16 10:18:14', '2026-11-22 10:37:37', '2026-12-16 10:18:14', NULL, NULL, NULL, '2026-11-22 10:37:40', '2026-11-22 10:37:41'),
 (113, 'a4e7ed91-d333-441a-bba3-333cd91bc3a1', 'qa-full-20261122-01-ob@transportseva.test', 'QA', 'Full truck-owner ob', '+917911220105', 'truck-owner', '$2y$12$hSHV3f881UYIkTeWM4SnqeiBdq7WOKMdss8e0OPoPQvbLhuWcC5xa', NULL, NULL, 'active', 1, '2026-12-14 10:21:24', '2026-11-22 10:37:57', '2026-12-14 10:21:24', NULL, NULL, NULL, '2026-11-22 10:37:59', '2026-11-22 10:38:01'),
 (114, '0730def2-d5b9-4958-956f-414dead41269', 'qa-second-review-20261206@transportseva.test', 'QA Second', 'Financial Reviewer', NULL, 'admin', '$2y$12$oDPq1Cbpy3Odsxs3K7WIT.hlfhutSl4d1smsrGzcPbukwJlpSm4Ya', NULL, NULL, 'active', 1, '2026-12-13 23:24:38', '2026-12-06 05:41:08', '2026-12-13 23:24:38', NULL, NULL, NULL, NULL, NULL),
-(115, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', 'qa-driver-trips-35554221-0@transportseva.test', 'QA', 'Driver Trips Primary 35554221', '+917835554221', 'driver', '$2y$12$3ZRCK0HY.S84C0g9pcIoaePLw.0MMfQjgjv0ploTlvzsm1jzofWcC', NULL, NULL, 'active', 1, '2026-12-16 10:18:25', '2026-12-16 10:10:03', '2026-12-16 10:18:25', NULL, NULL, NULL, '2026-12-16 10:10:08', '2026-12-16 10:10:10'),
-(116, '930b2193-248d-425c-91b0-69d30348bd45', 'qa-driver-trips-35554221-1@transportseva.test', 'QA', 'Driver Trips Adoption 35554221', '+917835554222', 'driver', '$2y$12$uEONOJj1aWngtDMYAnPtIOLkYnYS/32msCNkzy1spN5VhaSexrgJi', NULL, NULL, 'active', 1, '2026-12-16 10:18:05', '2026-12-16 10:10:18', '2026-12-16 10:18:05', NULL, NULL, NULL, '2026-12-16 10:10:22', '2026-12-16 10:10:25');
+(115, 'e3666ffe-41d3-440a-9332-97b8b16a33ec', 'qa-driver-trips-35554221-0@transportseva.test', 'QA', 'Driver Trips Primary 35554221', '+917835554221', 'driver', '$2y$12$3ZRCK0HY.S84C0g9pcIoaePLw.0MMfQjgjv0ploTlvzsm1jzofWcC', NULL, NULL, 'active', 1, '2026-12-17 10:03:29', '2026-12-16 10:10:03', '2026-12-17 10:03:29', NULL, NULL, NULL, '2026-12-16 10:10:08', '2026-12-16 10:10:10'),
+(116, '930b2193-248d-425c-91b0-69d30348bd45', 'qa-driver-trips-35554221-1@transportseva.test', 'QA', 'Driver Trips Adoption 35554221', '+917835554222', 'driver', '$2y$12$uEONOJj1aWngtDMYAnPtIOLkYnYS/32msCNkzy1spN5VhaSexrgJi', NULL, NULL, 'active', 1, '2026-12-17 10:03:34', '2026-12-16 10:10:18', '2026-12-17 10:03:34', NULL, NULL, NULL, '2026-12-16 10:10:22', '2026-12-16 10:10:25');
 
 -- --------------------------------------------------------
 
@@ -15860,7 +15864,7 @@ ALTER TABLE `wallet_transactions`
 -- AUTO_INCREMENT for table `access_tokens`
 --
 ALTER TABLE `access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2270;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2272;
 
 --
 -- AUTO_INCREMENT for table `activity_log`
@@ -16334,7 +16338,7 @@ ALTER TABLE `receipts`
 -- AUTO_INCREMENT for table `refresh_tokens`
 --
 ALTER TABLE `refresh_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2270;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2272;
 
 --
 -- AUTO_INCREMENT for table `registration_otps`

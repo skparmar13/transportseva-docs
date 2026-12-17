@@ -40,7 +40,7 @@
           <a routerLink="/" class="footer-logo">
             <img src="images/logo-white.png" alt="TransportSeva" class="footer-logo-img">
           </a>
-          <p>Your trusted partner for all your transport and logistics needs across India.</p>
+          <p>{{ 'market.intro' | t }}</p>
           <div class="social-row">
             <span class="social-placeholder" role="img" aria-label="Facebook"><app-icon name="i-facebook" [size]="15" /></span>
             <span class="social-placeholder" role="img" aria-label="Twitter"><app-icon name="i-twitter" [size]="15" /></span>
@@ -53,11 +53,9 @@
         <div class="footer-col">
           <h4>{{ 'services.title' | t }}</h4>
           <ul>
-            <li><a routerLink="/" fragment="services">{{ 'services.fullTruckLoad.title' | t }}</a></li>
-            <li><a routerLink="/" fragment="services">{{ 'services.partLoad.title' | t }}</a></li>
-            <li><a routerLink="/" fragment="services">{{ 'services.parcelDelivery.title' | t }}</a></li>
-            <li><a routerLink="/" fragment="services">{{ 'services.warehousing.title' | t }}</a></li>
-            <li><a routerLink="/" fragment="services">{{ 'services.freightForwarding.title' | t }}</a></li>
+            <li><a routerLink="/" fragment="current-loads">{{ 'market.browse' | t }}</a></li>
+            <li><a routerLink="/" fragment="services">{{ 'market.badge' | t }}</a></li>
+            <li><a routerLink="/pricing">{{ 'pricing.model.badge' | t }}</a></li>
           </ul>
         </div>
 

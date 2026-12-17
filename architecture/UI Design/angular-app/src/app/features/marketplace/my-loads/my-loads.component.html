@@ -54,7 +54,12 @@
             <td>{{ load.budget }}</td>
             <td>{{ load.applicationsCount }}</td>
             <td><span class="status-pill" [class]="statusClass[load.status]">{{ statusKey(load.status) | t }}</span></td>
-            <td><button type="button" class="btn btn-outline btn-sm" (click)="viewLoad(load.id)">{{ 'myLoads.view' | t }}</button></td>
+            <td>
+              <button type="button" class="btn btn-outline btn-sm" (click)="viewLoad(load.id)">{{ 'myLoads.view' | t }}</button>
+              @if (backend && editable().has(load.id)) {
+                <button type="button" class="btn btn-outline btn-sm" (click)="editLoad(load.id)">{{ 'common.edit' | t }}</button>
+              }
+            </td>
           </tr>
         }
       </tbody>

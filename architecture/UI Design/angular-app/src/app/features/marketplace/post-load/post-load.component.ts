@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { of, switchMap, timeout, catchError } from 'rxjs';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { MarketplaceMockService } from '../../../core/services/marketplace-mock.service';
 import { SessionService } from '../../../core/services/session.service';
@@ -9,7 +11,7 @@ import { TranslatePipe } from '../../../core/i18n';
 import { GeoLocation } from '../../../core/models/location.model';
 import { LocationPickerComponent } from '../../../shared/components/location-picker/location-picker.component';
 import { API_CONFIG } from '../../../core/api/api-config';
-import { ApiMarketplaceService } from '../../../core/api/api-marketplace.service';
+import { ApiLoad, ApiMarketplaceService } from '../../../core/api/api-marketplace.service';
 import { DatePickerComponent } from '../../../shared/components/date-picker/date-picker.component';
 import { formatLoadReference } from '../../../core/utils/load-reference';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/api/api-error';
@@ -56,7 +58,44 @@ export class PostLoadComponent {
   protected readonly fieldErrors = signal<Record<string, string>>({});
   protected readonly formValid = computed(() => !!this.pickupCity().trim() && !!this.dropCity().trim() && !!this.material().trim() && this.isValidAmount(this.weightTons()) && this.isValidAmount(this.budget()));
 
+  protected readonly editing = inject(ActivatedRoute).snapshot.paramMap.has('id');
+  protected readonly original = signal<ApiLoad | null>(null);
+  protected readonly locked = signal(false);
+
+  constructor() {
+    const route = inject(ActivatedRoute);
+    if (!this.editing) return;
+    route.paramMap.pipe(switchMap(params => {
+      this.original.set(null);
+      this.locked.set(false);
+      this.pickupLocation.set(null);
+      this.dropLocation.set(null);
+      this.fieldErrors.set({});
+      this.submissionError.set('');
+      const id = params.get('id') ?? '';
+      if (!API_CONFIG.useBackend || !/^[a-f0-9-]{36}$/i.test(id)) return of(null);
+      return this.apiMarketplace.getLoad(id).pipe(timeout(30000), catchError(() => of(null)));
+    }), takeUntilDestroyed()).subscribe(load => {
+      if (!load?.viewer_is_owner || load.status !== 'open' || load.applications_count !== 0) {
+        this.locked.set(true);
+        return;
+      }
+      this.original.set(load);
+      this.pickupCity.set(load.pickup_city);
+      this.dropCity.set(load.drop_city);
+      this.material.set(load.material ?? '');
+      this.weightTons.set(Number(load.weight_tons));
+      this.budget.set(Number(load.budget));
+      this.vehicleType.set(load.vehicle_type as VehicleType);
+      this.pickupDate.set(load.pickup_date ?? '');
+      this.notes.set(load.notes ?? '');
+      this.onBehalfOfCustomer.set(load.on_behalf_of_customer ?? '');
+    });
+  }
+
   protected submit(): void {
+    const original = this.original();
+    if (this.submitting() || (this.editing && (!original || this.locked()))) return;
     this.submissionError.set('');
     this.fieldErrors.set({});
     const budget = this.budget();
@@ -73,11 +112,11 @@ export class PostLoadComponent {
     if (Object.keys(errors).length) { this.fieldErrors.set(errors); return; }
     this.submitting.set(true);
     if (API_CONFIG.useBackend) {
-      this.apiMarketplace.createLoad({
+      const payload = {
         pickup_city: this.pickupLocation()?.city ?? this.pickupCity().trim(),
         drop_city: this.dropLocation()?.city ?? this.dropCity().trim(),
-        pickup_address: this.pickupLocation()?.label ?? this.pickupCity().trim(),
-        drop_address: this.dropLocation()?.label ?? this.dropCity().trim(),
+        pickup_address: this.pickupLocation()?.label ?? (original?.pickup_city === this.pickupCity().trim() ? original.pickup_address : this.pickupCity().trim()),
+        drop_address: this.dropLocation()?.label ?? (original?.drop_city === this.dropCity().trim() ? original.drop_address : this.dropCity().trim()),
         material: this.material().trim(),
         weight_tons: weight ?? 0,
         vehicle_type: this.vehicleType(),
@@ -85,14 +124,23 @@ export class PostLoadComponent {
         budget: budget ?? 0,
         notes: this.notes().trim() || null,
         on_behalf_of_customer: this.isTransporter() ? this.onBehalfOfCustomer().trim() || null : null,
-      }).subscribe({
+      };
+      const request = original ? this.apiMarketplace.updateLoad(original.uuid, payload) : this.apiMarketplace.createLoad(payload);
+      request.pipe(timeout(30000)).subscribe({
         next: (load) => {
+          if (original) {
+            this.submitting.set(false);
+            if (this.original() === original) this.goToMyLoads();
+            return;
+          }
           this.postedLoadId.set(formatLoadReference(load, { pickupCity: this.pickupCity(), dropCity: this.dropCity(), pickupDate: this.pickupDate() }));
           this.submitting.set(false);
           this.submitted.set(true);
         },
         error: (error) => {
           this.submitting.set(false);
+          if (original && original !== this.original()) return;
+          if (original && [403, 404, 409].includes(error.status)) this.locked.set(true);
           this.fieldErrors.set(apiFieldErrors(error));
           this.submissionError.set(apiErrorMessage(error, 'We could not post this load. Please review the highlighted fields.'));
         },
@@ -122,7 +170,7 @@ export class PostLoadComponent {
   }
 
   private hasAtMostTwoDecimals(value: number): boolean {
-    return Number.isInteger(value * 100);
+    return /^\d+(\.\d{1,2})?$/.test(String(value));
   }
 
   private isValidAmount(value: number | null): boolean {

@@ -2,29 +2,17 @@
   <div class="container">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow hero-badge">{{ 'hero.badge' | t }}</span>
+        <span class="eyebrow hero-badge">{{ 'market.badge' | t }}</span>
         <h1>{{ 'hero.title1' | t }}<br>{{ 'hero.title2' | t }} <span class="accent">{{ 'hero.accent' | t }}</span></h1>
-        <p>{{ 'hero.desc' | t }}</p>
+        <p>{{ 'market.intro' | t }}</p>
         <div class="hero-cta">
           <a routerLink="/auth/signup" class="btn btn-primary">{{ 'hero.bookBtn' | t }}</a>
-          <a routerLink="/help-center" fragment="track" class="btn btn-outline"><app-icon name="i-pin" [size]="17" /><span>{{ 'hero.trackBtn' | t }}</span></a>
-        </div>
-        <div class="hero-apps">
-          <p>{{ 'hero.downloadApp' | t }}</p>
-          <div class="store-row">
-            <span class="store-btn" aria-disabled="true"><app-icon name="i-play" [size]="18" /><span class="store-txt"><span>{{ 'app.getItOn' | t }}</span><b>{{ 'app.googlePlay' | t }}</b><small>{{ 'app.comingSoon' | t }}</small></span></span>
-            <span class="store-btn" aria-disabled="true"><app-icon name="i-apple" [size]="18" /><span class="store-txt"><span>{{ 'app.downloadOnThe' | t }}</span><b>{{ 'app.appStore' | t }}</b><small>{{ 'app.comingSoon' | t }}</small></span></span>
-          </div>
+          <a routerLink="/" fragment="current-loads" class="btn btn-outline"><app-icon name="i-pin" [size]="17" /><span>{{ 'market.browse' | t }}</span></a>
         </div>
       </div>
       <div class="hero-visual">
         <div class="hero-truck-frame"><img src="images/hero-truck.png" alt="TransportSeva truck on the road" class="hero-truck-img"></div>
       </div>
-    </div>
-    <div class="stats-bar">
-      @for (stat of stats(); track stat.labelKey) {
-        <div class="stat-item"><span class="stat-icon"><app-icon [name]="stat.icon" /></span><div><div class="stat-num">{{ stat.value }}</div><div class="stat-label">{{ stat.labelKey | t }}</div></div></div>
-      }
     </div>
   </div>
 </section>
@@ -57,34 +45,22 @@
 </section>
 <section class="services" id="services">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">{{ 'services.eyebrow' | t }}</span><h2>{{ 'services.title' | t }}</h2><p>{{ 'services.desc' | t }}</p></div>
+    <div class="section-head"><span class="eyebrow">{{ 'services.eyebrow' | t }}</span><h2>{{ 'services.title' | t }}</h2><p>{{ 'market.intro' | t }}</p></div>
     <div class="services-grid">
-      @for (service of services(); track service.titleKey) {
-        <div class="service-card"><span class="service-icon"><app-icon [name]="service.icon" /></span><h3>{{ service.titleKey | t }}</h3><p>{{ service.descKey | t }}</p></div>
+      @for (service of services; track service.key) {
+        <div class="service-card"><span class="service-icon"><app-icon [name]="service.icon" /></span><h3>{{ 'market.' + service.key | t }}</h3><p>{{ 'market.' + service.key + '.desc' | t }}</p></div>
       }
     </div>
   </div>
 </section>
-<section class="why" id="solutions">
-  <div class="why-inner">
-    <div class="why-copy">
-      <span class="eyebrow">{{ 'why.eyebrow' | t }}</span>
-      <h2>{{ 'why.title' | t }} <span>{{ 'common.appName' | t }}</span></h2>
-      <ul class="why-list">
-        @for (item of whyItems(); track item) {
-          <li><span class="check"><app-icon name="i-check" [size]="12" /></span><span>{{ item | t }}</span></li>
-        }
-      </ul>
-    </div>
-    <div class="phone-showcase">
-      <div class="phone"><div class="phone-screen"><div class="phone-status"><span>19:41</span><span>●●● 100%</span></div><div class="phone-title"><app-icon name="i-arrow-left" [size]="14" /><span>{{ 'phone.liveTracking' | t }}</span></div><div class="phone-map"><svg viewBox="0 0 210 250"><path d="M20 220 C 60 150, 90 120, 130 90 S 180 40, 190 20" stroke="#F45B00" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="220" r="5" fill="#222222"/><circle cx="190" cy="20" r="6" fill="#F45B00"/><g transform="translate(112,95)"><rect x="-14" y="-8" width="28" height="16" rx="3" fill="#F45B00"/><circle cx="-8" cy="9" r="4" fill="#222222"/><circle cx="8" cy="9" r="4" fill="#222222"/></g></svg></div><div class="phone-card"><span class="pin-badge"><app-icon name="i-pin" [size]="16" /></span><div><div class="route-text">DL01AB1234</div><div class="route-sub">{{ 'phone.routeSub' | t }}</div></div></div></div></div>
-      <div class="status-card"><h4>{{ 'status.title' | t }}</h4><div class="status-row done"><span class="status-dot"></span><span class="status-text"><b>{{ 'status.booked' | t }}</b><span>29 May, 10:30 AM</span></span></div><div class="status-row done"><span class="status-dot"></span><span class="status-text"><b>{{ 'status.pickedUp' | t }}</b><span>29 May, 02:45 PM</span></span></div><div class="status-row active"><span class="status-dot"></span><span class="status-text"><b>{{ 'status.inTransit' | t }}</b><span>30 May, 11:20 AM</span></span></div><div class="status-row"><span class="status-dot"></span><span class="status-text"><b>{{ 'status.outForDelivery' | t }}</b><span>31 May, 09:30 AM</span></span></div><div class="status-row"><span class="status-dot"></span><span class="status-text"><b>{{ 'status.delivered' | t }}</b><span>31 May, 06:00 PM</span></span></div></div>
-    </div>
+<section class="pg-section muted" id="solutions">
+  <div class="container section-head">
+    <h2>{{ 'pricing.title' | t }}</h2>
+    <p>{{ 'pricing.model.note' | t }}</p>
+    <a class="btn btn-outline" routerLink="/pricing">{{ 'pricing.model.badge' | t }}</a>
   </div>
 </section>
-<section class="how"><div class="container"><div class="section-head"><span class="eyebrow">{{ 'how.eyebrow' | t }}</span><h2>{{ 'how.title1' | t }} {{ 'common.appName' | t }} {{ 'how.title2' | t }}</h2></div><div class="how-track">@for (step of steps(); track step.number) {<div class="how-step"><span class="how-num">{{ step.number }}</span><h4>{{ step.titleKey | t }}</h4><p>{{ step.descKey | t }}</p></div>}</div></div></section>
-<section class="mobile-app" id="resources"><div class="container mobile-grid"><div class="mobile-visual"><img src="images/app-truck.png" alt="TransportSeva mobile app with truck" class="mobile-app-img"></div><div class="mobile-copy"><span class="eyebrow">{{ 'mobile.eyebrow' | t }}</span><h2>{{ 'mobile.title' | t }}</h2><ul class="checklist">@for (item of mobileItems(); track item) {<li><app-icon name="i-check" [size]="18" /><span>{{ item | t }}</span></li>}</ul><div class="app-download-row"><div class="store-row"><span class="store-btn" aria-disabled="true"><app-icon name="i-play" [size]="18" /><span class="store-txt">{{ 'app.getItOn' | t }}<b>{{ 'app.googlePlay' | t }}</b><small>{{ 'app.comingSoon' | t }}</small></span></span><span class="store-btn" aria-disabled="true"><app-icon name="i-apple" [size]="18" /><span class="store-txt">{{ 'app.downloadOnThe' | t }}<b>{{ 'app.appStore' | t }}</b><small>{{ 'app.comingSoon' | t }}</small></span></span></div><div class="qr-box"><app-icon name="i-scan" [size]="56" /><span>{{ 'app.scanToDownload' | t }}</span></div></div></div></div></section>
-<section class="testimonials" aria-labelledby="reviews-heading"><div class="container">
+<section id="resources" class="testimonials" aria-labelledby="reviews-heading"><div class="container">
   <div class="section-head"><span class="eyebrow">{{ 'testi.eyebrow' | t }}</span><h2 id="reviews-heading">{{ 'testi.title' | t }}</h2></div>
   @if (reviewFeed().status === 'loading') {
     <p role="status" aria-busy="true">{{ 'testi.loading' | t }}</p>
@@ -101,5 +77,4 @@
     }</div>
   }
 </div></section>
-<section class="partners"><div class="container"><span class="eyebrow">{{ 'partners.eyebrow' | t }}</span><div class="partners-row">@for (partner of partners(); track partner) {<span class="partner-logo">{{ partner }}</span>}</div></div></section>
-<section class="cta" id="contact"><div><h2>{{ 'cta.title' | t }}</h2><p>{{ 'cta.desc' | t }}</p></div><div class="cta-actions"><a routerLink="/auth/signup" class="btn btn-white">{{ 'cta.bookBtn' | t }}</a><a routerLink="/contact" class="btn btn-outline-light">{{ 'cta.partnerBtn' | t }}</a><a routerLink="/help-center" class="btn btn-outline-light">{{ 'cta.downloadBtn' | t }}</a></div></section>
+<section class="cta" id="contact"><div><h2>{{ 'cta.title' | t }}</h2><p>{{ 'market.intro' | t }}</p></div><div class="cta-actions"><a routerLink="/auth/signup" class="btn btn-white">{{ 'cta.bookBtn' | t }}</a><a routerLink="/contact" class="btn btn-outline-light">{{ 'cta.partnerBtn' | t }}</a><a routerLink="/help-center" class="btn btn-outline-light">{{ 'market.help' | t }}</a></div></section>

@@ -5,6 +5,10 @@ import { BookingLifecycle } from '../models/booking-lifecycle.model';
 
 /** Backend load contract used by the first marketplace integration slice. */
 export interface ApiLoad {
+  pickup_address?: string | null;
+  drop_address?: string | null;
+  notes?: string | null;
+  on_behalf_of_customer?: string | null;
   uuid: string;
   id?: number;
   load_id?: string;
@@ -292,6 +296,10 @@ export class ApiMarketplaceService {
 
   getLoad(uuid: string): Observable<ApiLoad> {
     return this.api.get<ApiLoad>(`loads/${encodeURIComponent(uuid)}`).pipe(map((response) => this.normalizeLoad(response.data)));
+  }
+
+  updateLoad(uuid: string, payload: Record<string, unknown>): Observable<ApiLoad> {
+    return this.api.put<ApiLoad>(`loads/${encodeURIComponent(uuid)}`, payload).pipe(map(response => response.data));
   }
 
   createLoad(payload: Record<string, unknown>): Observable<ApiLoad> {

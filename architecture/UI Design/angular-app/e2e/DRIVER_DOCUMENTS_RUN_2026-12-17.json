@@ -1,0 +1,12 @@
+{
+  "date": "17/12/2026",
+  "scope": "Read-only driver licence metadata through effective consented carrier links",
+  "environment": "Local development; not production acceptance",
+  "verification": {
+    "backend": "26 DriverTripAccess tests, 156 assertions passed on isolated transactional test database",
+    "frontend": "5 focused Angular component and HTTP contract tests passed",
+    "visible_browser": "1 headed Chrome scenario passed with existing linked and revoked QA driver accounts; screenshots, trace and video disabled",
+    "coverage": "Expiry day and 30-day boundaries, missing expiry, other account, inactive and revoked link, unsupported filter, missing download route, masked number, no-store, loading, empty, error and retry"
+  },
+  "limitations": "Only carrier-registered licence metadata is available. No document file upload or original download is implemented; carrier KYC and booking POD files remain inaccessible. This is not a release-wide security acceptance."
+}
