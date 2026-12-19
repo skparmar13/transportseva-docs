@@ -59,24 +59,27 @@ export class PostLoadComponent {
   protected readonly formValid = computed(() => !!this.pickupCity().trim() && !!this.dropCity().trim() && !!this.material().trim() && this.isValidAmount(this.weightTons()) && this.isValidAmount(this.budget()));
 
   protected readonly editing = inject(ActivatedRoute).snapshot.paramMap.has('id');
+  protected readonly copying = inject(ActivatedRoute).snapshot.paramMap.has('copyId');
+  protected readonly needsSource = this.editing || this.copying;
   protected readonly original = signal<ApiLoad | null>(null);
   protected readonly locked = signal(false);
 
   constructor() {
     const route = inject(ActivatedRoute);
-    if (!this.editing) return;
+    if (!this.needsSource) return;
     route.paramMap.pipe(switchMap(params => {
       this.original.set(null);
+      this.submitted.set(false);
       this.locked.set(false);
       this.pickupLocation.set(null);
       this.dropLocation.set(null);
       this.fieldErrors.set({});
       this.submissionError.set('');
-      const id = params.get('id') ?? '';
+      const id = params.get(this.copying ? 'copyId' : 'id') ?? '';
       if (!API_CONFIG.useBackend || !/^[a-f0-9-]{36}$/i.test(id)) return of(null);
       return this.apiMarketplace.getLoad(id).pipe(timeout(30000), catchError(() => of(null)));
     }), takeUntilDestroyed()).subscribe(load => {
-      if (!load?.viewer_is_owner || load.status !== 'open' || load.applications_count !== 0) {
+      if (!load?.viewer_is_owner || (this.editing && (load.status !== 'open' || load.applications_count !== 0))) {
         this.locked.set(true);
         return;
       }
@@ -87,15 +90,16 @@ export class PostLoadComponent {
       this.weightTons.set(Number(load.weight_tons));
       this.budget.set(Number(load.budget));
       this.vehicleType.set(load.vehicle_type as VehicleType);
-      this.pickupDate.set(load.pickup_date ?? '');
-      this.notes.set(load.notes ?? '');
-      this.onBehalfOfCustomer.set(load.on_behalf_of_customer ?? '');
+      this.pickupDate.set(this.copying ? '' : load.pickup_date ?? '');
+      this.notes.set(this.copying ? '' : load.notes ?? '');
+      this.onBehalfOfCustomer.set(this.copying ? '' : load.on_behalf_of_customer ?? '');
     });
   }
 
   protected submit(): void {
-    const original = this.original();
-    if (this.submitting() || (this.editing && (!original || this.locked()))) return;
+    const source = this.original();
+    if (this.submitting() || this.submitted() || (this.needsSource && (!source || this.locked()))) return;
+    const original = this.editing ? source : null;
     this.submissionError.set('');
     this.fieldErrors.set({});
     const budget = this.budget();
@@ -128,6 +132,10 @@ export class PostLoadComponent {
       const request = original ? this.apiMarketplace.updateLoad(original.uuid, payload) : this.apiMarketplace.createLoad(payload);
       request.pipe(timeout(30000)).subscribe({
         next: (load) => {
+          if (source !== this.original()) {
+            this.submitting.set(false);
+            return;
+          }
           if (original) {
             this.submitting.set(false);
             if (this.original() === original) this.goToMyLoads();
@@ -139,7 +147,7 @@ export class PostLoadComponent {
         },
         error: (error) => {
           this.submitting.set(false);
-          if (original && original !== this.original()) return;
+          if (source !== this.original()) return;
           if (original && [403, 404, 409].includes(error.status)) this.locked.set(true);
           this.fieldErrors.set(apiFieldErrors(error));
           this.submissionError.set(apiErrorMessage(error, 'We could not post this load. Please review the highlighted fields.'));
@@ -199,6 +207,10 @@ export class PostLoadComponent {
   }
 
   protected postAnother(): void {
+    if (this.copying) {
+      this.router.navigate([this.session.portal().basePath, 'post-load']);
+      return;
+    }
     this.submissionError.set('');
     this.fieldErrors.set({});
     this.submitted.set(false);

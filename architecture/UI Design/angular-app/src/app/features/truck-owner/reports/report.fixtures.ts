@@ -3,7 +3,7 @@ export const ownerReportUuid = '5c18b398-8a75-4017-9ecf-e268282a4852';
 export const ownerReportFixture: TruckOwnerReportPage = {
   table: 'applications', filters: { from: null, to: null, q: '', timezone: 'Asia/Kolkata', basis: 'created_at' },
   summary: {
-    applications: { total: 4, with_booking: 1, statuses: { pending: 2, negotiating: 1, accepted: 1, rejected: 0, withdrawn: 0, other: 0 } },
+    applications: { total: 4, with_booking: 1, statuses: { pending: 2, negotiating: 1, accepted: 1, rejected: 0, withdrawn: 0, cancelled: 0, expired: 0, other: 0 } },
     bookings: { total: 1, stages: { awaiting: 0, planned: 0, active: 0, delivered: 1, paused: 0, cancelled: 0, other: 0 }, approved_pods: 1, delivered_without_approved_pod: 0 },
   },
   rows: [{ uuid: ownerReportUuid, reference: 'QA-OWN-APPLICATION', load_uuid: ownerReportUuid, load_reference: 'QA-OWN-LOAD',

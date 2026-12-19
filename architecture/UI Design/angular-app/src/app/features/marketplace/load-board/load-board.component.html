@@ -1,7 +1,50 @@
 <h1>{{ 'loadBoard.title' | t }}</h1>
 <p class="desc">{{ 'loadBoard.desc' | t }}</p>
 
-@if (loading()) {
+<div class="page-toolbar">
+  <div class="toolbar-filters">
+    <label class="filter-search" style="max-width:100%">
+      <app-icon name="i-search" [size]="16" />
+      <input type="search" maxlength="100" [attr.aria-label]="'loadBoard.search.placeholder' | t" [placeholder]="'loadBoard.search.placeholder' | t"
+        [ngModel]="search()" (ngModelChange)="search.set($event); fetchLoads(1, 300)" />
+    </label>
+    <input class="filter-select" style="width:150px" maxlength="100" [attr.aria-label]="'postLoad.pickupCity' | t" [placeholder]="'postLoad.pickupCity' | t"
+      [ngModel]="pickup()" (ngModelChange)="pickup.set($event); fetchLoads(1, 300)" />
+    <input class="filter-select" style="width:150px" maxlength="100" [attr.aria-label]="'postLoad.dropCity' | t" [placeholder]="'postLoad.dropCity' | t"
+      [ngModel]="drop()" (ngModelChange)="drop.set($event); fetchLoads(1, 300)" />
+    <select class="filter-select" [attr.aria-label]="'loadBoard.filter.allTypes' | t" [ngModel]="vehicleFilter()" (ngModelChange)="vehicleFilter.set($event); fetchLoads()">
+      <option value="">{{ 'loadBoard.filter.allTypes' | t }}</option>
+      @for (type of vehicleTypes; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
+    </select>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap">
+      {{ 'postLoad.pickupDate' | t }}
+      <input class="filter-select" type="date" [min]="today" [attr.aria-invalid]="invalidDate()"
+        [ngModel]="pickupDate()" (ngModelChange)="pickupDate.set($event); fetchLoads()" />
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex-wrap:wrap">
+      {{ 'loadBoard.maxPayload' | t }}
+      <input class="filter-select" style="width:114px" type="text" inputmode="decimal" maxlength="11"
+        [attr.aria-invalid]="invalidWeight()" [placeholder]="'loadBoard.any' | t"
+        [ngModel]="maxWeight()" (ngModelChange)="maxWeight.set($event); fetchLoads(1, 300)" />
+    </label>
+    @if (backend) {
+      <label class="filter-select" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" [ngModel]="fleetOnly()" (ngModelChange)="fleetOnly.set($event); fetchLoads()" />
+        {{ 'fleetMatch.only' | t }}
+      </label>
+    }
+    @if (search() || pickup() || drop() || vehicleFilter() || pickupDate() || maxWeight() || fleetOnly()) {
+      <button type="button" class="btn btn-outline btn-sm" (click)="resetFilters()">{{ 'loadBoard.clear' | t }}</button>
+    }
+  </div>
+</div>
+
+@if (invalidWeight() || invalidDate()) {
+  @if (invalidWeight()) { <p role="alert">{{ 'loadBoard.weightError' | t }}</p> }
+  @if (invalidDate()) { <p role="alert">{{ 'loadBoard.dateError' | t }}</p> }
+} @else if (loading()) {
   <div class="page-loading-state load-board-loading" role="status" aria-live="polite">
     <div class="loading-sheen"></div>
     <div class="loading-panel">
@@ -19,21 +62,7 @@
     </div>
   </div>
 } @else {
-  <div class="page-toolbar">
-    <div class="toolbar-filters">
-      <div class="filter-search">
-        <app-icon name="i-search" [size]="16" />
-        <input type="text" [placeholder]="'loadBoard.search.placeholder' | t" [ngModel]="search()" (ngModelChange)="search.set($event)" />
-      </div>
-      <select class="filter-select" [ngModel]="vehicleFilter()" (ngModelChange)="vehicleFilter.set($event)">
-        <option value="">{{ 'loadBoard.filter.allTypes' | t }}</option>
-        @for (type of vehicleTypes; track type) {
-          <option [value]="type">{{ type }}</option>
-        }
-      </select>
-    </div>
-    <span style="font-size:13px;color:var(--color-text-muted);font-weight:600;">{{ 'loadBoard.available' | t:{ count: filteredLoads().length } }}</span>
-  </div>
+  <p role="status">{{ 'loadBoard.available' | t:{ count: backend ? total() : filteredLoads().length } }}</p>
 
   @if (filteredLoads().length) {
     <div class="load-grid">
@@ -43,6 +72,9 @@
             <span class="load-card-id">{{ load.loadId }}</span>
             <span class="status-pill" [class]="load.viewerApplicationStatus ? 'status-transit' : 'status-pending'">{{ statusKey(cardStatus(load)) | t }}</span>
           </div>
+          @if (load.fleetMatch !== undefined) {
+            <small [style.color]="load.fleetMatch ? 'var(--color-success)' : 'var(--color-text-muted)'">{{ (load.fleetMatch ? 'fleetMatch.yes' : 'fleetMatch.no') | t }}</small>
+          }
           <div class="load-route">
             <app-icon name="i-map" [size]="16" />
             <span>{{ load.pickupCity }} &rarr; {{ load.dropCity }}</span>
@@ -63,6 +95,13 @@
         </div>
       }
     </div>
+    @if (lastPage() > 1) {
+      <nav class="page-toolbar" style="margin-top:18px">
+        <button class="btn btn-outline" type="button" [disabled]="page() <= 1" (click)="fetchLoads(page() - 1)">{{ 'loadBoard.previous' | t }}</button>
+        <span>{{ 'loadBoard.page' | t:{ current: page(), last: lastPage() } }}</span>
+        <button class="btn btn-outline" type="button" [disabled]="page() >= lastPage()" (click)="fetchLoads(page() + 1)">{{ 'loadBoard.next' | t }}</button>
+      </nav>
+    }
   } @else {
     <div class="empty-state">
       <app-icon name="i-box" />

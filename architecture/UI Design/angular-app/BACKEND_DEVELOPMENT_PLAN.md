@@ -366,7 +366,43 @@ charge reports or linked corrections block the change.
 
 17/12 update: Driver Documents is complete for masked licence metadata.
 Follow the marketplace-first order in [the handoff](PROGRESS_AND_NEXT_STEPS.md).
-Next is Phase 1.4, owner cancellation of unbooked loads.
+Phase 1.4 completed locally on 18/12/2026. Owners can cancel open, unbooked
+loads with a private reason. Applicants receive notifications and the API
+protects against concurrent acceptance.
+
+Phase 1.5 completed locally on 18/12/2026. Dated open loads expire after
+the pickup day in India. Laravel's scheduler runs `loads:expire` every minute
+when enabled.
+
+Phase 1.6 completed locally on 18/12/2026. Shippers and Transporters can
+review and publish a new load from their own listing in My Loads.
+Phase 1.7 completed locally on 18/12/2026. Applicants can withdraw pending
+or negotiating applications with confirmation. Withdrawal preserves history
+and prevents reapplication to the same load.
+
+Phase 1.8 completed locally on 18/12/2026. Both parties can recover an
+interrupted booking from Load Details without repeating acceptance.
+Phase 1.9 completed locally on 19/12/2026. Load Details distinguishes
+individual token payments from confirmation.
+
+Phase 1.10 completed locally on 19/12/2026. My Loads follows recorded
+ownership, closed loads require participation and provider actions require
+the appropriate role.
+
+Phase 1.11 completed locally on 19/12/2026. All four [booking journeys](e2e/BOOKING_FOUR_WAY_2026-12-19.md)
+passed through approved POD and full synthetic freight confirmation.
+
+Phase 2.1 completed locally on 19/12/2026. Load Board searches across
+pages by city, material or load ID and combines pickup, drop and vehicle
+filters.
+
+Phase 2.2 completed locally on 19/12/2026. Pickup date and maximum payload
+filters work together before pagination.
+
+Phase 2.3 completed locally on 19/12/2026. Load discovery and applications
+use a shared fleet match based on current availability, vehicle type and
+payload. Application submission rechecks the selected registration.
+Dispatch review remains separate. Next is booking and trip experience.
 
 ## Earlier phased architecture plan
 

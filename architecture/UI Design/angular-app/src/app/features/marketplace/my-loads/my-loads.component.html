@@ -59,6 +59,11 @@
               @if (backend && editable().has(load.id)) {
                 <button type="button" class="btn btn-outline btn-sm" (click)="editLoad(load.id)">{{ 'common.edit' | t }}</button>
               }
+              @if (backend && copyable().has(load.id)) {
+                <button type="button" class="btn btn-outline btn-sm" (click)="copyLoad(load.id)">
+                  {{ (load.status === 'Expired' || load.status === 'Cancelled' ? 'loadCopy.repost' : 'loadCopy.duplicate') | t }}
+                </button>
+              }
             </td>
           </tr>
         }

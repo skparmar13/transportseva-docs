@@ -15,7 +15,7 @@ import { formatCurrencyAmount } from '../../../core/utils/currency-format';
 
 const STATUS_CLASS: Record<ApplicationStatus, string> = {
   Pending: 'status-pending', Negotiating: 'status-transit', Accepted: 'status-delivered',
-  Rejected: 'status-cancelled', Withdrawn: 'status-cancelled',
+  Rejected: 'status-cancelled', Withdrawn: 'status-cancelled', Cancelled: 'status-cancelled', Expired: 'status-cancelled',
 };
 
 interface ApplicationRow { app: LoadApplication; load?: Load; }
@@ -124,6 +124,8 @@ export class ApplicationsComponent {
     const normalized = String(status).toLowerCase().replace(/[_\s]/g, '');
     if (normalized === 'accepted') return 'Accepted';
     if (normalized === 'rejected') return 'Rejected';
+    if (normalized === 'expired') return 'Expired';
+    if (normalized === 'cancelled') return 'Cancelled';
     if (normalized === 'withdrawn') return 'Withdrawn';
     if (normalized === 'negotiating') return 'Negotiating';
     return 'Pending';
@@ -132,7 +134,7 @@ export class ApplicationsComponent {
   private mapLoad(load: ApiLoad): Load {
     const normalized = String(load.status).toLowerCase();
     const status: Load['status'] = normalized.includes('booked') ? 'Booked' : normalized.includes('transit') ? 'In Transit'
-      : normalized.includes('delivered') ? 'Delivered' : normalized.includes('cancel') ? 'Cancelled'
+      : normalized.includes('delivered') ? 'Delivered' : normalized === 'expired' ? 'Expired' : normalized.includes('cancel') ? 'Cancelled'
         : normalized.includes('application') ? 'Applications Received' : 'Open';
     return {
       id: load.uuid, loadId: load.load_id ? `#${load.load_id.replace(/^#/, '')}` : `#${load.uuid.slice(0, 8).toUpperCase()}`,

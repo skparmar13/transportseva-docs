@@ -3,7 +3,7 @@ import { map } from 'rxjs';
 import { ApiClientService } from './api-client.service';
 import { SHIPPER_TRIP_STAGES, ShipperTripStage, TripPodStatus } from './api-shipper-trip.service';
 
-export const REPORT_LOAD_STATUSES = ['open', 'applications_received', 'booked', 'closed', 'cancelled', 'other'] as const;
+export const REPORT_LOAD_STATUSES = ['open', 'applications_received', 'booked', 'closed', 'cancelled', 'expired', 'other'] as const;
 export type ReportLoadStatus = typeof REPORT_LOAD_STATUSES[number];
 export type ReportTable = 'loads' | 'bookings';
 export interface ReportRequest { table: ReportTable; from?: string | null; to?: string | null; q?: string; }

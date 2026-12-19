@@ -33,7 +33,7 @@ describe('Real private Shipper Reports', () => {
   });
   it('has genuine zero states and disables empty exports', () => {
     const fixture = structuredClone(reportFixture); fixture.rows = []; fixture.matching = 0;
-    fixture.summary.loads = { total: 0, applications: 0, pending_applications: 0, with_booking: 0, statuses: { open: 0, applications_received: 0, booked: 0, closed: 0, cancelled: 0, other: 0 } };
+    fixture.summary.loads = { total: 0, applications: 0, pending_applications: 0, with_booking: 0, statuses: { open: 0, applications_received: 0, booked: 0, closed: 0, cancelled: 0, expired: 0, other: 0 } };
     fixture.summary.bookings = { total: 0, approved_pods: 0, delivered_without_approved_pod: 0, stages: { awaiting: 0, planned: 0, active: 0, delivered: 0, paused: 0, cancelled: 0, other: 0 } };
     api.list.and.returnValue(of(fixture)); const f = create();
     expect(f.nativeElement.textContent).toContain('No records yet'); expect(f.nativeElement.querySelector('[data-report-export]').disabled).toBeTrue();

@@ -1,10 +1,123 @@
 # TransportSeva progress and continuation plan
 
-Updated: **17/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated: **19/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
 ## Latest completed task
+
+**Marketplace Phase 2.3 (19/12/2026).** Load Board shows fleet matches and
+offers a Matches my fleet filter before pagination. The application picker
+and submission endpoint use the same provider-owned vehicle, type, availability
+and payload rules. An approved latest review can lower the declared payload.
+Without an approved latest review, matching uses declared capacity.
+Availability reflects the current fleet, even for future pickups. Applying
+does not reserve a vehicle or replace dispatch compliance checks.
+
+27 isolated backend tests passed (478 assertions), plus 29 focused Angular
+tests and two [visible Chrome checks](e2e/load-discovery.spec.ts) against the
+local API. Browser checks opened the matching picker without submitting bids.
+
+**Marketplace Phase 2.2 (19/12/2026).** The Load Board now supports exact
+pickup dates from today in India onward and an inclusive maximum payload
+in tonnes with up to two decimal places. Undated loads remain visible when
+the date filter is empty. Both filters combine with search, route and
+vehicle type before pagination. Clear filters restores the first page.
+
+23 isolated backend tests passed (331 assertions), plus 28 focused Angular
+tests and two [headed Chrome checks](e2e/load-discovery.spec.ts) against
+the local API using transporter and truck-owner QA accounts.
+
+**Marketplace Phase 2.1 (19/12/2026).** Load Board searches the full open
+inventory before pagination, excludes the viewer's own loads and returns
+20 results per page. Search supports city, material and load ID with or
+without the displayed #. Pickup, drop and vehicle filters work together.
+My Loads and the public feed retain their separate scopes.
+
+22 backend tests passed (307 assertions), plus 27 focused Angular tests
+and two [visible Chrome searches](e2e/load-discovery.spec.ts) using existing
+transporter and truck-owner accounts and live local data.
+
+**Marketplace Phase 1.11 (19/12/2026).** All four [booking journeys](e2e/BOOKING_FOUR_WAY_2026-12-19.md)
+passed in visible Chrome against the local API. Four fresh labelled bookings
+completed with approved PODs and 13 synthetic receipts totalling ₹73,500.
+Each balance was zero. The suite now issues an LR and exercises the current
+delivery receipt and owner approval workflow. Phase 1 is complete locally.
+
+**Marketplace Phase 1.10 (19/12/2026).** My Loads now uses posted_by_uuid
+alone. Closed and overdue load details are limited to the owner and applicants.
+Applicants can see their own outcome. Competing offers, booking details,
+messages and token orders remain scoped to the relevant parties. Private
+load, application and offer routes require marketplace roles and use no-store
+responses. Public listings and dedicated staff and driver workflows remain separate.
+
+21 isolated backend tests passed (292 assertions), plus 23 Angular checks
+and four visible Chrome scenarios covering [portal access](e2e/marketplace-access.spec.ts),
+withdrawal and booking recovery. Browser checks used local sign-in and
+simulated marketplace responses. The four-way run is recorded above.
+
+**Marketplace Phase 1.9 (19/12/2026).** Load Details shows both parties'
+token states, the viewer's actual payable amount and a refresh action.
+Confirmation requires both paid tokens and a confirmed booking. Verification
+locks the booking and rechecks the provider order before recording payment.
+Added missing expired report labels discovered during the full build.
+
+The isolated mock-payment workflow passed 93 assertions. 24 Angular checks,
+the development build and two [headed Chrome scenarios](e2e/booking-recovery.spec.ts)
+passed. Browser checks simulated marketplace responses on the local QA site.
+Live payments remain untested.
+
+**Marketplace Phase 1.8 (18/12/2026).** Load Details checks the specific
+load for a booking after acceptance. Either party can use Complete booking
+if creation was interrupted. Failed lookups offer Check again. Retries keep
+the accepted offer, reuse the existing booking and protect archived records.
+No migration was needed.
+
+Two isolated backend tests passed (28 assertions including rollback during
+terms setup and simultaneous retries), plus 22 focused Angular checks and
+two [Chrome scenarios](e2e/booking-recovery.spec.ts) with local sign-in,
+simulated marketplace APIs and a lost booking response.
+
+**Marketplace Phase 1.7 (18/12/2026).** Truck owners and transporters can
+withdraw their own pending or negotiating applications from Load Details.
+Withdrawal is final under the existing one-application rule. It retains
+history and the total application count, notifies the owner once and
+serializes with acceptance. No schema change was needed.
+
+Two isolated backend tests passed (38 assertions including a two-process
+race), along with 20 focused Angular checks and one [visible Chrome check](e2e/application-withdraw.spec.ts)
+using local transporter sign-in and simulated load and application responses.
+
+**Marketplace Phase 1.6 (18/12/2026).** In My Loads, owners can repost
+expired or cancelled loads and duplicate other loads. The editable draft
+copies cities, goods, vehicle type, weight and budget. Pickup date, exact
+addresses, notes and customer information require fresh entry if needed.
+Confirmation uses the existing create endpoint and leaves the source intact.
+Two [copy checks](e2e/load-copy.spec.ts) and two edit checks passed in visible
+Chrome with local sign-in and simulated load APIs. No real loads were posted.
+
+**Marketplace Phase 1.5 (18/12/2026).** Open loads expire at midnight in
+India after their pickup day. Undated loads stay open. Board queries and
+write guards enforce the cutoff immediately. Laravel schedules `loads:expire`
+every minute to persist expiry, close pending and negotiating applications
+and notify owners and affected applicants. Run Laravel's scheduler every
+minute in deployment. History and reports retain expired records.
+
+Applied the status migration locally and on the isolated test database.
+19 backend tests passed (194 assertions) and 63 Angular checks passed.
+Verified schedule registration. Ran expiry only in isolated tests.
+
+**Marketplace Phase 1.4 (18/12/2026).** Shippers and Transporters can cancel
+their own open, unbooked loads from Load Details. The required reason stays
+private to the owner. Pending applications close with notifications and
+history is retained. Cancellation and acceptance lock the same load.
+Booked loads continue through the existing recovery workflow.
+
+Applied the cancellation migration locally and in the isolated test database.
+Two focused backend tests passed (26 assertions), including concurrent
+acceptance, along with 62 Angular tests. The [headed Chrome check](e2e/load-cancel.spec.ts)
+created and cancelled one labelled local QA load as a shipper and verified
+the saved reason after reload.
 
 **Marketplace Phase 1, tasks 1.1–1.3 (17/12/2026).** Shippers and Transporters
 can edit their own open loads from My Loads before the first application.
@@ -22,7 +135,7 @@ contain a letter. Same-city trips are permitted. Vehicle types follow dispatch.
 6-test rerun (57 assertions) after adding location and vehicle validation.
 Two [headed Chrome checks](e2e/load-edit.spec.ts) used local QA sign-in and
 simulated load responses for both roles. The full booking matrix has been
-updated to expect locked booked loads and awaits a fresh run.
+updated to expect locked booked loads.
 
 **Driver Documents completed locally (17/12/2026).** The Driver route now
 uses a real, read-only endpoint for masked licence metadata from effective
@@ -61,14 +174,9 @@ full commercial marketplace lifecycle.
 
 ## Marketplace-first execution order
 
-1. **Next 1.4** Cancel an eligible unbooked load with a reason, retained history,
-   applicant notifications and protection against concurrent offer acceptance.
-   Keep booked cancellation on the existing recovery workflow.
-2. 1.5–1.7 Expiry, reposting/duplication and application withdrawal.
-3. 1.8–1.11 Acceptance recovery, accurate token status, access checks and
-   four-way booking regression.
-4. Load discovery and matching, booking/trip experience, then financial ledger.
-5. Available vehicles, trust and safety, Admin operations, fleet operations,
+1. **Next** Booking and trip experience.
+2. Financial ledger.
+3. Available vehicles, trust and safety, Admin operations, fleet operations,
    notifications, public content and final production acceptance.
 
 ## Earlier release checklist (reference order)
@@ -149,7 +257,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 ## Start the next context here
 
 > Read PROGRESS_AND_NEXT_STEPS.md and the current section of
-> BACKEND_DEVELOPMENT_PLAN.md. Continue with marketplace task 1.4 above.
+> BACKEND_DEVELOPMENT_PLAN.md. Continue with booking and trip experience.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

@@ -4,7 +4,7 @@ import { ApiClientService } from './api-client.service';
 import { SHIPPER_TRIP_STAGES } from './api-shipper-trip.service';
 import { ReportBookingRow } from './api-shipper-report.service';
 export type { ReportBookingRow } from './api-shipper-report.service';
-export const APPLICATION_STATUSES = ['pending', 'negotiating', 'accepted', 'rejected', 'withdrawn', 'other'] as const;
+export const APPLICATION_STATUSES = ['pending', 'negotiating', 'accepted', 'rejected', 'withdrawn', 'cancelled', 'expired', 'other'] as const;
 export type ApplicationStatus = typeof APPLICATION_STATUSES[number];
 export type ReportTable = 'applications' | 'bookings';
 export interface ReportRequest { table: ReportTable; from?: string | null; to?: string | null; q?: string; }

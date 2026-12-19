@@ -20,7 +20,7 @@ const STATUS_CLASS: Record<LoadStatus, string> = {
   Booked: 'status-delivered',
   'In Transit': 'status-transit',
   Delivered: 'status-delivered',
-  Cancelled: 'status-cancelled',
+  Cancelled: 'status-cancelled', Expired: 'status-cancelled',
 };
 
 /** "My Loads" — loads posted by the current role (Shipper, or Transporter on behalf of customers). */
@@ -68,6 +68,13 @@ export class MyLoadsComponent {
     .filter(item => item.viewer_is_owner && item.status === 'open' && item.applications_count === 0)
     .map(item => item.uuid)));
 
+  protected readonly copyable = computed(() => new Set(this.backendLoads()
+    .filter(item => item.viewer_is_owner).map(item => item.uuid)));
+
+  protected copyLoad(id: string): void {
+    this.router.navigate([this.session.portal().basePath, 'my-loads', id, 'copy']);
+  }
+
   protected editLoad(id: string): void {
     this.router.navigate([this.session.portal().basePath, 'my-loads', id, 'edit']);
   }
@@ -86,7 +93,7 @@ export class MyLoadsComponent {
 
   private mapLoad(load: ApiLoad): Load {
     const status = String(load.status).toLowerCase();
-    const normalizedStatus = status.includes('book') ? 'Booked' : status.includes('cancel') ? 'Cancelled' : status.includes('deliver') ? 'Delivered' : status.includes('transit') ? 'In Transit' : status.includes('application') ? 'Applications Received' : 'Open';
+    const normalizedStatus = status === 'expired' ? 'Expired' : status.includes('book') ? 'Booked' : status.includes('cancel') ? 'Cancelled' : status.includes('deliver') ? 'Delivered' : status.includes('transit') ? 'In Transit' : status.includes('application') ? 'Applications Received' : 'Open';
     const vehicleTypes: VehicleType[] = ['Open Body Truck', '20ft Container', '32ft Trailer', 'Mini Truck', 'Tanker', 'Trailer (Flatbed)'];
     return {
       id: load.uuid,

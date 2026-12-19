@@ -12,14 +12,84 @@
     <button type="button" class="btn btn-outline btn-sm" (click)="retryLoadData()">Retry</button>
   </div>
 } @else if (load(); as l) {
+  <ng-template #tokens let-app let-b="booking">
+    <div class="booking-token-card" role="status" aria-live="polite">
+      <div class="booking-token-card__copy">
+        <strong>{{ 'tokenCard.title' | t }}</strong>
+        <span>{{ 'tokenCard.mine' | t }} · {{ tokenLabel(isOwner() ? b.owner_token_status : b.provider_token_status) | t }}</span>
+        <span>{{ 'tokenCard.other' | t }} · {{ tokenLabel(isOwner() ? b.provider_token_status : b.owner_token_status) | t }}</span>
+        @let state = tokenPaymentState(app.id);
+        @if (state === 'due') {
+          <strong>{{ tokenAmountForApplication(app.id) }}</strong>
+          <button type="button" class="btn btn-primary btn-sm" [disabled]="tokenSubmittingApplicationId() !== null" (click)="payBookingToken(app.id)">
+            {{ (tokenSubmittingApplicationId() ? 'tokenCard.opening' : 'tokenCard.pay') | t }}
+          </button>
+        } @else if (state === 'agreement') {
+          <a class="btn btn-primary btn-sm" [routerLink]="bookingWorkflowPath()" [queryParams]="{ booking: b.uuid }">{{ 'tokenCard.review' | t }}</a>
+        } @else {
+          <span>{{ ('tokenCard.' + state) | t }}</span>
+          <a class="btn btn-outline btn-sm" [routerLink]="bookingWorkflowPath()" [queryParams]="{ booking: b.uuid }">{{ 'tokenCard.open' | t }}</a>
+        }
+        @if (state !== 'workflow' && state !== 'confirmed' && state !== 'agreement') {
+          <button type="button" class="btn btn-outline btn-sm" [disabled]="tokenSubmittingApplicationId() !== null" (click)="retryLoadData()">{{ 'bookingRecovery.check' | t }}</button>
+        }
+        @if (tokenErrorFor(app.id) && state === 'due') { <small role="alert">{{ tokenErrorFor(app.id) }}</small> }
+        @if (tokenNoticeFor(app.id) && (state === 'waiting' || state === 'confirmed' || state === 'processing')) {
+          <small class="booking-token-card__success">{{ tokenNoticeFor(app.id) }}</small>
+        }
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #bookingRecovery let-app>
+    <div class="booking-token-card" role="status" aria-live="polite">
+      @if (bookingCheck() === 'failed') {
+        <span>{{ 'bookingRecovery.failed' | t }}</span>
+        <button type="button" class="btn btn-outline btn-sm" (click)="retryLoadData()">{{ 'bookingRecovery.check' | t }}</button>
+      } @else if (bookingCheck() !== 'ready') {
+        <span>{{ (bookingCheck() === 'saving' ? 'bookingRecovery.saving' : 'bookingRecovery.checking') | t }}</span>
+      } @else if (l.status === 'Booked') {
+        <div class="booking-token-card__copy">
+          <span>{{ 'bookingRecovery.pending' | t }}</span>
+          @if (bookingError()) { <small role="alert">{{ bookingError() }}</small> }
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" (click)="recoverBooking(app.id)">{{ 'bookingRecovery.retry' | t }}</button>
+      } @else {
+        <span>{{ 'bookingRecovery.unavailable' | t }}</span>
+      }
+    </div>
+  </ng-template>
   <div class="page-toolbar">
     <div>
-      <a [routerLink]="[session.portal().basePath, isOwner() ? 'my-loads' : 'load-board']" style="font-size:13px;color:var(--color-text-muted);text-decoration:none;">{{ 'loadDetails.back' | t }}</a>
+      <a [routerLink]="[session.portal().basePath, isOwner() || session.role() === 'shipper' ? 'my-loads' : 'load-board']" style="font-size:13px;color:var(--color-text-muted);text-decoration:none;">{{ 'loadDetails.back' | t }}</a>
       <h1 style="margin-top:6px;">{{ l.loadId }} — {{ l.pickupCity }} → {{ l.dropCity }}</h1>
     </div>
      <span class="status-pill" [class]="displayStatus(l) === 'Booked' ? 'status-delivered' : displayStatus(l) === 'Applied' ? 'status-transit' : 'status-pending'">{{ statusKey(displayStatus(l)) | t }}</span>
   </div>
 
+  @if (backendEnabled && isOwner() && canApplyToLoad(l)) {
+    <button type="button" class="btn btn-outline btn-sm" (click)="cancelling.set(true)">{{ 'loadCancel.action' | t }}</button>
+    @if (cancelling()) {
+      <app-modal [title]="'loadCancel.action' | t" (close)="!cancelBusy() && cancelling.set(false)">
+        <p>{{ l.loadId }} · {{ l.pickupCity }} → {{ l.dropCity }}</p>
+        <p>{{ 'loadCancel.warning' | t }}</p>
+        <label>{{ 'loadCancel.reason' | t }}
+          <textarea class="input" name="cancelReason" required maxlength="500" [(ngModel)]="cancelReason" [disabled]="cancelBusy()"></textarea>
+        </label>
+        @if (cancelFailed()) { <p role="alert">{{ 'loadCancel.error' | t }}</p> }
+        <div modal-footer>
+          <button type="button" class="btn btn-outline" [disabled]="cancelBusy()" (click)="cancelling.set(false)">{{ 'loadCancel.keep' | t }}</button>
+          <button type="button" class="btn btn-primary" [disabled]="cancelBusy() || !cancelReason.trim()" (click)="cancelLoad()">{{ (cancelBusy() ? 'loadCancel.busy' : 'loadCancel.confirm') | t }}</button>
+        </div>
+      </app-modal>
+    }
+  }
+  @if (cancelFailed() && !cancelling() && l.status !== 'Cancelled') { <p role="alert">{{ 'loadCancel.error' | t }}</p> }
+  @if (backendLoad()?.cancelled_at; as at) {
+    <div class="card card-body" role="status">
+      <strong>{{ 'status.cancelled' | t }} · {{ dateTime(at) }}</strong>
+      @if (isOwner()) { <p>{{ backendLoad()?.cancellation_reason }}</p> }
+    </div>
+  }
   <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start;">
     <div style="display:flex;flex-direction:column;gap:20px;">
       <div class="card">
@@ -74,10 +144,10 @@
                       <b>{{ app.applicantName }}</b>
                       <div style="font-size:12.5px;color:var(--color-text-muted);">{{ app.vehicleRegNumber }} · {{ app.vehicleType }} · {{ 'loadDetails.app.available' | t }} {{ app.availability }} · {{ 'loadDetails.app.currentOffer' | t }} {{ latestOfferAmount(app) }} · {{ app.appliedAgo }}</div>
                     </div>
-                    <span class="status-pill" [class]="app.status === 'Accepted' ? 'status-delivered' : app.status === 'Rejected' ? 'status-cancelled' : app.status === 'Negotiating' ? 'status-transit' : 'status-pending'">{{ statusKey(app.status) | t }}</span>
+                    <span class="status-pill" [class]="app.status === 'Accepted' ? 'status-delivered' : ['Rejected', 'Withdrawn', 'Cancelled', 'Expired'].includes(app.status) ? 'status-cancelled' : app.status === 'Negotiating' ? 'status-transit' : 'status-pending'">{{ statusKey(app.status) | t }}</span>
                   </div>
                   <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-                    @if (app.status === 'Pending' || app.status === 'Negotiating') {
+                    @if (canApplyToLoad(l) && (app.status === 'Pending' || app.status === 'Negotiating')) {
                       <button type="button" class="btn btn-outline btn-sm" (click)="openNegotiation(app.id)">
                         <app-icon name="i-message" [size]="15" /><span>{{ negotiatingApplicationId() === app.id ? ('loadDetails.app.hideOffers' | t) : ('loadDetails.app.viewOffers' | t) }}</span>
                       </button>
@@ -88,40 +158,17 @@
                     } @else if (app.status === 'Accepted') {
                       <div class="offer-outcome offer-outcome--accepted" role="status">
                         <span class="offer-outcome__mark">✓</span>
-                        <span><strong>Offer accepted at {{ latestOfferAmount(app) }}</strong><small>Negotiation closed · booking created</small></span>
+                        <span><strong>Offer accepted at {{ latestOfferAmount(app) }}</strong><small>{{ (backendBookingForApplication(app.id) || !backendEnabled ? 'bookingRecovery.created' : 'bookingRecovery.accepted') | t }}</small></span>
                       </div>
+                      @if (backendEnabled && !backendBookingForApplication(app.id)) {
+                        <ng-container *ngTemplateOutlet="bookingRecovery; context: { $implicit: app }" />
+                      } @else {
                       <button type="button" class="btn btn-outline btn-sm" (click)="openChat(app.id)">
                         <app-icon name="i-message" [size]="15" /><span>{{ activeChatApplicationId() === app.id ? ('loadDetails.app.hideChat' | t) : ('loadDetails.app.chat' | t) }}</span>
                       </button>
+                      }
                       @if (backendBookingForApplication(app.id); as acceptedBooking) {
-                        <div class="booking-token-card" role="status" aria-live="polite">
-                          <div class="booking-token-card__copy">
-                            <strong>Booking token</strong>
-                            @if (tokenPaymentState(app.id) === 'paid') {
-                              <span class="booking-token-card__success">Token paid · booking secured</span>
-                            } @else if (tokenPaymentState(app.id) === 'agreement') {
-                              <span>Both parties must accept the commercial terms before token payment.</span>
-                            } @else if (tokenPaymentState(app.id) === 'due') {
-                              <span>Pay {{ tokenAmountForApplication(app.id) }} to secure this booking.</span>
-                            } @else {
-                              <span>Token status is being confirmed…</span>
-                            }
-                          </div>
-                          @if (tokenPaymentState(app.id) === 'agreement') {
-                            <a class="btn btn-primary btn-sm" [routerLink]="bookingWorkflowPath()" [queryParams]="{ booking: acceptedBooking.uuid }">Review commercial terms</a>
-                          }
-                          @if (tokenPaymentState(app.id) === 'due') {
-                            <button type="button" class="btn btn-primary btn-sm" [disabled]="tokenSubmittingApplicationId() !== null" (click)="payBookingToken(app.id)">
-                              @if (tokenSubmittingApplicationId() === app.id) { <span class="button-loader" aria-hidden="true"></span> }
-                              <span>{{ tokenSubmittingApplicationId() === app.id ? 'Opening payment…' : 'Pay token' }}</span>
-                            </button>
-                          }
-                          @if (tokenErrorFor(app.id)) { <small class="booking-token-card__error" role="alert">{{ tokenErrorFor(app.id) }}</small> }
-                           @if (tokenNoticeFor(app.id)) { <small class="booking-token-card__success" role="status">{{ tokenNoticeFor(app.id) }}</small> }
-                           @if (tokenPaymentState(app.id) === 'paid') {
-                             <a class="btn btn-primary btn-sm" [routerLink]="bookingWorkflowPath()">Open booking workflow</a>
-                           }
-                        </div>
+                        <ng-container *ngTemplateOutlet="tokens; context: { $implicit: app, booking: acceptedBooking }" />
                       }
                     }
                   </div>
@@ -190,7 +237,7 @@
             </div>
           }
         </div>
-      } @else {
+      } @else if (isProviderViewer()) {
         <!-- Applicant view -->
         @if (applicationsLoading()) {
           <div class="card">
@@ -217,13 +264,13 @@
                 <div>
                   <div style="font-size:13px;color:var(--color-text-muted);">{{ app.vehicleRegNumber }} · {{ app.vehicleType }} · {{ 'loadDetails.app.available' | t }} {{ app.availability }} · {{ 'loadDetails.app.currentOffer' | t }} {{ latestOfferAmount(app) }}</div>
                 </div>
-                <span class="status-pill" [class]="app.status === 'Accepted' ? 'status-delivered' : app.status === 'Rejected' ? 'status-cancelled' : app.status === 'Negotiating' ? 'status-transit' : 'status-pending'">{{ statusKey(app.status) | t }}</span>
+                <span class="status-pill" [class]="app.status === 'Accepted' ? 'status-delivered' : ['Rejected', 'Withdrawn', 'Cancelled', 'Expired'].includes(app.status) ? 'status-cancelled' : app.status === 'Negotiating' ? 'status-transit' : 'status-pending'">{{ statusKey(app.status) | t }}</span>
               </div>
 
               @if (app.status === 'Accepted') {
                 <div class="offer-outcome offer-outcome--accepted" role="status">
                   <span class="offer-outcome__mark">✓</span>
-                  <span><strong>Offer accepted at {{ latestOfferAmount(app) }}</strong><small>Negotiation closed · booking created</small></span>
+                  <span><strong>Offer accepted at {{ latestOfferAmount(app) }}</strong><small>{{ (backendBookingForApplication(app.id) || !backendEnabled ? 'bookingRecovery.created' : 'bookingRecovery.accepted') | t }}</small></span>
                 </div>
               } @else if (app.status === 'Rejected') {
                 <div class="offer-outcome offer-outcome--rejected" role="status">
@@ -232,11 +279,14 @@
                 </div>
               }
 
-              @if (app.status === 'Pending' || app.status === 'Negotiating') {
+              @if (canApplyToLoad(l) && (app.status === 'Pending' || app.status === 'Negotiating')) {
                 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
                 <button type="button" class="btn btn-outline btn-sm" (click)="openNegotiation(app.id)">
                   <app-icon name="i-message" [size]="15" /><span>{{ negotiatingApplicationId() === app.id ? ('loadDetails.app.hideOffers' | t) : ('loadDetails.yourApp.viewNegotiation' | t) }}</span>
                 </button>
+                @if (canWithdraw(app)) {
+                  <button type="button" class="btn btn-outline btn-sm" (click)="askWithdraw(app)">{{ 'loadDetails.withdraw' | t }}</button>
+                }
                 @if (canAcceptLatestOffer(app)) {
                   <button type="button" class="btn btn-primary btn-sm" (click)="askAcceptOffer(app.id)">
                     {{ 'loadDetails.yourApp.acceptOffer' | t:{ amount: latestOfferAmount(app) } }}
@@ -245,38 +295,15 @@
                 </div>
               } @else if (app.status === 'Accepted') {
                 @if (backendBookingForApplication(app.id); as acceptedBooking) {
-                  <div class="booking-token-card" role="status" aria-live="polite">
-                    <div class="booking-token-card__copy">
-                      <strong>Booking token</strong>
-                      @if (tokenPaymentState(app.id) === 'paid') {
-                        <span class="booking-token-card__success">Token paid · booking secured</span>
-                      } @else if (tokenPaymentState(app.id) === 'agreement') {
-                        <span>Both parties must accept the commercial terms before token payment.</span>
-                      } @else if (tokenPaymentState(app.id) === 'due') {
-                        <span>Pay {{ tokenAmountForApplication(app.id) }} to secure this booking.</span>
-                      } @else {
-                        <span>Token status is being confirmed…</span>
-                      }
-                    </div>
-                    @if (tokenPaymentState(app.id) === 'agreement') {
-                      <a class="btn btn-primary btn-sm" [routerLink]="bookingWorkflowPath()" [queryParams]="{ booking: acceptedBooking.uuid }">Review commercial terms</a>
-                    }
-                    @if (tokenPaymentState(app.id) === 'due') {
-                      <button type="button" class="btn btn-primary btn-sm" [disabled]="tokenSubmittingApplicationId() !== null" (click)="payBookingToken(app.id)">
-                        @if (tokenSubmittingApplicationId() === app.id) { <span class="button-loader" aria-hidden="true"></span> }
-                        <span>{{ tokenSubmittingApplicationId() === app.id ? 'Opening payment…' : 'Pay token' }}</span>
-                      </button>
-                    }
-                    @if (tokenErrorFor(app.id)) { <small class="booking-token-card__error" role="alert">{{ tokenErrorFor(app.id) }}</small> }
-                     @if (tokenNoticeFor(app.id)) { <small class="booking-token-card__success" role="status">{{ tokenNoticeFor(app.id) }}</small> }
-                     @if (tokenPaymentState(app.id) === 'paid') {
-                       <a class="btn btn-primary btn-sm" [routerLink]="bookingWorkflowPath()">Open booking workflow</a>
-                     }
-                  </div>
+                  <ng-container *ngTemplateOutlet="tokens; context: { $implicit: app, booking: acceptedBooking }" />
                 }
+                @if (backendEnabled && !backendBookingForApplication(app.id)) {
+                  <ng-container *ngTemplateOutlet="bookingRecovery; context: { $implicit: app }" />
+                } @else {
                 <button type="button" class="btn btn-outline btn-sm" style="margin-top:12px;" (click)="openChat(app.id)">
                   <app-icon name="i-message" [size]="15" /><span>{{ activeChatApplicationId() === app.id ? ('loadDetails.app.hideChat' | t) : ('loadDetails.yourApp.chatWithOwner' | t) }}</span>
                 </button>
+                }
               }
 
               @if (negotiatingApplicationId() === app.id && canNegotiate(app)) {
@@ -334,13 +361,20 @@
               }
             </div>
           </div>
-        } @else if (canApplyToLoad(l)) {
+        } @else if (canSubmitApplication()) {
           <div class="card">
             <div class="card-body" style="text-align:center;padding:36px 22px;">
+              @if (vehiclesLoading()) {
+                <p role="status">{{ 'fleetMatch.checking' | t }}</p>
+              } @else if (!registeredVehicles().length) {
+                <p role="status">{{ registeredVehiclesError() || ('fleetMatch.none' | t) }}</p>
+                <button type="button" class="btn btn-outline btn-sm" (click)="retryLoadData()">{{ 'fleetMatch.refresh' | t }}</button>
+              } @else {
               <p style="color:var(--color-text-muted);margin-bottom:16px;">{{ 'loadDetails.interest.body' | t }}</p>
               <button type="button" class="btn btn-primary" (click)="openApply()">
                 <app-icon name="i-plus" [size]="18" /><span>{{ 'loadDetails.interest.apply' | t }}</span>
               </button>
+              }
             </div>
           </div>
         } @else {
@@ -383,17 +417,19 @@
           <app-icon name="i-truck" [size]="18" />
           <select class="input" [ngModel]="vehicleRegNumber()" (ngModelChange)="selectApplicationVehicle($event)" name="vehicleRegNumber" aria-label="Select one of your registered vehicles">
             @if (registeredVehicles().length === 0) {
-              <option value="">No registered vehicles available</option>
+              <option value="">{{ (vehiclesLoading() ? 'fleetMatch.checking' : 'fleetMatch.no') | t }}</option>
             } @else {
               <option value="" disabled>Select a registered vehicle</option>
               @for (vehicle of registeredVehicles(); track vehicle.id) {
-                <option [value]="vehicle.regNumber">{{ vehicle.regNumber }} · {{ vehicle.vehicleType }} · {{ vehicle.status }}</option>
+                <option [value]="vehicle.regNumber">{{ vehicle.regNumber }} · {{ vehicle.vehicleType }} · {{ vehicle.capacity ? vehicle.capacity + ' t' : vehicle.status }}</option>
               }
             }
           </select>
         </div>
-        @if (registeredVehicles().length === 0) {
-          <p class="field-error" role="alert">{{ registeredVehiclesError() || 'Register a vehicle in My Vehicles before applying for a load.' }}</p>
+        @if (registeredVehicles().length === 0 && !vehiclesLoading()) {
+          <p class="field-error" role="alert">{{ registeredVehiclesError() || ('fleetMatch.none' | t) }}</p>
+        } @else if (backendEnabled) {
+          <small>{{ 'fleetMatch.hint' | t }}</small>
         }
       </div>
       <div class="field">
@@ -422,9 +458,11 @@
   }
 
   @if (confirmAction(); as action) {
-    <app-modal [title]="action.type === 'reject' ? ('loadDetails.confirm.reject.title' | t) : (action.type === 'acceptOffer' ? ('loadDetails.confirm.acceptOffer.title' | t) : ('loadDetails.confirm.accept.title' | t))" (close)="confirmAction.set(null)">
+    <app-modal [title]="('loadDetails.confirm.' + action.type + '.title') | t" (close)="!confirmSubmitting() && confirmAction.set(null)">
       <p>
-        @if (action.type === 'acceptOffer') {
+        @if (action.type === 'withdraw') {
+          {{ 'loadDetails.withdrawHint' | t }}
+        } @else if (action.type === 'acceptOffer') {
           {{ 'loadDetails.confirm.acceptOffer.before' | t }} <b>{{ action.applicantName }}</b>{{ 'loadDetails.confirm.acceptOffer.after' | t }}
         } @else if (action.type === 'accept') {
           {{ 'loadDetails.confirm.accept.before' | t }} <b>{{ action.applicantName }}</b>{{ 'loadDetails.confirm.accept.after' | t }}

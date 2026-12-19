@@ -3,8 +3,8 @@ import { map } from 'rxjs';
 import { ApiClientService } from './api-client.service';
 
 export const ADMIN_REPORT_STATES = {
-  loads: ['open', 'applications_received', 'booked', 'closed', 'cancelled', 'other'],
-  applications: ['pending', 'negotiating', 'accepted', 'rejected', 'withdrawn', 'other'],
+  loads: ['open', 'applications_received', 'booked', 'closed', 'cancelled', 'expired', 'other'],
+  applications: ['pending', 'negotiating', 'accepted', 'rejected', 'withdrawn', 'cancelled', 'expired', 'other'],
   bookings: ['awaiting_deposit', 'confirmed', 'vehicle_assigned', 'driver_assigned', 'loading_completed', 'in_transit', 'completed', 'settlement_pending', 'settled', 'cancelled', 'disputed', 'other'],
 } as const;
 export type AdminReportTable = keyof typeof ADMIN_REPORT_STATES;

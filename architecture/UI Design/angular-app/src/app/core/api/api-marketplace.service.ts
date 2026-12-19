@@ -5,6 +5,9 @@ import { BookingLifecycle } from '../models/booking-lifecycle.model';
 
 /** Backend load contract used by the first marketplace integration slice. */
 export interface ApiLoad {
+  fleet_match?: boolean;
+  cancellation_reason?: string;
+  cancelled_at?: string | null;
   pickup_address?: string | null;
   drop_address?: string | null;
   notes?: string | null;
@@ -32,6 +35,10 @@ export interface ApiLoad {
 }
 
 export interface LoadSearchParams {
+  fleet_match?: boolean;
+  pickup_date?: string;
+  max_weight_tons?: string;
+  q?: string;
   pickup_city?: string;
   drop_city?: string;
   vehicle_type?: string;
@@ -51,6 +58,7 @@ export interface CreateApplicationPayload {
 
 /** A provider-owned vehicle eligible to be selected in a marketplace application. */
 export interface ApiMarketplaceVehicle {
+  matching_capacity_tons?: number;
   uuid: string;
   registration_number: string;
   vehicle_type: string;
@@ -265,8 +273,19 @@ export class ApiMarketplaceService {
   }
 
   listLoadsPage(page = 1) {
-    return this.api.get<ApiLoad[]>('loads', { mine: true, page, per_page: 20 }).pipe(map((r) => {
-      if (!r.success || !Array.isArray(r.data) || !r.meta?.current_page || !r.meta.last_page || !Number.isInteger(r.meta.total)) throw new Error('Invalid load page');
+    return this.loadPage({ mine: true, page, per_page: 20 });
+  }
+
+  listBoardPage(filters: Pick<LoadSearchParams, 'q' | 'pickup_city' | 'drop_city' | 'vehicle_type' | 'pickup_date' | 'max_weight_tons' | 'fleet_match'>, page = 1) {
+    return this.loadPage({ ...filters, board: true, page, per_page: 20 });
+  }
+
+  private loadPage(params: Record<string, string | number | boolean>) {
+    return this.api.get<ApiLoad[]>('loads', params).pipe(map((r) => {
+      if (!r.success || !Array.isArray(r.data) || !r.meta?.current_page || !r.meta.last_page
+        || !Number.isInteger(r.meta.current_page) || r.meta.current_page < 1
+        || !Number.isInteger(r.meta.last_page) || r.meta.last_page < 1
+        || !Number.isInteger(r.meta.total) || r.meta.total! < 0) throw new Error('Invalid load page');
       return { rows: r.data.map((l) => this.normalizeLoad(l)), page: r.meta.current_page, lastPage: r.meta.last_page, total: r.meta.total! };
     }));
   }
@@ -298,6 +317,13 @@ export class ApiMarketplaceService {
     return this.api.get<ApiLoad>(`loads/${encodeURIComponent(uuid)}`).pipe(map((response) => this.normalizeLoad(response.data)));
   }
 
+  cancelLoad(uuid: string, reason: string): Observable<ApiLoad> {
+    return this.api.post<ApiLoad>(`loads/${encodeURIComponent(uuid)}/cancel`, { reason }).pipe(map(r => {
+      if (!r.success || r.data?.uuid !== uuid || r.data.status !== 'cancelled') throw new Error('Cancellation not confirmed');
+      return this.normalizeLoad(r.data);
+    }));
+  }
+
   updateLoad(uuid: string, payload: Record<string, unknown>): Observable<ApiLoad> {
     return this.api.put<ApiLoad>(`loads/${encodeURIComponent(uuid)}`, payload).pipe(map(response => response.data));
   }
@@ -306,8 +332,8 @@ export class ApiMarketplaceService {
     return this.api.post<ApiLoad>('loads', payload).pipe(map((response) => response.data));
   }
 
-  listMarketplaceVehicles(): Observable<ApiMarketplaceVehicle[]> {
-    return this.api.get<ApiMarketplaceVehicle[]>('marketplace-vehicles').pipe(map((response) => response.data));
+  listMarketplaceVehicles(loadUuid?: string): Observable<ApiMarketplaceVehicle[]> {
+    return this.api.get<ApiMarketplaceVehicle[]>('marketplace-vehicles', loadUuid ? { load_uuid: loadUuid } : {}).pipe(map((response) => response.data));
   }
 
   getMarketplaceVehicle(uuid: string): Observable<ApiMarketplaceVehicle> {
@@ -359,6 +385,10 @@ export class ApiMarketplaceService {
     return this.api.post<unknown>(`loads/${encodeURIComponent(loadUuid)}/applications/${encodeURIComponent(applicationUuid)}/accept`, {}).pipe(map((response) => response.data));
   }
 
+  withdrawApplication(loadUuid: string, applicationUuid: string): Observable<unknown> {
+    return this.api.post<unknown>(`loads/${encodeURIComponent(loadUuid)}/applications/${encodeURIComponent(applicationUuid)}/withdraw`, {});
+  }
+
   rejectApplication(loadUuid: string, applicationUuid: string): Observable<unknown> {
     return this.api.post<unknown>(`loads/${encodeURIComponent(loadUuid)}/applications/${encodeURIComponent(applicationUuid)}/reject`, {}).pipe(map((response) => response.data));
   }
@@ -387,8 +417,10 @@ export class ApiMarketplaceService {
     return this.api.get<{ order: ApiTokenOrder; payments: unknown[] }>(`marketplace-bookings/${encodeURIComponent(bookingUuid)}/token-orders/${encodeURIComponent(orderUuid)}/status`).pipe(map((response) => response.data));
   }
 
-  listMarketplaceBookings(): Observable<ApiMarketplaceBooking[]> {
-    return this.api.get<ApiMarketplaceBooking[]>('marketplace-bookings', { per_page: 100 }).pipe(map((response) => response.data));
+  listMarketplaceBookings(loadUuid?: string): Observable<ApiMarketplaceBooking[]> {
+    return this.api.get<ApiMarketplaceBooking[]>('marketplace-bookings', {
+      per_page: 100, ...(loadUuid ? { load_uuid: loadUuid } : {}),
+    }).pipe(map((response) => response.data));
   }
 
   getMarketplaceBooking(uuid: string): Observable<ApiMarketplaceBooking> {

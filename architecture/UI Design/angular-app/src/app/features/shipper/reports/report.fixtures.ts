@@ -3,7 +3,7 @@ export const reportUuid = '5c18b398-8a75-4017-9ecf-e268282a4852';
 export const reportFixture: ShipperReportPage = {
   table: 'loads', filters: { from: null, to: null, q: '', timezone: 'Asia/Kolkata', basis: 'created_at' },
   summary: {
-    loads: { total: 1, applications: 2, pending_applications: 1, with_booking: 1, statuses: { open: 0, applications_received: 0, booked: 1, closed: 0, cancelled: 0, other: 0 } },
+    loads: { total: 1, applications: 2, pending_applications: 1, with_booking: 1, statuses: { open: 0, applications_received: 0, booked: 1, closed: 0, cancelled: 0, expired: 0, other: 0 } },
     bookings: { total: 1, stages: { awaiting: 0, planned: 0, active: 0, delivered: 1, paused: 0, cancelled: 0, other: 0 }, approved_pods: 1, delivered_without_approved_pod: 0 },
   },
   rows: [{ uuid: reportUuid, reference: 'RPT-QA-LOAD', pickup_city: 'Delhi', drop_city: 'Jaipur', material: '<script>escaped goods</script>',

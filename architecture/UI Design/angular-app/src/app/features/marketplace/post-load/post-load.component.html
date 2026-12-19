@@ -1,9 +1,11 @@
-<h1>{{ (editing ? 'loadEdit.title' : 'postLoad.title') | t }} {{ original()?.load_id }}</h1>
-<p class="desc">{{ (editing ? 'loadEdit.hint' : 'postLoad.desc') | t }}</p>
+<h1>{{ (editing ? 'loadEdit.title' : copying && !submitted() ? 'loadCopy.title' : 'postLoad.title') | t }} {{ submitted() ? '' : original()?.load_id }}</h1>
+@if (!submitted()) {
+  <p class="desc">{{ (editing ? 'loadEdit.hint' : copying ? 'loadCopy.hint' : 'postLoad.desc') | t }}</p>
+}
 
-@if (editing && (locked() || !original())) {
+@if (needsSource && (locked() || !original())) {
   @if (locked()) {
-    <p role="alert">{{ 'loadEdit.unavailable' | t }}</p>
+    <p role="alert">{{ (copying ? 'loadCopy.unavailable' : 'loadEdit.unavailable') | t }}</p>
     <button class="btn btn-outline" type="button" (click)="goToMyLoads()">{{ 'postLoad.success.viewMyLoads' | t }}</button>
   } @else {
     <p role="status">{{ 'loadEdit.loading' | t }}</p>
@@ -101,7 +103,7 @@
           @if (errorFor('notes')) { <p class="field-error">{{ errorFor('notes') }}</p> }
         </div>
 
-        @if (editing) {
+        @if (needsSource) {
           <button type="button" class="btn btn-outline" [disabled]="submitting()" (click)="goToMyLoads()">{{ 'common.cancel' | t }}</button>
         }
         <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting() || !formValid()">

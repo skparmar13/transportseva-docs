@@ -116,6 +116,65 @@ async function commercialAgreement(page: Page, j: Journey) {
 }
 async function note(j: Journey, message: string) { j.events.push(message); await save(); }
 
+const indiaTime = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata', year: 'numeric',
+  month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(' ', 'T');
+
+async function issueMatrixLR(page: Page, j: Journey) {
+  const path = 'marketplace-bookings/' + j.booking.uuid + '/consignment';
+  if ((await api(page, path)).current) return;
+  const lr = await api(page, path, 'POST', {
+    expected_version: 0, request_uuid: crypto.randomUUID(), document_type: 'LR',
+    number: 'QA/MATRIX/' + j.load.load_id, issue_date: indiaTime().slice(0, 10),
+    issuer_name: 'QA Matrix Carrier', issuer_address: 'Synthetic QA carrier address',
+    consignor_name: 'QA Sender', consignor_address: 'Synthetic Delhi address',
+    consignee_name: 'QA Receiver', consignee_address: 'Synthetic Navi Mumbai address',
+    package_count: 100, package_unit: 'cartons', tax_liable_party: 'not_recorded', attested: true,
+  }, 201);
+  expect(lr.version).toBe(1);
+  await note(j, 'Synthetic LR issued for 100 cartons');
+}
+
+async function cleanDelivery(page: Page, j: Journey) {
+  const path = 'marketplace-bookings/' + j.booking.uuid + '/delivery';
+  const reference = 'QA-MATRIX-' + j.load.load_id;
+  const records = (await api(page, path)).records;
+  expect(records.length).toBeLessThanOrEqual(1);
+  let record = records[0];
+  if (!record) {
+    const card = await openBooking(page, actor(j.winner), j);
+    const panel = card.locator('app-booking-delivery');
+    await panel.getByRole('button', { name: 'Record delivery receipt', exact: true }).click();
+    const form = panel.locator('[data-delivery-form]');
+    const basis = form.locator('select[name=delivery-basis]');
+    if (await basis.isEnabled()) await basis.selectOption('packages');
+    await expect(basis).toHaveValue('packages');
+    await form.locator('[name=delivery-received]').fill('100');
+    await form.locator('[name=delivery-final]').check();
+    for (const field of ['damaged', 'short']) await form.locator('[name=delivery-' + field + ']').fill('0');
+    await form.locator('[name=delivery-reference]').fill(reference);
+    await form.locator('[name=delivery-receiver]').fill('QA matrix consignee');
+    await form.locator('[name=delivery-time]').fill(indiaTime());
+    await form.locator('[name=delivery-location]').fill('Synthetic Navi Mumbai receipt yard');
+    await form.locator('[name=delivery-note]').fill('Synthetic QA receipt of all 100 cartons in good condition.');
+    await form.locator('[name=delivery-file]').setInputFiles({ name: 'SYNTHETIC-QA-POD.png', mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') });
+    await form.locator('[name=delivery-attested]').check();
+    record = await submit(page, 'POST', path + '/records', () => form.getByRole('button', { name: 'Save delivery evidence' }).click(), 201);
+    await note(j, 'Carrier recorded full delivery with synthetic POD');
+  }
+  await login(page, actor(j.owner));
+  if (record.status !== 'confirmed') {
+    const card = await openBooking(page, actor(j.owner), j);
+    const row = card.locator('[data-delivery-record="' + record.uuid + '"]');
+    await row.locator('[data-delivery-note]').fill('Synthetic QA owner reviewed evidence and counted 100 cartons.');
+    await submit(page, 'POST', path + '/records/' + record.uuid + '/review',
+      () => row.getByRole('button', { name: 'Accept clean final POD', exact: true }).click());
+  }
+  j.booking = await api(page, 'marketplace-bookings/' + j.booking.uuid);
+  expect(j.booking.workflow.pod.status).toBe('approved');
+  await save();
+}
+
 async function adminLogin(page: Page) {
   await page.goto('/auth/staff/login'); await page.locator('input[name=email]').fill('admin@test.local'); await page.locator('input[name=password]').fill('password123');
   await submit(page, 'POST', 'auth/login', () => page.locator('form button[type=submit]').click()); await expect(page).toHaveURL(/\/admin\//, { timeout: 60_000 });
@@ -309,7 +368,7 @@ for (const key of ['shipper-owner', 'shipper-transporter', 'transporter-owner', 
     for (const code of j.applicants) expect(apps.find((a: any) => a.uuid === j.apps[code].uuid)?.status).toBe(code === j.winner ? 'accepted' : 'rejected');
     await note(j, 'Counter-offer accepted at exact amount; two competing applications rejected');
   });
-  await test.step('Pay both mock booking tokens through UI', async () => {
+  if (j.booking.status === 'awaiting_tokens') await test.step('Pay both mock booking tokens through UI', async () => {
     await commercialAgreement(page, j);
     for (const party of [owner, winner]) {
       await login(page, party); let b = await api(page, `marketplace-bookings/${j.booking.uuid}`);
@@ -338,7 +397,7 @@ for (const key of ['shipper-owner', 'shipper-transporter', 'transporter-owner', 
   if (!j.booking.workflow.loading_confirmed_at) { const card = await openBooking(page, owner, j); await workflow(page, j, () => card.getByRole('button', { name: /^Confirm Loading$/i }).click()); }
   await note(j, 'Vehicle/driver selected and loading confirmed');
   if (j.advance !== false) await transfer(page, j, 'loading_advance', Math.round(j.freight * 40) / 100);
-  if (!j.booking.workflow.trip_started_at) { await login(page, winner); await prepareReviewedDispatch(page, j.booking.uuid, () => login(page, winner)); const card = await openBooking(page, winner, j); await attestDispatch(card); await workflow(page, j, () => card.getByRole('button', { name: /^Start Trip$/i }).click()); }
+  if (!j.booking.workflow.trip_started_at) { await login(page, winner); await issueMatrixLR(page, j); await prepareReviewedDispatch(page, j.booking.uuid, () => login(page, winner)); const card = await openBooking(page, winner, j); await attestDispatch(card); await workflow(page, j, () => card.getByRole('button', { name: /^Start Trip$/i }).click()); }
   if (key !== trackingCase || j.booking.status !== 'completed') {
     await testTrackingRoute(page, owner, j);
     if (key === trackingCase) await testSimulatedTracking(page, j);
@@ -353,6 +412,9 @@ for (const key of ['shipper-owner', 'shipper-transporter', 'transporter-owner', 
     await transfer(page, j, 'mid_trip', 2000, j.booking.workflow.mid_trip_milestones[0].id, key === 'transporter-transporter');
   }
   await login(page, winner);
+  if (j.booking.workflow.delivery_policy_version === 1) {
+    await cleanDelivery(page, j);
+  } else {
   if (!j.booking.workflow.trip_completed_at) { const card = await openBooking(page, winner, j); await workflow(page, j, () => card.getByRole('button', { name: /Mark Trip Completed/i }).click()); }
   if (!j.booking.workflow.pod) {
     const card = await openBooking(page, winner, j); await card.getByRole('button', { name: /^Upload POD$/i }).click();
@@ -365,8 +427,9 @@ for (const key of ['shipper-owner', 'shipper-transporter', 'transporter-owner', 
     const card = await openBooking(page, owner, j); await card.getByRole('button', { name: /^Approve POD$/i }).click();
     j.booking = await submit(page, 'POST', `marketplace-bookings/${j.booking.uuid}/pod/review`, () => page.getByRole('dialog').getByRole('button', { name: /^Approve POD$/i }).click()); await save();
   }
+  }
   await login(page, owner); const beforeFinal = await api(page, `marketplace-bookings/${j.booking.uuid}/direct-payments`);
-  await transfer(page, j, 'final', beforeFinal.amounts.available_to_report);
+  if (beforeFinal.amounts.confirmed_unpaid > 0) await transfer(page, j, 'final', beforeFinal.amounts.available_to_report);
   await login(page, owner); j.booking = await api(page, `marketplace-bookings/${j.booking.uuid}`);
   j.ledger = await api(page, `marketplace-bookings/${j.booking.uuid}/direct-payments`);
   expect(j.booking.status).toBe('completed'); expect(j.booking.workflow.pod.status).toBe('approved');

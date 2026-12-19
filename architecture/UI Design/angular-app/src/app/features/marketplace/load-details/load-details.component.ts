@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval, of, switchMap, timeout, TimeoutError } from 'rxjs';
+import { interval, switchMap, timeout, TimeoutError } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
@@ -10,7 +11,7 @@ import { SessionService } from '../../../core/services/session.service';
 import { Load, LoadApplication, NegotiationMessage, NegotiationOffer, VehicleType } from '../../../core/models/marketplace.model';
 import { TranslatePipe } from '../../../core/i18n';
 import { API_CONFIG } from '../../../core/api/api-config';
-import { ApiApplication, ApiChatMessage, ApiLoad, ApiMarketplaceBooking, ApiMarketplaceService, ApiMarketplaceVehicle, ApiOffer, ApiTokenOrder } from '../../../core/api/api-marketplace.service';
+import { ApiApplication, ApiChatMessage, ApiLoad, ApiMarketplaceBooking, ApiMarketplaceService, ApiMarketplaceVehicle, ApiOffer } from '../../../core/api/api-marketplace.service';
 import { CashfreeCheckoutService } from '../../../core/api/cashfree-checkout.service';
 import { FleetMockService } from '../../../core/services/fleet-mock.service';
 import { formatLoadReference } from '../../../core/utils/load-reference';
@@ -19,6 +20,7 @@ import { formatDate, formatDateTime } from '../../../core/utils/date-format';
 import { formatCurrencyAmount } from '../../../core/utils/currency-format';
 
 interface ApplicationVehicle {
+  capacity?: number;
   id: string;
   regNumber: string;
   vehicleType: VehicleType;
@@ -43,7 +45,7 @@ interface ApplicationVehicle {
 @Component({
   selector: 'app-load-details',
   standalone: true,
-  imports: [IconComponent, ModalComponent, FormsModule, RouterLink, TranslatePipe],
+  imports: [IconComponent, ModalComponent, FormsModule, RouterLink, TranslatePipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './load-details.component.html',
 })
@@ -59,12 +61,45 @@ export class LoadDetailsComponent {
   private chatPollInFlight = false;
 
   private readonly loadId = this.route.snapshot.paramMap.get('id') ?? '';
-  private readonly backendLoad = signal<ApiLoad | undefined>(undefined);
+  protected readonly backendLoad = signal<ApiLoad | undefined>(undefined);
+  protected readonly cancelling = signal(false);
+  protected readonly cancelBusy = signal(false);
+  protected readonly cancelFailed = signal(false);
+  protected cancelReason = '';
+
+  protected cancelLoad(): void {
+    const load = this.backendLoad();
+    const reason = this.cancelReason.trim();
+    if (!this.cancelling() || this.cancelBusy() || !reason || reason.length > 500 ||
+        !load?.viewer_is_owner || !['open', 'applications_received'].includes(load.status)) return;
+    this.cancelBusy.set(true);
+    this.cancelFailed.set(false);
+    this.apiMarketplace.cancelLoad(load.uuid, reason).pipe(timeout(30000), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        this.cancelBusy.set(false);
+        this.cancelling.set(false);
+        this.cancelReason = '';
+        this.backendLoad.set(result);
+        this.backendApplications.set([]);
+        this.applicationsLoading.set(true);
+        this.loadBackendApplications();
+      },
+      error: error => {
+        this.cancelBusy.set(false);
+        this.cancelFailed.set(true);
+        if ([403, 404, 409].includes(error.status)) {
+          this.cancelling.set(false);
+          this.reloadBackendData();
+        }
+      },
+    });
+  }
   private readonly backendApplications = signal<ApiApplication[]>([]);
   private readonly backendOffers = signal<Record<string, ApiOffer[]>>({});
   private readonly backendOfferErrors = signal<Record<string, string>>({});
   private readonly backendBookings = signal<ApiMarketplaceBooking[]>([]);
-  private readonly backendTokenOrders = signal<Record<string, ApiTokenOrder[]>>({});
+  protected readonly bookingCheck = signal<'checking' | 'failed' | 'ready' | 'saving'>('checking');
+  protected readonly bookingError = signal('');
   private readonly backendChatMessages = signal<Record<string, ApiChatMessage[]>>({});
   private readonly backendRegisteredVehicles = signal<ApiMarketplaceVehicle[]>([]);
   protected readonly loading = signal(API_CONFIG.useBackend);
@@ -73,6 +108,7 @@ export class LoadDetailsComponent {
   protected readonly loadError = signal('');
   protected readonly applicationsError = signal('');
   protected readonly registeredVehiclesError = signal('');
+  protected readonly vehiclesLoading = signal(false);
   protected readonly applicationsOutOfSync = computed(() =>
     API_CONFIG.useBackend
       && this.isOwner()
@@ -106,7 +142,13 @@ export class LoadDetailsComponent {
         this.loadError.set('');
         // Only an applicant needs a selectable vehicle list. Avoid placing
         // needless provider-only work in front of a shipper's applications.
-        if (!this.isOwner()) this.loadRegisteredVehicles();
+        if (!this.isOwner() && !this.isProviderViewer()) {
+          this.backendApplications.set([]);
+          this.backendBookings.set([]);
+          this.applicationsLoading.set(false);
+          return;
+        }
+        if (this.isProviderViewer() && load.status && ['open', 'applications_received'].includes(load.status)) this.loadRegisteredVehicles();
         this.loadBackendApplications();
       },
       error: (error) => {
@@ -131,7 +173,10 @@ export class LoadDetailsComponent {
         this.applicationsLoading.set(false);
         this.applicationsError.set('');
         this.backendApplications.set(applications);
-        this.openRequestedChat();
+        const action = this.confirmAction();
+        if (action && applications.some(app => app.uuid === action.applicationId && app.status === 'accepted')) {
+          this.confirmAction.set(null);
+        }
         this.openRequestedOffers();
         this.actionInFlightApplicationId.set(null);
         for (const application of applications) {
@@ -167,7 +212,7 @@ export class LoadDetailsComponent {
 
   private openRequestedChat(): void {
     const requested = this.route.snapshot.queryParamMap.get('chat');
-    if (!requested || this.activeChatApplicationId() === requested) return;
+    if (!requested || this.activeChatApplicationId() === requested || !this.backendBookingForApplication(requested)) return;
     if (this.backendApplications().some((application) => application.uuid === requested && application.status === 'accepted')) {
       this.openChat(requested);
     }
@@ -186,27 +231,58 @@ export class LoadDetailsComponent {
       this.backendBookings.set([]);
       return;
     }
-    this.apiMarketplace.listMarketplaceBookings().subscribe({
+    this.bookingCheck.set('checking');
+    this.apiMarketplace.listMarketplaceBookings(this.loadId).pipe(timeout(30000)).subscribe({
       next: (bookings) => {
         const loadBookings = bookings.filter((booking) => booking.load_uuid === this.loadId);
         this.backendBookings.set(loadBookings);
-        // Token orders are scoped to the signed-in party. Fetch them with the
-        // booking so the accepted application always exposes the next action
-        // instead of forcing users to discover it from the Bookings screen.
-        for (const booking of loadBookings) this.loadTokenOrders(booking.uuid);
+        this.openRequestedChat();
+        this.bookingCheck.set('ready');
+        if (loadBookings.length) this.bookingError.set('');
       },
-      error: () => this.backendBookings.set([]),
+      error: () => this.bookingCheck.set('failed'),
+    });
+  }
+
+  protected recoverBooking(applicationId: string): void {
+    if (!API_CONFIG.useBackend || this.bookingCheck() !== 'ready' || this.backendBookings().length
+      || this.backendLoad()?.status !== 'booked'
+      || !this.backendApplications().some(app => app.uuid === applicationId && app.status === 'accepted')) return;
+    this.finishBooking(applicationId);
+  }
+
+  private finishBooking(applicationId: string): void {
+    this.bookingCheck.set('saving');
+    this.bookingError.set('');
+    const refresh = () => {
+      this.confirmSubmitting.set(false);
+      this.confirmAction.set(null);
+      this.reloadBackendData();
+    };
+    this.apiMarketplace.createMarketplaceBooking(this.loadId, applicationId).pipe(timeout(30000)).subscribe({
+      next: refresh,
+      error: error => {
+        // The server may have committed even if the response never arrived.
+        this.bookingError.set(apiErrorMessage(error, 'Booking could not be confirmed. Please try again.'));
+        refresh();
+      },
     });
   }
 
   private loadRegisteredVehicles(): void {
     if (!API_CONFIG.useBackend) return;
-    this.apiMarketplace.listMarketplaceVehicles().subscribe({
+    this.vehiclesLoading.set(true);
+    this.backendRegisteredVehicles.set([]);
+    this.registeredVehiclesError.set('');
+    this.apiMarketplace.listMarketplaceVehicles(this.loadId).pipe(timeout(30000), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (vehicles) => {
         this.backendRegisteredVehicles.set(vehicles);
-        this.registeredVehiclesError.set('');
+        this.vehiclesLoading.set(false);
       },
-      error: (error) => this.registeredVehiclesError.set(apiErrorMessage(error, 'Your registered vehicles could not be loaded.')),
+      error: (error) => {
+        this.vehiclesLoading.set(false);
+        this.registeredVehiclesError.set(apiErrorMessage(error, 'Your registered vehicles could not be loaded.'));
+      },
     });
   }
   protected retryLoadData(): void {
@@ -216,16 +292,6 @@ export class LoadDetailsComponent {
     this.reloadBackendData();
   }
 
-  private loadTokenOrders(bookingUuid: string): void {
-    if (!API_CONFIG.useBackend) return;
-    this.apiMarketplace.listTokenOrders(bookingUuid).subscribe({
-      next: (orders) => this.backendTokenOrders.update((current) => ({ ...current, [bookingUuid]: orders })),
-      // A token order is created lazily when the user starts payment. An
-      // empty response is therefore expected for a newly accepted booking;
-      // only transport/API errors need to be surfaced at payment time.
-      error: () => this.backendTokenOrders.update((current) => ({ ...current, [bookingUuid]: current[bookingUuid] ?? [] })),
-    });
-  }
   protected readonly load = computed<Load | undefined>(() => API_CONFIG.useBackend ? this.mapLoad(this.backendLoad()) : this.formatLoad(this.marketplace.getLoadById(this.loadId)()));
   protected readonly applications = computed<LoadApplication[]>(() => API_CONFIG.useBackend ? this.backendApplications().map((app) => this.mapApplication(app)) : this.marketplace.getApplicationsForLoad(this.loadId)().map((app) => this.formatApplication(app)));
   /** A load application must be tied to a vehicle registered by this signed-in provider. */
@@ -234,6 +300,7 @@ export class LoadDetailsComponent {
       return this.backendRegisteredVehicles()
         .map((vehicle) => ({
           id: vehicle.uuid,
+          capacity: vehicle.matching_capacity_tons,
           regNumber: vehicle.registration_number,
           vehicleType: vehicle.vehicle_type as VehicleType,
           status: (vehicle.availability_status ?? vehicle.status).replace(/_/g, ' '),
@@ -253,8 +320,13 @@ export class LoadDetailsComponent {
     return formatDateTime(value);
   }
 
-  protected displayStatus(load: Load): Load['status'] | 'Applied' {
-    if (this.isOwner()) return load.status;
+  protected displayStatus(load: Load): Load['status'] | 'Applied' | 'Withdrawn' | 'Accepted' {
+    if (this.backendEnabled && load.status === 'Booked') {
+      const accepted = this.applications().find(app => app.status === 'Accepted');
+      if (accepted) return this.backendBookingForApplication(accepted.id) ? 'Booked' : 'Accepted';
+    }
+    if (this.isOwner() || load.status === 'Expired' || load.status === 'Cancelled') return load.status;
+    if (this.myApplication()?.status === 'Withdrawn') return 'Withdrawn';
     if (this.myApplication()) return 'Applied';
     return load.status === 'Applications Received' ? 'Open' : load.status;
   }
@@ -262,11 +334,15 @@ export class LoadDetailsComponent {
   protected readonly isOwner = computed(() => API_CONFIG.useBackend
     ? this.backendLoad()?.viewer_is_owner === true
     : this.load()?.postedBy === this.session.role());
+  protected readonly isProviderViewer = computed(() =>
+    ['transporter', 'truck-owner'].includes(this.session.role()) &&
+    (API_CONFIG.useBackend ? this.backendLoad()?.viewer_is_owner === false : !this.isOwner()));
+
   protected readonly myApplication = computed(() =>
     this.applications().find((app) => app.applicantRole === this.session.role()),
   );
   protected readonly booking = computed(() =>
-    this.marketplace.bookings().find((b) => b.loadId === this.loadId),
+    API_CONFIG.useBackend ? undefined : this.marketplace.bookings().find((b) => b.loadId === this.loadId),
   );
 
   /** Backend booking created when an offer is accepted, matched to its application. */
@@ -274,28 +350,34 @@ export class LoadDetailsComponent {
     return this.backendBookings().find((booking) => booking.application_uuid === applicationId);
   }
 
-  protected tokenOrderForApplication(applicationId: string): ApiTokenOrder | undefined {
-    const booking = this.backendBookingForApplication(applicationId);
-    if (!booking) return undefined;
-    const orders = this.backendTokenOrders()[booking.uuid] ?? [];
-    return orders[0];
+  protected tokenLabel(status: string | null | undefined): string {
+    const keys: Record<string, string> = {
+      awaiting_payment: 'pending', paid: 'paid', refund_pending: 'refundPending', refunded: 'refunded',
+      forfeiture_pending: 'forfeiturePending', forfeited: 'forfeited',
+    };
+    return 'bookings.tokenStatus.' + (status === null ? 'pending' : keys[status ?? ''] ?? 'unknown');
   }
 
-  protected tokenPaymentState(applicationId: string): 'due' | 'paid' | 'waiting' | 'unavailable' | 'agreement' {
+  protected tokenPaymentState(applicationId: string) {
     const booking = this.backendBookingForApplication(applicationId);
     if (!booking) return 'unavailable';
-    const order = this.tokenOrderForApplication(applicationId);
-    if (order?.status === 'paid' || booking.status === 'confirmed') return 'paid';
+    const mine = this.isOwner() ? booking.owner_token_status : booking.provider_token_status;
+    const other = this.isOwner() ? booking.provider_token_status : booking.owner_token_status;
+    if (['cancelled', 'disputed', 'completed', 'in_transit'].includes(booking.status)) return 'workflow';
+    if (booking.status === 'confirmed' && mine === 'paid' && other === 'paid') return 'confirmed';
+    if (booking.status !== 'awaiting_tokens') return 'unavailable';
     if (booking.commercial_agreement?.required && booking.commercial_agreement.status !== 'agreed') return 'agreement';
-    if (['awaiting_tokens', 'awaiting_deposit', 'Awaiting Deposit'].includes(String(booking.status))) return 'due';
-    return 'waiting';
+    if (mine === 'paid' && other === 'paid') return 'processing';
+    const payable = (status: string | null | undefined) => status === null || status === 'awaiting_payment';
+    if (mine === 'paid' && payable(other)) return 'waiting';
+    const amount = Number(this.isOwner() ? booking.owner_token_amount : booking.provider_token_amount);
+    if (payable(mine) && (payable(other) || other === 'paid') && Number.isFinite(amount) && amount > 0) return 'due';
+    return 'unavailable';
   }
 
   protected tokenAmountForApplication(applicationId: string): string {
-    const order = this.tokenOrderForApplication(applicationId);
     const booking = this.backendBookingForApplication(applicationId);
-    const amount = this.isOwner() ? booking?.owner_token_amount : booking?.provider_token_amount;
-    return formatCurrencyAmount(order?.amount ?? amount ?? 1000);
+    return formatCurrencyAmount(this.isOwner() ? booking?.owner_token_amount : booking?.provider_token_amount);
   }
 
   protected readonly tokenSubmittingApplicationId = signal<string | null>(null);
@@ -324,10 +406,16 @@ export class LoadDetailsComponent {
     this.tokenErrors.update((current) => ({ ...current, [applicationId]: '' }));
     this.tokenNotices.update((current) => ({ ...current, [applicationId]: '' }));
     this.tokenSubmittingApplicationId.set(applicationId);
-    const existingOrder = this.tokenOrderForApplication(applicationId);
-    const orderRequest = existingOrder ? of(existingOrder) : this.apiMarketplace.createTokenOrder(booking.uuid);
-    orderRequest.pipe(
-      switchMap((order) => this.apiMarketplace.createTokenCheckout(booking.uuid, order.uuid)),
+    // The server returns the existing order for this party on retry.
+    this.apiMarketplace.createTokenOrder(booking.uuid).pipe(
+      switchMap((order) => {
+        if (order.status !== 'awaiting_payment' || order.booking_uuid !== booking.uuid
+          || order.party_role !== (this.isOwner() ? 'owner' : 'provider')) {
+          this.reloadBackendData();
+          throw new Error('Token status changed. Check the latest booking status.');
+        }
+        return this.apiMarketplace.createTokenCheckout(booking.uuid, order.uuid);
+      }),
       switchMap((checkout) => API_CONFIG.paymentProvider === 'mock'
         ? this.apiMarketplace.verifyTokenPayment(booking.uuid, checkout.order.uuid)
         : this.cashfreeCheckout.open(checkout.payment_session_id).pipe(
@@ -335,18 +423,17 @@ export class LoadDetailsComponent {
         )),
     ).subscribe({
       next: (result) => {
-        this.backendTokenOrders.update((current) => ({ ...current, [booking.uuid]: [result.order] }));
         this.tokenSubmittingApplicationId.set(null);
         if (result.order.status === 'paid') {
           this.tokenNotices.update((current) => ({ ...current, [applicationId]: `Booking token paid successfully (${formatCurrencyAmount(result.order.amount)}).` }));
           this.reloadBackendData();
         } else {
-          this.tokenErrors.update((current) => ({ ...current, [applicationId]: 'Payment was not completed. You can safely retry the booking token.' }));
+          this.tokenErrors.update((current) => ({ ...current, [applicationId]: 'Payment is not confirmed. Check the status before trying again.' }));
         }
       },
       error: (error) => {
         this.tokenSubmittingApplicationId.set(null);
-        this.tokenErrors.update((current) => ({ ...current, [applicationId]: apiErrorMessage(error, 'We could not start the token payment. Please retry.' ) }));
+        this.tokenErrors.update((current) => ({ ...current, [applicationId]: apiErrorMessage(error, 'Payment status is uncertain. Check the status before trying again.') }));
       },
     });
   }
@@ -380,13 +467,20 @@ export class LoadDetailsComponent {
   });
 
   // Accept/reject confirm dialog
-  protected readonly confirmAction = signal<{ type: 'accept' | 'acceptOffer' | 'reject'; applicationId: string; applicantName: string; amount?: string } | null>(null);
+  protected readonly confirmAction = signal<{ type: 'accept' | 'acceptOffer' | 'reject' | 'withdraw'; applicationId: string; applicantName: string; amount?: string } | null>(null);
   protected readonly confirmSubmitting = signal(false);
   /** Prevents a second offer while an accept/reject request is completing. */
   protected readonly actionInFlightApplicationId = signal<string | null>(null);
   protected readonly actionError = signal('');
 
+  protected canSubmitApplication(): boolean {
+    const load = this.load();
+    return !!load && this.isProviderViewer() && this.canApplyToLoad(load) && !this.myApplication()
+      && !this.applicationsLoading() && !this.applicationsError() && !this.applying();
+  }
+
   protected openApply(): void {
+    if (!this.canSubmitApplication() || !this.registeredVehicles().length) return;
     this.applicationSubmissionError.set('');
     const selected = this.registeredVehicles().find((vehicle) => vehicle.regNumber === this.vehicleRegNumber())
       ?? this.registeredVehicles()[0];
@@ -403,6 +497,7 @@ export class LoadDetailsComponent {
   }
 
   protected submitApplication(): void {
+    if (!this.canSubmitApplication()) return;
     const load = this.load();
     const amount = this.quotedAmount();
     const selectedVehicle = this.registeredVehicles().find((vehicle) => vehicle.regNumber === this.vehicleRegNumber());
@@ -436,6 +531,10 @@ export class LoadDetailsComponent {
         error: (error) => {
           this.applying.set(false);
           this.applicationSubmissionError.set(apiErrorMessage(error, 'We could not submit your application. Please try again.'));
+          if (error.status === 422 && error.error?.errors?.vehicle_reg_number) {
+            this.vehicleRegNumber.set('');
+            this.loadRegisteredVehicles();
+          }
         },
       });
       return;
@@ -586,36 +685,55 @@ export class LoadDetailsComponent {
     this.confirmAction.set({ type: 'reject', applicationId, applicantName });
   }
 
+  protected canWithdraw(app: LoadApplication): boolean {
+    const load = this.load();
+    return API_CONFIG.useBackend && this.backendLoad()?.viewer_is_owner === false
+      && !!load && this.canApplyToLoad(load) && this.myApplication()?.id === app.id && this.canNegotiate(app);
+  }
+
+  protected askWithdraw(app: LoadApplication): void {
+    if (!this.canWithdraw(app)) return;
+    this.actionError.set('');
+    this.confirmAction.set({ type: 'withdraw', applicationId: app.id, applicantName: app.applicantName });
+  }
+
   protected confirmActionRun(): void {
     const action = this.confirmAction();
     if (!action || this.confirmSubmitting()) return;
     const application = this.applications().find((item) => item.id === action.applicationId);
-    if (!application || (action.type !== 'reject' && !this.canAcceptLatestOffer(application)) || (action.type === 'reject' && !this.canNegotiate(application))) {
+    const accepting = action.type === 'accept' || action.type === 'acceptOffer';
+    if (!application || (accepting && !this.canAcceptLatestOffer(application))
+      || (action.type === 'reject' && !this.canNegotiate(application))
+      || (action.type === 'withdraw' && !this.canWithdraw(application))) {
       this.actionError.set('This offer is no longer available. Refresh the page to see the latest negotiation status.');
       return;
     }
     this.actionError.set('');
     this.confirmSubmitting.set(true);
     this.actionInFlightApplicationId.set(action.applicationId);
-    const accepting = action.type === 'accept' || action.type === 'acceptOffer';
     if (API_CONFIG.useBackend) {
       const request = accepting
-        ? this.apiMarketplace.acceptApplication(this.loadId, action.applicationId)
+        ? this.apiMarketplace.acceptApplication(this.loadId, action.applicationId).pipe(timeout(30000))
+        : action.type === 'withdraw'
+        ? this.apiMarketplace.withdrawApplication(this.loadId, action.applicationId).pipe(timeout(30000))
         : this.apiMarketplace.rejectApplication(this.loadId, action.applicationId);
       request.subscribe({
         next: () => {
           if (accepting) {
-            this.apiMarketplace.createMarketplaceBooking(this.loadId, action.applicationId).subscribe({
-              next: () => { this.confirmSubmitting.set(false); this.confirmAction.set(null); this.reloadBackendData(); },
-              error: (error) => { this.confirmSubmitting.set(false); this.actionError.set(apiErrorMessage(error, 'The offer was accepted, but we could not create the booking. Please retry.')); this.reloadBackendData(); },
-            });
+            this.finishBooking(action.applicationId);
           } else {
             this.confirmSubmitting.set(false);
             this.confirmAction.set(null);
             this.reloadBackendData();
           }
         },
-        error: (error) => { this.confirmSubmitting.set(false); this.actionInFlightApplicationId.set(null); this.actionError.set(apiErrorMessage(error, 'This offer can no longer be accepted. Please refresh and try again.')); },
+        error: (error) => {
+          this.confirmSubmitting.set(false);
+          this.actionInFlightApplicationId.set(null);
+          this.actionError.set(apiErrorMessage(error, 'Please refresh the application and try again.'));
+          if (accepting) this.reloadBackendData();
+          if (action.type === 'withdraw' && [404, 409].includes(error.status)) this.reloadBackendData();
+        },
       });
       return;
     }
@@ -641,6 +759,7 @@ export class LoadDetailsComponent {
     const status: Load['status'] = rawStatus === 'booked' ? 'Booked'
       : rawStatus === 'in_transit' ? 'In Transit'
       : rawStatus === 'delivered' || rawStatus === 'completed' ? 'Delivered'
+      : rawStatus === 'expired' ? 'Expired'
       : rawStatus === 'cancelled' ? 'Cancelled'
       : rawStatus === 'applications_received' ? 'Applications Received' : 'Open';
     return {
@@ -712,7 +831,7 @@ export class LoadDetailsComponent {
       return;
     }
     this.chatLoading.set(true);
-    this.apiMarketplace.listMarketplaceBookings().subscribe({
+    this.apiMarketplace.listMarketplaceBookings(this.loadId).subscribe({
       next: (bookings) => {
         const matching = bookings.find((item) => item.application_uuid === applicationId);
         this.backendBookings.set(bookings.filter((booking) => booking.load_uuid === this.loadId));

@@ -12,7 +12,7 @@ import { GeoLocation } from './location.model';
  */
 export type VehicleType = 'Open Body Truck' | '20ft Container' | '32ft Trailer' | 'Mini Truck' | 'Tanker' | 'Trailer (Flatbed)';
 
-export type LoadStatus = 'Open' | 'Applications Received' | 'Booked' | 'In Transit' | 'Delivered' | 'Cancelled';
+export type LoadStatus = 'Open' | 'Applications Received' | 'Booked' | 'In Transit' | 'Delivered' | 'Cancelled' | 'Expired';
 
 export interface Load {
   id: string;
@@ -34,6 +34,7 @@ export interface Load {
   status: LoadStatus;
   /** Applicant-side status for the current viewer; never represents another party's applications. */
   viewerApplicationStatus?: ApplicationStatus;
+  fleetMatch?: boolean;
   applicationsCount: number;
   postedAgo: string;
 }
@@ -46,7 +47,7 @@ export interface Load {
  * (i.e. a booking exists) — before that, only structured Offers are
  * exchanged so there is a clean, auditable negotiation trail.
  */
-export type ApplicationStatus = 'Pending' | 'Negotiating' | 'Accepted' | 'Rejected' | 'Withdrawn';
+export type ApplicationStatus = 'Pending' | 'Negotiating' | 'Accepted' | 'Rejected' | 'Withdrawn' | 'Cancelled' | 'Expired';
 
 export interface LoadApplication {
   id: string;
