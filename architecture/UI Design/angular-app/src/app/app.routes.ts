@@ -16,6 +16,11 @@ import { ApiTransporterDocumentService } from './core/api/api-transporter-docume
  * Public marketing pages now own the root route, while the existing
  * authentication and admin dashboard modules remain intact.
  */
+const participantPaymentRoutes = (): Routes => API_CONFIG.useBackend ? [
+  { path: 'payments/freight', title: 'Freight ledger | TransportSeva', loadComponent: () => import('./features/payments/freight-ledger.component').then(m => m.FreightLedgerComponent) },
+  { path: 'payments/tokens', title: 'Booking tokens | TransportSeva', loadComponent: () => import('./features/payments/token-history.component').then(m => m.TokenHistoryComponent) },
+] : [];
+
 export const routes: Routes = [
   {
     path: '',
@@ -118,6 +123,7 @@ export const routes: Routes = [
       { path: 'my-loads/:id/edit', title: 'Edit Load | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/post-load/post-load.component').then(m => m.PostLoadComponent) },
       { path: 'my-loads/:copyId/copy', title: 'Copy Load | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/post-load/post-load.component').then(m => m.PostLoadComponent) },
       { path: 'my-loads', title: 'My Loads | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/my-loads/my-loads.component').then((m) => m.MyLoadsComponent) },
+      ...(API_CONFIG.useBackend ? [{ path: 'available-vehicles', title: 'Available vehicles | TransportSeva', loadComponent: () => import('./features/marketplace/available-vehicles/available-vehicles.component').then(m => m.AvailableVehiclesComponent) }] : []),
       { path: 'load-board/:id', title: 'Load Details | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/load-details/load-details.component').then((m) => m.LoadDetailsComponent) },
       { path: 'applications', title: 'Applications Received | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/applications/applications.component').then((m) => m.ApplicationsComponent) },
       { path: 'bookings', title: 'Bookings | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
@@ -130,6 +136,7 @@ export const routes: Routes = [
       { path: 'financials', title: 'Payment Ledger | Shipper Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
       { path: 'extra-receipt-reviews', title: 'Extra-charge Receipt Reviews | TransportSeva', loadComponent: () => import('./features/extra-charges/extra-receipt-review.component').then(m => m.ExtraReceiptReviewComponent) },
       { path: 'compensation', title: 'Compensation Settlements | TransportSeva', loadComponent: () => import('./features/compensation/compensation.component').then(m => m.CompensationComponent) },
+      ...participantPaymentRoutes(),
       { path: 'payments', title: 'Payments | Shipper Portal | TransportSeva', loadComponent: () => API_CONFIG.useBackend ? import('./features/platform-fees/platform-fees.component').then(m => m.PlatformFeesComponent) : import('./features/payments/payments.component').then(m => m.PaymentsComponent) },
       { path: 'reports', title: 'Reports & Analytics | Shipper Portal | TransportSeva', loadComponent: () => import('./features/shipper/reports/shipper-reports.component').then((m) => m.ShipperReportsComponent) },
       { path: 'documents', title: 'Documents | Shipper Portal | TransportSeva', loadComponent: () => import('./features/shipper/documents/shipper-documents.component').then((m) => m.ShipperDocumentsComponent) },
@@ -148,6 +155,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', title: 'Dashboard | Transporter Portal | TransportSeva', loadComponent: () => import('./features/transporter/dashboard/transporter-dashboard.component').then((m) => m.TransporterDashboardComponent) },
       { path: 'load-board', title: 'Load Board | Transporter Portal | TransportSeva', loadComponent: () => import('./features/marketplace/load-board/load-board.component').then((m) => m.LoadBoardComponent) },
+      ...(API_CONFIG.useBackend ? [{ path: 'available-vehicles', title: 'Available vehicles | TransportSeva', loadComponent: () => import('./features/marketplace/available-vehicles/available-vehicles.component').then(m => m.AvailableVehiclesComponent) }] : []),
       { path: 'load-board/:id', title: 'Load Details | Transporter Portal | TransportSeva', loadComponent: () => import('./features/marketplace/load-details/load-details.component').then((m) => m.LoadDetailsComponent) },
       { path: 'post-load', title: 'Post Load | Transporter Portal | TransportSeva', loadComponent: () => import('./features/marketplace/post-load/post-load.component').then((m) => m.PostLoadComponent) },
       { path: 'my-loads/:id/edit', title: 'Edit Load | Transporter Portal | TransportSeva', loadComponent: () => import('./features/marketplace/post-load/post-load.component').then(m => m.PostLoadComponent) },
@@ -169,6 +177,7 @@ export const routes: Routes = [
       { path: 'financials', title: 'Payment Ledger | Transporter Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
       { path: 'extra-receipt-reviews', title: 'Extra-charge Receipt Reviews | TransportSeva', loadComponent: () => import('./features/extra-charges/extra-receipt-review.component').then(m => m.ExtraReceiptReviewComponent) },
       { path: 'compensation', title: 'Compensation Settlements | TransportSeva', loadComponent: () => import('./features/compensation/compensation.component').then(m => m.CompensationComponent) },
+      ...participantPaymentRoutes(),
       { path: 'payments', title: 'Payments | Transporter Portal | TransportSeva', loadComponent: () => API_CONFIG.useBackend ? import('./features/platform-fees/platform-fees.component').then(m => m.PlatformFeesComponent) : import('./features/payments/payments.component').then(m => m.PaymentsComponent) },
       { path: 'reports', title: 'Reports & Analytics | Transporter Portal | TransportSeva', loadComponent: () => import('./features/transporter/reports/transporter-reports.component').then((m) => m.TransporterReportsComponent) },
       { path: 'documents', title: 'Documents | Transporter Portal | TransportSeva', data: { documentPortal: 'transporter' }, providers: [{ provide: ApiShipperDocumentService, useClass: ApiTransporterDocumentService }], loadComponent: () => import('./features/shipper/documents/shipper-documents.component').then((m) => m.ShipperDocumentsComponent) },
@@ -188,6 +197,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', title: 'Dashboard | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/truck-owner/dashboard/truck-owner-dashboard.component').then((m) => m.TruckOwnerDashboardComponent) },
       { path: 'load-board', title: 'Load Board | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/marketplace/load-board/load-board.component').then((m) => m.LoadBoardComponent) },
+      ...(API_CONFIG.useBackend ? [{ path: 'available-vehicles', title: 'Available vehicles | TransportSeva', loadComponent: () => import('./features/marketplace/available-vehicles/available-vehicles.component').then(m => m.AvailableVehiclesComponent) }] : []),
       { path: 'load-board/:id', title: 'Load Details | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/marketplace/load-details/load-details.component').then((m) => m.LoadDetailsComponent) },
       { path: 'applications', title: 'My Applications | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/marketplace/applications/applications.component').then((m) => m.ApplicationsComponent) },
       { path: 'bookings', title: 'Bookings | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
@@ -206,6 +216,7 @@ export const routes: Routes = [
       { path: 'financials', title: 'Payment Ledger | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
       { path: 'extra-receipt-reviews', title: 'Extra-charge Receipt Reviews | TransportSeva', loadComponent: () => import('./features/extra-charges/extra-receipt-review.component').then(m => m.ExtraReceiptReviewComponent) },
       { path: 'compensation', title: 'Compensation Settlements | TransportSeva', loadComponent: () => import('./features/compensation/compensation.component').then(m => m.CompensationComponent) },
+      ...participantPaymentRoutes(),
       { path: 'payments', title: 'Payments | Truck Owner Portal | TransportSeva', loadComponent: () => API_CONFIG.useBackend ? import('./features/platform-fees/platform-fees.component').then(m => m.PlatformFeesComponent) : import('./features/payments/payments.component').then(m => m.PaymentsComponent) },
       { path: 'reports', title: 'Reports & Analytics | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/truck-owner/reports/truck-owner-reports.component').then((m) => m.TruckOwnerReportsComponent) },
       { path: 'documents', title: 'Documents | Truck Owner Portal | TransportSeva', data: { documentPortal: 'truck-owner' }, providers: [{ provide: ApiShipperDocumentService, useClass: ApiTruckOwnerDocumentService }], loadComponent: () => import('./features/shipper/documents/shipper-documents.component').then((m) => m.ShipperDocumentsComponent) },

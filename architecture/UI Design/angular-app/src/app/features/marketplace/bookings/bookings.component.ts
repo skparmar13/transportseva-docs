@@ -14,8 +14,8 @@ import { ApiMarketplaceBooking, ApiMarketplaceDriver, ApiMarketplaceService, Api
 import { CashfreeCheckoutService } from '../../../core/api/cashfree-checkout.service';
 import { apiErrorMessage } from '../../../core/api/api-error';
 import { formatDateTime } from '../../../core/utils/date-format';
-import { Subscription, switchMap, timeout, TimeoutError } from 'rxjs';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription, switchMap, timeout, TimeoutError, timer } from 'rxjs';
+import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BookingDirectPaymentsComponent } from '../../recipient-payments/booking-direct-payments.component';
 import { BookingCommercialTermsComponent } from './booking-commercial-terms.component';
@@ -101,34 +101,81 @@ export class BookingsComponent {
   protected readonly backendEnabled = API_CONFIG.useBackend;
   protected readonly loading = signal(API_CONFIG.useBackend);
   protected readonly loadError = signal('');
-  private backendBookingsLoaded = false;
-  private focusedBookingRequest?: Subscription;
+  protected readonly page = signal(1);
+  protected readonly lastPage = signal(1);
+  protected readonly total = signal(0);
+  protected readonly search = signal('');
+  private request?: Subscription;
+  protected readonly panelsReady = signal(false);
+  private panelTimer?: Subscription;
+  private navigating = false;
+
   constructor() {
-    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-      const booking = params.get('booking');
-      this.focusedReceiptId.set(params.get('receipt')??'');
-      this.focusedCargoClaimId.set(params.get('cargo_claim')??'');this.focusedCargoReversalId.set(params.get('cargo_reversal')??'');
-      this.focusedBookingId.set(booking);
-      if (booking) this.expandedId.set(booking);
-      if (this.backendBookingsLoaded) this.loadFocusedBooking();
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationStart) {
+        this.navigating = true;
+        this.panelTimer?.unsubscribe();
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationEnd) {
+        this.navigating = false;
+        this.schedulePanels();
+      }
     });
-    this.reloadBackendBookings();
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      const booking = params.get('booking');
+      this.focusedReceiptId.set(params.get('receipt') ?? '');
+      this.focusedCargoClaimId.set(params.get('cargo_claim') ?? '');
+      this.focusedCargoReversalId.set(params.get('cargo_reversal') ?? '');
+      this.focusedBookingId.set(booking);
+      this.expandedId.set(booking);
+      const page = Number(params.get('page'));
+      this.page.set(Number.isSafeInteger(page) && page > 0 ? page : 1);
+      this.search.set(params.get('search')?.trim() ?? '');
+      this.reloadBackendBookings();
+    });
+  }
+
+  protected browse(page: number, search = this.search()): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {
+      page: page > 1 ? page : null, search: search.trim() || null,
+    } });
   }
 
   private reloadBackendBookings(): void {
     if (!API_CONFIG.useBackend) return;
+    this.panelTimer?.unsubscribe();
+    this.panelsReady.set(false);
+    this.request?.unsubscribe();
     this.loading.set(true);
     this.loadError.set('');
-    this.backendBookingsLoaded = false;
-    this.focusedBookingRequest?.unsubscribe();
-    this.apiMarketplace.listMarketplaceBookings().pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (bookings) => {
-        this.backendBookings.set(bookings);
-        this.backendBookingsLoaded = true;
+    const uuid = this.focusedBookingId();
+    if (uuid !== null) {
+      const unavailable = () => {
+        this.backendBookings.set([]);
         this.loading.set(false);
-        this.loadFocusedBooking();
+        this.loadError.set('The linked booking is unavailable or access is not permitted.');
+      };
+      if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(uuid)) return unavailable();
+      this.request = this.apiMarketplace.getMarketplaceBooking(uuid).pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: booking => {
+          if (booking.uuid !== uuid) return unavailable();
+          this.backendBookings.set([booking]);
+          this.loading.set(false);
+          this.schedulePanels();
+        },
+        error: unavailable,
+      });
+      return;
+    }
+    this.request = this.apiMarketplace.bookingPage(this.page(), this.search()).pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        this.backendBookings.set(result.rows);
+        this.lastPage.set(result.lastPage);
+        this.total.set(result.total);
+        this.loading.set(false);
+        this.schedulePanels();
+        if (this.page() > result.lastPage) this.browse(result.lastPage);
       },
-      error: (error) => {
+      error: error => {
         this.backendBookings.set([]);
         this.loading.set(false);
         this.loadError.set(error instanceof TimeoutError
@@ -137,25 +184,9 @@ export class BookingsComponent {
       },
     });
   }
+
   protected retryBookings(): void {
     this.reloadBackendBookings();
-  }
-
-  /** Exact links must work even when the target is older than the first list page. */
-  private loadFocusedBooking(): void {
-    if (!API_CONFIG.useBackend) return;
-    this.focusedBookingRequest?.unsubscribe();
-    this.loadError.set(''); this.loading.set(false);
-    const uuid = this.focusedBookingId();
-    if (!uuid || this.backendBookings().some((booking) => booking.uuid === uuid)) return;
-    if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(uuid)) {
-      this.loadError.set('The linked booking is unavailable or access is not permitted.'); return;
-    }
-    this.loading.set(true);
-    this.focusedBookingRequest = this.apiMarketplace.getMarketplaceBooking(uuid).pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (booking) => { this.backendBookings.update((rows) => [...rows.filter((r) => r.uuid !== uuid), booking]); this.loading.set(false); },
-      error: () => { this.loading.set(false); this.loadError.set('The linked booking is unavailable or access is not permitted.'); },
-    });
   }
 
   /** Render the authoritative mutation response without refetching the list. */
@@ -227,6 +258,9 @@ export class BookingsComponent {
   protected mySide(booking: MarketplaceBooking): 'owner' | 'counterparty' | null {
     const role = this.session.role();
     if (role === 'admin') return null;
+    if (this.backendEnabled) {
+      return booking.viewerSide === 'owner' ? 'owner' : booking.viewerSide === 'provider' ? 'counterparty' : null;
+    }
     if (booking.ownerRole === role) return 'owner';
     if (booking.counterpartyRole === role) return 'counterparty';
     return null;
@@ -234,6 +268,26 @@ export class BookingsComponent {
 
   protected toggle(id: string): void {
     this.expandedId.set(this.expandedId() === id ? null : id);
+    this.panelTimer?.unsubscribe();
+    // A deliberate expansion is an explicit request for the workflow.
+    this.panelsReady.set(!!this.expandedId());
+  }
+
+  private schedulePanels(): void {
+    if (this.navigating || this.loading() || this.loadError() || !this.expandedId() || this.panelsReady()) return;
+    this.panelTimer?.unsubscribe();
+    if (this.focusedReceiptId() || this.focusedCargoClaimId() || this.focusedCargoReversalId()) {
+      this.panelsReady.set(true);
+      return;
+    }
+    // A deep link auto-expands the card. Let trip navigation run its session
+    // check before starting the five independent workflow reads.
+    this.panelTimer = timer(1200).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.showPanels());
+  }
+
+  protected showPanels(): void {
+    this.panelTimer?.unsubscribe();
+    this.panelsReady.set(true);
   }
 
   /** Opens tracking in the current portal and limits it to this booking's assigned vehicle. */
@@ -970,6 +1024,9 @@ export class BookingsComponent {
 
   private mapBackendBooking(booking: ApiMarketplaceBooking): MarketplaceBooking {
     const owner = booking.viewer_side === 'owner';
+    const shipment = booking.shipment;
+    const ownerRole = owner ? this.session.role() : shipment?.posted_by_role ?? 'shipper';
+    const ownerName = owner ? this.session.user().name : ownerRole === 'transporter' ? 'Transporter' : 'Load poster';
     const workflow = booking.workflow ?? {};
     const disputeOutcomes: Record<string, NonNullable<MarketplaceBooking['dispute']>['outcome']> = {
       refunded: 'Refunded', forfeited: 'Forfeited', commission_waived: 'Commission Waived', commission_due: 'Commission Due', continue: 'Continue', cancel: 'Cancel',
@@ -1028,11 +1085,13 @@ export class BookingsComponent {
     return {
       lifecycle: booking.lifecycle,
       id: booking.uuid, bookingId: booking.booking_reference, loadId: booking.load_uuid, applicationId: booking.application_uuid,
-      route: 'Marketplace booking', material: 'General Cargo', ownerRole: owner ? this.session.role() : 'shipper', ownerName: owner ? this.session.user().name : 'Shipper',
+      viewerSide: booking.viewer_side, shipment,
+      route: shipment ? shipment.pickup_city + ' → ' + shipment.drop_city : '',
+      material: shipment?.material ?? '', ownerRole, ownerName,
       counterpartyRole: owner ? 'transporter' : this.session.role(), counterpartyName: owner ? 'Transport provider' : this.session.user().name,
       vehicleRegNumber: workflow.vehicle_assignment?.vehicle_reg_number ?? '—', amount, status: stage,
       timeline: BOOKING_TIMELINE_STAGES.filter(s => s !== 'Settlement Pending').map(timelineStage => ({ stage: timelineStage, completed: !!recordedStages[timelineStage], timestamp: timelineTimestamps[timelineStage] ? formatDateTime(timelineTimestamps[timelineStage]) : undefined })),
-      ownerDeposit: { role: owner ? this.session.role() : 'shipper', partyName: owner ? this.session.user().name : 'Shipper', amount: this.tokenAmount(booking.owner_token_amount), status: this.tokenStatus(booking.owner_token_status) },
+      ownerDeposit: { role: ownerRole, partyName: ownerName, amount: this.tokenAmount(booking.owner_token_amount), status: this.tokenStatus(booking.owner_token_status) },
       counterpartyDeposit: { role: owner ? 'transporter' : this.session.role(), partyName: owner ? 'Transport provider' : this.session.user().name, amount: this.tokenAmount(booking.provider_token_amount), status: this.tokenStatus(booking.provider_token_status) },
       // Legacy prototype field; backend UI displays individual provider-recorded token states.
       escrowStatus: booking.owner_token_status === 'refunded' && booking.provider_token_status === 'refunded' ? 'Released' : 'Awaiting Deposits', settlementPlan,

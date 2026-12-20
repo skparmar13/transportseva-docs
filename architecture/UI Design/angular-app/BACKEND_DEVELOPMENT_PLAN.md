@@ -402,7 +402,63 @@ filters work together before pagination.
 Phase 2.3 completed locally on 19/12/2026. Load discovery and applications
 use a shared fleet match based on current availability, vehicle type and
 payload. Application submission rechecks the selected registration.
-Dispatch review remains separate. Next is booking and trip experience.
+Dispatch review remains separate.
+
+### Marketplace Phase 3 — Booking and trip experience
+
+Phase 3.1 (20/12/2026) adds a limited shipment summary to booking responses
+and direct trip navigation for shippers, transporters and truck owners.
+Missing or mismatched loads show an unavailable state. Booking actions use
+the participant side supplied by the server.
+
+Phase 3.2 (20/12/2026) adds server search and stable pagination, fetches
+linked bookings directly and loads secondary panels on demand. Four local
+Chrome journeys opened trips immediately after expansion without the previous
+network idle wait. Trip data still took 22–24 seconds to appear.
+
+Phase 3.3 (20/12/2026) prioritizes immediate trip navigation over automatic
+panel loading. The session check previously queued behind five workflow
+reads. Auto-expanded cards now wait 1.2 seconds before starting them, with
+an immediate action button and bypasses for targeted evidence links.
+All four final local Chrome journeys opened trips in 2.40–2.45 seconds.
+Requests already running can still affect later navigation.
+
+### Marketplace Phase 4 — Financial ledger
+
+Phase 4.1 (20/12/2026) provides a read-only ledger of recipient-confirmed
+freight. Shippers, transporters and truck owners can review all-time sent
+and received totals and open the matching booking. Existing receipts are
+the source of truth. This view does not issue tax invoices, post accounting
+entries, initiate transfers or imply provider settlement.
+
+Phase 4.2 (20/12/2026) reconciles reviewed freight with booking totals.
+Only approved correction differences affect the original finding. Each
+receipt contributes once. Released amounts are excluded from confirmed
+freight. The ledger shows separate recipient and reviewed subtotals.
+
+Phase 4.3 (20/12/2026) adds booking balances with payable and receivable
+filters. The endpoint batches reviews and active freight offsets by booking
+and shares the direct payment calculation. Pending and disputed reports
+reserve freight without reducing unpaid amounts.
+
+Phase 4.4 (20/12/2026) adds read-only booking-token history by participant.
+The current status and last recorded refund outcome are separate from
+administrative decisions. The page does not reconstruct prior attempts,
+issue refunds or change freight and fee totals.
+Append-only journal posting and provider reconciliation remain separate work.
+
+### Marketplace Phase 5 — Available vehicles
+
+Implemented locally on 20/12/2026. Providers publish a route and availability
+date for a registered vehicle. Load posters see only the opted-in listing,
+excluding their own fleet and currently allocated or unavailable vehicles.
+The marketplace matches city names, exact type, payload and date. An undated
+load may match any current listing date. The server checks availability and
+ownership again when inviting. Duplicate invitations for a listing and load
+are idempotent. Providers can review invitations from the marketplace and
+apply through load details. Dispatch compliance remains a separate check.
+
+Next in the marketplace sequence is trust and safety.
 
 ## Earlier phased architecture plan
 

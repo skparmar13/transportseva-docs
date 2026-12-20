@@ -142,6 +142,7 @@ async function cleanDelivery(page: Page, j: Journey) {
   let record = records[0];
   if (!record) {
     const card = await openBooking(page, actor(j.winner), j);
+    await card.getByRole('button', { name: /^Delivery and proof of delivery/ }).click();
     const panel = card.locator('app-booking-delivery');
     await panel.getByRole('button', { name: 'Record delivery receipt', exact: true }).click();
     const form = panel.locator('[data-delivery-form]');

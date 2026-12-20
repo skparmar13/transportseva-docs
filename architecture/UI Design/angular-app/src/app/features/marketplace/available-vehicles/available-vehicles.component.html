@@ -1,0 +1,114 @@
+<div class="page-toolbar">
+  <div>
+    <h1>{{ tr('Available vehicles','उपलब्ध वाहन') }}</h1>
+    <p class="desc">{{ tr('Invitations start an application. They do not reserve a truck or confirm a booking.', 'निमंत्रण से आवेदन की शुरुआत होती है। इससे वाहन आरक्षित या बुकिंग पक्की नहीं होती।') }}</p>
+  </div>
+  <button class="btn btn-outline" [disabled]="busy()" (click)="refresh(page()?.page)">{{ tr('Refresh','रीफ़्रेश') }}</button>
+</div>
+<div class="actions">
+  @if (poster) {
+    <button class="btn" [class.btn-primary]="view()==='board'" [disabled]="busy()" (click)="refresh(1,'board')">{{ tr('Find vehicles','वाहन खोजें') }}</button>
+  }
+  @if (provider) {
+    <button class="btn" [class.btn-primary]="view()==='mine'" [disabled]="busy()" (click)="refresh(1,'mine')">{{ tr('My listings','मेरी लिस्टिंग') }}</button>
+    <button class="btn" [class.btn-primary]="view()==='invitations'" [disabled]="busy()" (click)="refresh(1,'invitations')">{{ tr('Invitations','निमंत्रण') }}</button>
+  }
+</div>
+@if (view()==='board') {
+  <form class="card" (ngSubmit)="search()">
+    <label>{{ tr('Pickup city','पिकअप शहर') }}<input name="pickup" maxlength="100" [(ngModel)]="filters['pickup_city']"></label>
+    <label>{{ tr('Drop city','ड्रॉप शहर') }}<input name="drop" maxlength="100" [(ngModel)]="filters['drop_city']"></label>
+    <label>{{ tr('Available on','उपलब्ध दिन') }}<input name="date" type="date" [min]="today" [(ngModel)]="filters['available_on']"></label>
+    <label>{{ tr('Vehicle type','वाहन प्रकार') }}<select name="type" [(ngModel)]="filters['vehicle_type']">
+      <option value="">{{ tr('All types','सभी प्रकार') }}</option>
+      @for (type of types; track type) { <option [value]="type">{{ type }}</option> }
+    </select></label>
+    <label>{{ tr('Min. payload (t)','न्यूनतम क्षमता (टन)') }}<input name="tons" type="number" step="0.01" min="0.01" max="9999" [(ngModel)]="filters['min_tons']"></label>
+    <button class="btn btn-primary" [disabled]="busy()">{{ tr('Search','खोजें') }}</button>
+    <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="search(true)">{{ tr('Clear','हटाएँ') }}</button>
+  </form>
+} @else if (view()==='mine') {
+  @if (vehicles(); as fleet) {
+    <form class="card" #listing="ngForm" (ngSubmit)="listing.valid && publish()">
+      <p>{{ tr('Only the route, date, vehicle type and capacity are shared. One current listing per vehicle. Listings expire after the selected day in India.', 'केवल मार्ग, तारीख, वाहन प्रकार और क्षमता साझा की जाती है। प्रति वाहन एक लिस्टिंग। चुने हुए दिन के बाद लिस्टिंग समाप्त हो जाती है।') }}</p>
+      @if (fleet.length) {
+        <label>{{ tr('Registered vehicle','पंजीकृत वाहन') }}<select name="vehicle" required [(ngModel)]="draft.vehicle_uuid">
+          <option value="">{{ tr('Select vehicle','वाहन चुनें') }}</option>
+          @for (v of fleet; track v.uuid) { <option [value]="v.uuid">{{ v.registration_number }} · {{ v.vehicle_type }} · {{ v.capacity_tons }} t</option> }
+        </select></label>
+        <label>{{ tr('Pickup city','पिकअप शहर') }}<input name="from" maxlength="100" required [(ngModel)]="draft.pickup_city"></label>
+        <label>{{ tr('Drop city','ड्रॉप शहर') }}<input name="to" maxlength="100" required [(ngModel)]="draft.drop_city"></label>
+        <label>{{ tr('Available on','उपलब्ध दिन') }}<input name="day" type="date" [min]="today" required [(ngModel)]="draft.available_on"></label>
+        <button class="btn btn-primary" [disabled]="busy() || !listing.valid">{{ tr('Publish listing','प्रकाशित करें') }}</button>
+      } @else { <p>{{ tr('No available registered vehicles.','कोई पंजीकृत वाहन उपलब्ध नहीं है।') }}</p> }
+      <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="vehicles.set(null)">{{ tr('Cancel','रद्द करें') }}</button>
+    </form>
+  } @else {
+    <button class="btn btn-primary" [disabled]="busy()" (click)="startListing()">{{ tr('List a vehicle','वाहन सूचीबद्ध करें') }}</button>
+  }
+}
+@if (error()) { <p role="alert" class="form-error">{{ error() }}</p> }
+@if (notice()) { <p role="status">{{ notice() }}</p> }
+@if (busy()) { <p role="status">{{ tr('Please wait…','कृपया प्रतीक्षा करें…') }}</p> }
+@if (page(); as data) {
+  <p class="desc">{{ tr('Results','परिणाम') }} · {{ data.total }}</p>
+  @for (row of data.rows; track row.invitation_uuid || row.uuid) {
+    <article class="card" data-listing>
+      <header>
+        <div>
+          <h3>{{ row.pickup_city }} → {{ row.drop_city }}</h3>
+          <p>{{ row.vehicle_type }} @if (row.capacity_tons) { · {{ row.capacity_tons }} t }
+            @if (row.registration_number) { · {{ row.registration_number }} } · {{ date(row.available_on) }}</p>
+        </div>
+        @if (view()==='board') {
+          <button class="btn btn-outline" [disabled]="busy()" (click)="choose(row)">{{ tr('Match my loads','मेरे लोड मिलाएँ') }}</button>
+        } @else if (view()==='mine') {
+          <div class="actions">
+            <span>{{ row.visible ? tr('Listed','प्रकाशित') : tr('Hidden while unavailable','अनुपलब्ध होने पर छिपा है') }}</span>
+            @if (withdrawing()===row.uuid) {
+              <button class="btn btn-primary" [disabled]="busy()" (click)="withdraw(row)">{{ tr('Confirm withdrawal','हटाने की पुष्टि करें') }}</button>
+              <button class="btn btn-outline" [disabled]="busy()" (click)="withdrawing.set('')">{{ tr('Cancel','रद्द करें') }}</button>
+            } @else {
+              <button class="btn btn-outline" [disabled]="busy()" (click)="withdrawing.set(row.uuid)">{{ tr('Withdraw','हटाएँ') }}</button>
+            }
+          </div>
+        } @else {
+          <a class="btn btn-outline" [routerLink]="[base,'load-board',row.load_uuid]">{{ tr('View load','लोड देखें') }} · {{ row.load_reference }}</a>
+        }
+      </header>
+      @if (row.load_uuid) { <p>{{ row.material }} · {{ row.weight_tons }} t</p> }
+      @if (selected()?.uuid===row.uuid && matches(); as jobs) {
+        <div class="matches">
+          @for (load of jobs.rows; track load.uuid) {
+            <div class="actions">
+              <a [routerLink]="[base,'load-board',load.uuid]">{{ load.load_reference }} · {{ load.material }} · {{ load.weight_tons }} t</a>
+              <button class="btn btn-primary btn-sm" [disabled]="busy()" (click)="invite(row,load)">{{ tr('Invite to apply','आवेदन हेतु आमंत्रित करें') }}</button>
+            </div>
+          } @empty {
+            <p>{{ tr('No uninvited open loads match this route, date, type and capacity.', 'इस मार्ग, तारीख, प्रकार और क्षमता के लिए कोई शेष खुला लोड नहीं मिला।') }}</p>
+            <a [routerLink]="[base,'post-load']">{{ tr('Post a load','लोड पोस्ट करें') }}</a>
+          }
+          @if (jobs.last_page > 1) {
+            <button class="btn btn-outline" [disabled]="busy() || jobs.page===1" (click)="choose(row,jobs.page-1)">{{ tr('Previous loads','पिछले लोड') }}</button>
+            <button class="btn btn-outline" [disabled]="busy() || jobs.page===jobs.last_page" (click)="choose(row,jobs.page+1)">{{ tr('Next loads','अगले लोड') }}</button>
+          }
+        </div>
+      }
+    </article>
+  } @empty {
+    <div class="empty-state">
+      @switch (view()) {
+        @case ('board') { {{ tr('No available vehicles match these filters.','इन फ़िल्टर के लिए वाहन उपलब्ध नहीं हैं।') }} }
+        @case ('mine') { {{ tr('You have no current listings.','आपकी कोई वर्तमान लिस्टिंग नहीं है।') }} }
+        @default { {{ tr('No active invitations.','कोई सक्रिय निमंत्रण नहीं है।') }} }
+      }
+    </div>
+  }
+  @if (data.last_page > 1) {
+    <div class="actions">
+      <button class="btn btn-outline" [disabled]="busy() || data.page===1" (click)="refresh(data.page-1)">{{ tr('Previous','पिछला') }}</button>
+      {{ data.page }} / {{ data.last_page }}
+      <button class="btn btn-outline" [disabled]="busy() || data.page===data.last_page" (click)="refresh(data.page+1)">{{ tr('Next','अगला') }}</button>
+    </div>
+  }
+}

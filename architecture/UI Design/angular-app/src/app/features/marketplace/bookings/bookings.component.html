@@ -8,6 +8,28 @@
   }
 </div>
 
+@if (backendEnabled) {
+  @if (focusedBookingId() !== null) {
+    <button class="btn btn-outline btn-sm" type="button" (click)="browse(page())">{{ 'bookings.browse.all' | t }}</button>
+  } @else {
+    <form (submit)="$event.preventDefault(); browse(1, term.value)" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+      <input #term type="search" maxlength="100" [value]="search()" [placeholder]="'bookings.browse.find' | t"
+        [attr.aria-label]="'bookings.browse.find' | t" style="flex:1 1 300px;min-width:0;padding:10px;border:1px solid var(--color-border);border-radius:8px">
+      <button class="btn btn-primary btn-sm" type="submit">{{ 'bookings.browse.submit' | t }}</button>
+      @if (search()) {
+        <button type="button" class="btn btn-outline btn-sm" (click)="term.value = ''; browse(1, '')">{{ 'bookings.browse.clear' | t }}</button>
+      }
+      @if (!loading() && !loadError()) {
+        <span role="status">{{ 'bookings.browse.matches' | t }} · {{ total() }}</span>
+        @if (lastPage() > 1) {
+          <button class="btn btn-outline btn-sm" type="button" [disabled]="page() <= 1" (click)="browse(page()-1)">{{ 'bookings.browse.previous' | t }}</button>
+          <span>{{ page() }} / {{ lastPage() }}</span>
+          <button class="btn btn-outline btn-sm" type="button" [disabled]="page() >= lastPage()" (click)="browse(page()+1)">{{ 'bookings.browse.next' | t }}</button>
+        }
+      }
+    </form>
+  }
+}
 @if (loading()) {
   <div class="page-loading-state" role="status" aria-live="polite">
     <div class="loading-sheen"></div>
@@ -31,14 +53,29 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
             <div>
               <b>{{ booking.bookingId }}</b>
-              <div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">{{ booking.route }} · {{ booking.material }}</div>
-              <div style="font-size:12.5px;color:var(--color-text-soft);margin-top:4px;">{{ booking.counterpartyName }} · {{ booking.vehicleRegNumber }} · {{ booking.amount }}</div>
+              <div style="font-size:13px;color:var(--color-text-muted);margin-top:2px;">
+                @if (booking.route) { {{ booking.route }} · {{ booking.material }} }
+                @else { {{ 'bookings.noShipment' | t }} }
+              </div>
+              @if (booking.shipment; as load) {
+                <div>{{ load.load_id }} · {{ load.vehicle_type }} @if (load.weight_tons) { · {{ load.weight_tons }} t }
+                  @if (load.pickup_date) { · {{ 'bookings.pickup' | t }} {{ load.pickup_date }} }
+                </div>
+              }
+              <div style="font-size:12.5px;color:var(--color-text-soft);margin-top:4px;">
+                @if (!backendEnabled) { {{ booking.counterpartyName }} · }
+                @else if (mySide(booking)) { {{ (booking.viewerSide === 'owner' ? 'bookings.poster' : 'bookings.carrier') | t }} · }
+                @if (booking.vehicleAssignment || !backendEnabled) { {{ booking.vehicleRegNumber }} · }
+                {{ booking.amount }}
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               @if (booking.dispute && booking.dispute.status !== 'Resolved') { <span class="status-pill status-pending">Dispute {{ booking.dispute.status }}</span> }
               @if (!backendEnabled) { <span class="status-pill" [class]="booking.status === 'Completed' ? 'status-delivered' : booking.status === 'Cancelled' ? 'status-cancelled' : booking.status === 'Awaiting Deposit' ? 'status-pending' : 'status-transit'">{{ statusKey(booking.status) | t }}</span> }
               <button type="button" class="btn btn-outline btn-sm" (click)="toggle(booking.id)">{{ expandedId() === booking.id ? ('bookings.hideDetails' | t) : ('bookings.viewDetails' | t) }}</button>
-              @if (backendEnabled && session.role() === 'shipper') { <a class="btn btn-outline btn-sm" [routerLink]="['/shipper/trips', booking.id]">{{ 'nav.tripHistory' | t }}</a> }
+              @if (backendEnabled && mySide(booking)) {
+                <a data-booking-trip-link class="btn btn-outline btn-sm" [routerLink]="[session.portal().basePath, 'trips', booking.id]">{{ 'bookings.tripDetails' | t }}</a>
+              }
             </div>
           </div>
 
@@ -62,6 +99,9 @@
               </div>
 
               <div style="display:flex;flex-direction:column;gap:14px;">
+                @if (backendEnabled && !panelsReady()) {
+                  <button type="button" class="btn btn-outline btn-sm" (click)="showPanels()">{{ 'bookings.openActions' | t }}</button>
+                } @else {
                 @if (backendEnabled && operationalEvidenceVisible(booking)) {
                   <app-booking-consignment [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.pod?.status ?? '')" (reference)="consignmentReference(booking.id,$event)" />
                   <app-transport-documents [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '')" (fingerprint)="supportingFingerprint(booking.id,$event)" (changed)="supportingChanged(booking.id)" />
@@ -71,12 +111,32 @@
                   <app-booking-direct-payments [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.loadingConfirmedAt ?? '') + '|' + (booking.pod?.status ?? '') + '|' + booking.settlementPlan.length + '|' + (cargoRevision()[booking.id] ?? 0) + '|' + (receiptRevision()[booking.id] ?? 0)" [correction]="receiptCorrections()[booking.id] ?? null" (managed)="directState(booking.id, $event)" (lifecycleChange)="updateLifecycle(booking.id, $event)" />
                 }
                 @if (backendEnabled) {
-                  <app-receipt-adjudication [bookingUuid]="booking.id" [selectedReceipt]="focusedReceiptId()" [revision]="booking.status + '|' + (booking.dispute?.status ?? '')" (changed)="receiptReviewChanged(booking.id)" (correct)="correctReceipt(booking.id,$event)" />
+                  @defer (on interaction; when focusedReceiptId()) {
+                    <app-receipt-adjudication [bookingUuid]="booking.id" [selectedReceipt]="focusedReceiptId()" [revision]="booking.status + '|' + (booking.dispute?.status ?? '')" (changed)="receiptReviewChanged(booking.id)" (correct)="correctReceipt(booking.id,$event)" />
+                  } @placeholder {
+                    <button type="button" class="btn btn-outline" style="align-self:flex-start">{{ 'bookings.browse.receipts' | t }} ›</button>
+                  }
                   @if (operationalEvidenceVisible(booking)) {
+                  @defer (on interaction) {
                     <app-booking-delivery [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
-                  <app-booking-cargo-claims [selectedClaim]="focusedCargoClaimId()" [selectedReversal]="focusedCargoReversalId()" [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="cargoChanged(booking.id)" />
+                  } @placeholder {
+                    <button type="button" class="btn btn-outline" style="align-self:flex-start">{{ 'bookings.browse.delivery' | t }} ›</button>
+                  }
+                  @defer (on interaction; when focusedCargoClaimId() || focusedCargoReversalId()) {
+                    <app-booking-cargo-claims [selectedClaim]="focusedCargoClaimId()" [selectedReversal]="focusedCargoReversalId()" [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="cargoChanged(booking.id)" />
+                  } @placeholder {
+                    <button type="button" class="btn btn-outline" style="align-self:flex-start">{{ 'bookings.browse.claims' | t }} ›</button>
+                  }
+                  @defer (on interaction) {
                     <app-booking-recovery [bookingUuid]="booking.id" [revision]="booking.status + '|' + booking.vehicleRegNumber + '|' + (booking.driverAssignment?.driverName ?? '') + '|' + (booking.dispute?.status ?? '')" (changed)="retryBookings()" />
-                  <app-booking-extra-charges [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" />
+                  } @placeholder {
+                    <button type="button" class="btn btn-outline" style="align-self:flex-start">{{ 'bookings.browse.recovery' | t }} ›</button>
+                  }
+                  @defer (on interaction) {
+                    <app-booking-extra-charges [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.pod?.status ?? '') + '|' + (booking.dispute?.status ?? '')" />
+                  } @placeholder {
+                    <button type="button" class="btn btn-outline" style="align-self:flex-start">{{ 'bookings.browse.charges' | t }} ›</button>
+                  }
                   } @else {
                     <p data-operational-evidence-restricted>{{ 'bookings.operationalEvidenceRestricted' | t }}</p>
                   }
@@ -392,6 +452,7 @@
                       <button type="button" class="btn btn-outline btn-sm" (click)="openDispute(booking.id)">{{ 'bookings.dispute.raise' | t }}</button>
                     </div>
                   }
+                }
               </div>
             </div>
           }
@@ -402,8 +463,12 @@
 } @else {
   <div class="empty-state">
     <app-icon name="i-box" />
-    <h3>{{ 'bookings.empty.title' | t }}</h3>
-    <p>{{ 'bookings.empty.desc' | t }}</p>
+    @if (backendEnabled && search()) {
+      <h3>{{ 'bookings.browse.none' | t }}</h3>
+    } @else {
+      <h3>{{ 'bookings.empty.title' | t }}</h3>
+      <p>{{ 'bookings.empty.desc' | t }}</p>
+    }
   </div>
 }
 

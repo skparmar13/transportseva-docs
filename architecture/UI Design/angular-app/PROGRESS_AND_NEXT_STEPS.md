@@ -1,10 +1,123 @@
 # TransportSeva progress and continuation plan
 
-Updated: **19/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated: **20/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
 ## Latest completed task
+
+**Marketplace Phase 5 (20/12/2026).** Available vehicles is now in the
+shipper, transporter and truck-owner portals. Transporters and truck owners
+can publish and withdraw one dated route per available vehicle. Only opted-in
+vehicles appear. The board omits registrations, account IDs and GPS data.
+Shippers and transporters can filter by route, date, type and payload, then
+invite the provider to apply for a matching open load. Providers open the
+load from Invitations and use the existing application flow. An invitation
+does not create a reservation, application or booking.
+
+Local and isolated test databases received the additive migration
+`2026_12_20_100000_create_marketplace_vehicle_listings.php`. Other environments
+need that migration before serving the new endpoints. No existing fleet was
+published. Listings expire after the selected India calendar day. Busy
+vehicles are hidden, and invitations require a current listing and open load.
+
+Local verification passed 30 Laravel tests (462 assertions), 22 Angular
+tests and three headed Chrome journeys. Chrome used the local API for initial
+reads and browser fixtures for publishing, matching, invitations and withdrawal.
+The isolated Laravel tests exercised the actual database writes and checks,
+including ownership, expiry, busy vehicles, verified payload and prior applications.
+
+## Previous marketplace work
+
+**Marketplace Phase 4.4 (20/12/2026).** Platform fees → Booking tokens
+shows the signed-in participant's recorded orders, filtered by order status,
+with 20 rows per page. GET /api/account/booking-tokens checks party UUID
+and booking side. Each row links to the booking and separates the latest
+dispute decision from payment, refund and forfeiture status. No provider
+IDs, checkout credentials or private dispute notes are returned.
+
+This is a current-state history across orders. Order timestamps are not
+payment execution dates. A failed refund can leave a paid order with an
+uncompleted attempt. No history of superseded attempts is reconstructed.
+Local verification passed 17 Laravel tests (302 assertions), 41 Angular
+tests and four headed Chrome participant journeys. No live payments or
+refunds were initiated.
+
+**Marketplace Phase 4.3 (20/12/2026).** Platform fees → Freight ledger →
+Booking balances lists confirmed, in-transit, completed and disputed bookings,
+including those with no receipts. Participants can filter by payable or
+receivable and open the exact booking. GET /api/account/freight-balances
+returns 20 bookings per page, with monetary values in integer paise.
+
+Outstanding freight deducts effective confirmed receipts and approved,
+unreversed freight offsets. Pending and unresolved disputed receipts remain
+outstanding but reduce the unreserved balance. Separate compensation,
+platform fees and tokens stay outside freight. Missing allocations and
+inconsistent amounts are flagged. This view does not authorize transfers.
+
+Local verification passed 122 Laravel tests with 1,547 assertions, 36 Angular
+tests and four headed Chrome journeys. Coverage includes unreported freight,
+pending and disputed receipts, corrected decisions and cargo offset reversals.
+
+**Marketplace Phase 4.2 (20/12/2026).** Freight ledger totals now include
+recipient confirmations plus effective admin findings. Each reviewed receipt
+appears once with approved changes applied. Released amounts remain separate
+from payment totals and do not indicate a refund. Reviewed entries link to
+the booking and receipt. This read-only view does not move money.
+
+Local verification passed 86 Laravel tests with 1,018 assertions, 35 Angular
+tests and four headed Chrome participant journeys. A dedicated test compared
+both parties' ledger entries to the booking through a pending proposal, an
+approved reduction and a subsequent restoration.
+
+**Marketplace Phase 4.1 (20/12/2026).** Platform fees → Freight ledger
+shows participant-confirmed freight across bookings in English and Hindi.
+GET /api/account/freight-ledger returns sent and received totals, direction
+filters and 20 rows per page. The totals cover all confirmed receipts for
+the viewer regardless of filter. The read model uses existing receipt
+records and verifies both booking parties and the recipient decision.
+It excludes pending reports, disputes, administrative findings, tokens,
+fees and cargo offsets. No money moves and no accounting journal is written.
+Local verification passed 10 Laravel tests, 34 Angular tests and four
+headed Chrome journeys covering both sides of both marketplace pairings.
+
+**Marketplace Phase 3.3 (20/12/2026).** A local truck-owner trace showed the
+session check waiting about 16 seconds behind booking reads. Auto-expanded
+bookings now show the summary and timeline first and allow 1.2 seconds for
+navigation before starting workflow reads. Manual expansion, Show booking
+actions now and targeted receipt or cargo links bypass this delay. Pending
+reads pause during navigation and resume on cancellation. Already started
+work is unaffected. Session verification remains mandatory.
+
+86 Angular tests and four headed Chrome journeys passed. Immediate trip
+opening measured 2.40–2.45 seconds in the final local run, down from the
+previous 22–24 seconds. The browser checks require zero background panel
+reads before the trip opens and verify panel mounting on return. Set
+TRIP_TIMING=1 for request timings. This does not measure late clicks after
+workflow reads begin or production performance.
+
+**Marketplace Phase 3.2 (20/12/2026).** Search by booking or load reference,
+pickup or drop city, and material. The list returns 20 rows per page and
+stores search and page in the URL. Direct links fetch only the exact booking.
+Receipt review, delivery, claims, recovery and extra charges load on demand.
+Receipt and claim deep links open their panels automatically.
+
+Local checks passed for 20 Laravel tests (including 101 bookings), 83 Angular
+tests and four Chrome journeys across runs. Immediate trip opening took
+22–24 seconds locally without waiting for network idle. Shipper search,
+no matches and clearing passed. Older commercial scenarios were adapted
+for panel buttons but their write workflows were not rerun.
+
+**Marketplace Phase 3.1 (20/12/2026).** Booking cards show the linked load
+reference, route, material, weight, vehicle requirement and pickup date when
+available. The API checks load ownership and fetches summaries in one batch.
+The viewer side determines who posted the load even when both parties are
+transporters. Trip details links use the participant's portal and booking UUID.
+Local tests passed for 19 Laravel cases and 69 Angular cases.
+All four headed Chrome journeys in e2e/booking-trip-navigation.spec.ts passed
+on completed local fixtures after waiting for expanded booking requests to
+settle. Each took 52–55 seconds including login and return to the same expanded
+booking. Immediate navigation exceeded the initial 30-second check.
 
 **Marketplace Phase 2.3 (19/12/2026).** Load Board shows fleet matches and
 offers a Matches my fleet filter before pagination. The application picker
@@ -174,9 +287,10 @@ full commercial marketplace lifecycle.
 
 ## Marketplace-first execution order
 
-1. **Next** Booking and trip experience.
-2. Financial ledger.
-3. Available vehicles, trust and safety, Admin operations, fleet operations,
+1. Booking and trip experience through Phase 3.3 verified locally.
+2. Financial ledger through Phase 4.4 verified locally. Journal posting and
+   live provider reconciliation remain separate work.
+3. Available vehicles implemented locally. **Next** Trust and safety, then Admin operations, fleet operations,
    notifications, public content and final production acceptance.
 
 ## Earlier release checklist (reference order)
@@ -257,7 +371,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 ## Start the next context here
 
 > Read PROGRESS_AND_NEXT_STEPS.md and the current section of
-> BACKEND_DEVELOPMENT_PLAN.md. Continue with booking and trip experience.
+> BACKEND_DEVELOPMENT_PLAN.md. Continue with marketplace trust and safety.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

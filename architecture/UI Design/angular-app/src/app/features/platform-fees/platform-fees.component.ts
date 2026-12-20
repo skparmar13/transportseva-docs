@@ -1,7 +1,7 @@
 import {FeeReversalsComponent} from './fee-reversals.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, finalize, interval } from 'rxjs';
 import { ApiPlatformFeeService, FeeAdjustment, FeeList, FeeListRow, FeeReport, FeeStatement } from '../../core/api/api-platform-fee.service';
@@ -9,10 +9,11 @@ import { apiErrorMessage } from '../../core/api/api-error';
 import { LanguageService } from '../../core/i18n';
 import { formatDate, formatDateTime } from '../../core/utils/date-format';
 type Mode='report'|'review'|'credit'|'credit_reversal'|'collection_reversal'|'reveal';
-@Component({selector:'app-platform-fees',standalone:true,imports:[FormsModule,FeeReversalsComponent],templateUrl:'./platform-fees.component.html',styleUrl:'../recipient-payments/payment-panel.scss',changeDetection:ChangeDetectionStrategy.OnPush})
+@Component({selector:'app-platform-fees',standalone:true,imports:[FormsModule,RouterLink,FeeReversalsComponent],templateUrl:'./platform-fees.component.html',styleUrl:'../recipient-payments/payment-panel.scss',changeDetection:ChangeDetectionStrategy.OnPush})
 export class PlatformFeesComponent {
   private readonly api=inject(ApiPlatformFeeService);private readonly route=inject(ActivatedRoute);private readonly router=inject(Router);private readonly destroy=inject(DestroyRef);private readonly language=inject(LanguageService);
   private operation?:Subscription;private timer?:ReturnType<typeof setTimeout>;
+  readonly participant = this.route.snapshot?.routeConfig?.path === 'payments';
   readonly list=signal<FeeList|null>(null);readonly statement=signal<FeeStatement|null>(null);readonly busy=signal('');readonly error=signal('');readonly notice=signal('');readonly revealed=signal<string|null>(null);
   search='';pending=false;mode:Mode|null=null;form:Record<string,any>={};password='';file:File|null=null;selectedReport:FeeReport|null=null;selectedEntry='';request='';selectedId='';selectedReversal='';
   readonly date=formatDate;readonly dateTime=formatDateTime;

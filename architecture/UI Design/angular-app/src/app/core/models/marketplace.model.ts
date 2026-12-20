@@ -212,6 +212,17 @@ export interface SettlementMilestone {
 }
 
 export interface MarketplaceBooking {
+  viewerSide?: 'owner' | 'provider';
+  shipment?: {
+    load_id: string;
+    pickup_city: string;
+    drop_city: string;
+    material: string;
+    vehicle_type: string;
+    weight_tons: string | null;
+    pickup_date: string | null;
+    posted_by_role: 'shipper' | 'transporter';
+  } | null;
   lifecycle?: import('./booking-lifecycle.model').BookingLifecycle;
   id: string;
   bookingId: string;

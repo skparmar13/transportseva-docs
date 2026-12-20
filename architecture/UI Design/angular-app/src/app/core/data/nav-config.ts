@@ -1,4 +1,9 @@
 import { PortalConfig, PortalRole } from '../models/nav.model';
+import { API_CONFIG } from '../api/api-config';
+
+const vehicleBoard = API_CONFIG.useBackend ? [
+  { label: 'Available vehicles', labelKey: 'nav.availableVehicles', icon: 'i-truck', path: 'available-vehicles' },
+] : [];
 
 /**
  * TransportSeva — Information Architecture (single source of truth).
@@ -105,6 +110,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         items: [
           { label: 'Post a Load', labelKey: 'nav.postLoad', icon: 'i-plus', path: 'post-load' },
           { label: 'My Loads', labelKey: 'nav.myLoads', icon: 'i-box', path: 'my-loads' },
+          ...vehicleBoard,
           { label: 'Applications Received', labelKey: 'nav.applicationsReceived', icon: 'i-doc', path: 'applications' },
           { label: 'Bookings', labelKey: 'nav.bookings', icon: 'i-check', path: 'bookings' },
           { label: 'Review TransportSeva', labelKey: 'nav.reviewTransportSeva', icon: 'i-star', path: 'reviews' },
@@ -150,6 +156,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         titleKey: 'nav.marketplace',
         items: [
           { label: 'Load Board', labelKey: 'nav.loadBoard', icon: 'i-search', path: 'load-board' },
+          ...vehicleBoard,
           { label: 'Post Load (on behalf)', labelKey: 'nav.postLoadOnBehalf', icon: 'i-plus', path: 'post-load' },
             { label: 'My Applications', labelKey: 'nav.myApplications', icon: 'i-doc', path: 'sent-applications' },
             { label: 'Applications Received', labelKey: 'nav.applicationsReceived', icon: 'i-doc', path: 'applications' },
@@ -211,6 +218,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         titleKey: 'nav.marketplace',
         items: [
           { label: 'Load Board', labelKey: 'nav.loadBoard', icon: 'i-search', path: 'load-board' },
+          ...vehicleBoard,
           { label: 'My Applications', labelKey: 'nav.myApplications', icon: 'i-doc', path: 'applications' },
           { label: 'Bookings', labelKey: 'nav.bookings', icon: 'i-check', path: 'bookings' },
           { label: 'Review TransportSeva', labelKey: 'nav.reviewTransportSeva', icon: 'i-star', path: 'reviews' },

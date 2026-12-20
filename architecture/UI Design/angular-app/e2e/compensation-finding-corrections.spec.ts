@@ -15,7 +15,14 @@ async function login(page: Page, code: string) { await page.goto('/auth/login');
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 const ist = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).replace(' ', 'T');
 async function staff(page: Page) { await page.goto('/auth/staff/login'); await page.locator('input[name=email]').fill('admin@test.local'); await page.locator('input[name=password]').fill('password123'); await click(page, 'auth/login', () => page.getByRole('button', { name: 'Sign in to staff console', exact: true }).click()); await expect(page).toHaveURL(/\/admin\//); }
-async function card(page: Page, code: string, b: any) { const role = code === 'admin' ? 'admin' : actor(code).role; await page.goto('/' + role + '/' + (role === 'transporter' ? 'requests' : 'bookings') + '?booking=' + b.uuid); const c = page.locator('.card').filter({ hasText: b.booking_reference }); await expect(c.locator(['admin','checker'].includes(code)?'app-receipt-adjudication':'app-booking-recovery').getByRole('button', { name: ['admin','checker'].includes(code)?'Refresh receipt review':'Refresh history', exact: true })).toBeEnabled(); return c; }
+async function card(page: Page, code: string, b: any) { const role = code === 'admin' ? 'admin' : actor(code).role; await page.goto('/' + role + '/' + (role === 'transporter' ? 'requests' : 'bookings') + '?booking=' + b.uuid); const c = page.locator('.card').filter({ hasText: b.booking_reference });
+  await expect(c).toBeVisible();
+  await expect(c.getByRole('button', { name: 'Receipt review ›', exact: true })).toBeVisible();
+  for (const label of ["Recovery","Delivery and proof of delivery","Cargo claims","Receipt review"]) {
+    const open = c.getByRole('button', { name: label + ' ›', exact: true });
+    if (await open.isVisible()) await open.click();
+  }
+  await expect(c.locator(['admin','checker'].includes(code)?'app-receipt-adjudication':'app-booking-recovery').getByRole('button', { name: ['admin','checker'].includes(code)?'Refresh receipt review':'Refresh history', exact: true })).toBeEnabled(); return c; }
 async function prepareTargets(page: Page, vehicle: any, driver: any) {
     await login(page, 'oa');
     const until = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(Date.now() + 365 * 86400000));

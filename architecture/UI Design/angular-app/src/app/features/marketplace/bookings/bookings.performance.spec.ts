@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { WritableSignal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Event, NavigationCancel, NavigationStart, provideRouter, Router } from '@angular/router';
 import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { BookingsComponent } from './bookings.component';
 import { API_CONFIG } from '../../../core/api/api-config';
@@ -16,6 +16,10 @@ import { MarketplaceBooking } from '../../../core/models/marketplace.model';
 import { lifecycleFixture } from './booking-lifecycle.fixtures';
 
 type Harness = {
+  panelsReady: WritableSignal<boolean>;
+  showPanels(): void;
+  toggle(id: string): void;
+  mySide(booking: MarketplaceBooking): string | null;
   backendBookings: WritableSignal<ApiMarketplaceBooking[]>;
   backendVehicles: WritableSignal<ApiMarketplaceVehicle[]>;
   loading: WritableSignal<boolean>;
@@ -48,8 +52,8 @@ describe('Bookings request efficiency and recovery', () => {
 
   beforeEach(() => {
     config.useBackend = true;
-    api = jasmine.createSpyObj<ApiMarketplaceService>('ApiMarketplaceService', ['listMarketplaceBookings', 'getMarketplaceBooking', 'listMarketplaceVehicles', 'updateMarketplaceWorkflow']);
-    api.listMarketplaceBookings.and.returnValue(of([first, other]));
+    api = jasmine.createSpyObj<ApiMarketplaceService>('ApiMarketplaceService', ['bookingPage', 'getMarketplaceBooking', 'listMarketplaceVehicles', 'updateMarketplaceWorkflow']);
+    api.bookingPage.and.returnValue(of({ rows: [first, other], lastPage: 1, total: 2 }));
     api.listMarketplaceVehicles.and.returnValue(of([]));
     TestBed.configureTestingModule({
       imports: [BookingsComponent],
@@ -80,6 +84,21 @@ describe('Bookings request efficiency and recovery', () => {
 
   const settlement = { uuid: 'settlement', booking_uuid: 'booking-first', gross_freight: '17000.00',
     shipper_fee: 1003, provider_fee: 1003, shipper_payable: 18003, provider_payout: 15997, status: 'pending' };
+  it('uses the recorded participant side when both parties are transporters', () => {
+    const c = create();
+    const mapped = c.mapBackendBooking({ ...first, viewer_side: 'provider', shipment: {
+      pickup_city: 'Delhi', drop_city: 'Jaipur', load_id: 'LD-21', material: 'Steel',
+      vehicle_type: 'Trailer', weight_tons: '10.00', pickup_date: null, posted_by_role: 'transporter'
+    } });
+    expect(mapped.route).toBe('Delhi → Jaipur');
+    expect(mapped.material).toBe('Steel');
+    const sameRole = { ...mapped, ownerRole: 'transporter', counterpartyRole: 'transporter' } as MarketplaceBooking;
+    expect(c.mySide(sameRole)).toBe('counterparty');
+    expect(c.mySide({ ...sameRole, viewerSide: 'owner' })).toBe('owner');
+    expect(c.mySide({ ...sameRole, viewerSide: undefined })).toBeNull();
+    expect(c.mapBackendBooking({ ...first, shipment: null }).material).toBe('');
+  });
+
   it('maps a delivered trip independently from pending or absent settlement records', () => {
     const c = create();
     for (const previous of [undefined, settlement, { ...settlement, status: 'settled' }]) {
@@ -95,7 +114,7 @@ describe('Bookings request efficiency and recovery', () => {
     const c = create(); const v = lifecycleFixture(); c.updateLifecycle(first.uuid, v);
     expect(c.backendBookings().find(b => b.uuid === first.uuid)?.lifecycle).toEqual(v);
     expect(c.backendBookings().find(b => b.uuid === other.uuid)?.lifecycle).toBeUndefined();
-    expect(api.listMarketplaceBookings).toHaveBeenCalledTimes(1);
+    expect(api.bookingPage).toHaveBeenCalledTimes(1);
   });
   for (const [name, advance, midReleased, expected] of [
     ['neither planned payment released', false, false, 18003],
@@ -146,16 +165,52 @@ describe('Bookings request efficiency and recovery', () => {
     expect(booking.settlement!.totalCommission).toBe('₹2,006');
   });
 
+  function linked(extra: Record<string, string> = {}) {
+    const uuid = '12345678-1234-1234-1234-123456789012';
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ booking: uuid, ...extra })) } });
+    api.getMarketplaceBooking.and.returnValue(of({ ...first, uuid }));
+    return create();
+  }
+
+  it('pauses pending panels throughout navigation and resumes after cancellation', fakeAsync(() => {
+    const c = linked();
+    const events = TestBed.inject(Router).events as Subject<Event>;
+    tick(500);
+    events.next(new NavigationStart(1, '/truck-owner/trips'));
+    tick(5000);
+    expect(c.panelsReady()).toBeFalse();
+    events.next(new NavigationCancel(1, '/truck-owner/trips', 'cancelled'));
+    tick(1200);
+    expect(c.panelsReady()).toBeTrue();
+    events.next(new NavigationStart(2, '/truck-owner/trips'));
+    expect(c.panelsReady()).toBeTrue();
+  }));
+
+  it('allows immediate access and cancels outstanding work on collapse', fakeAsync(() => {
+    const c = linked();
+    c.showPanels();
+    expect(c.panelsReady()).toBeTrue();
+    c.toggle('12345678-1234-1234-1234-123456789012');
+    tick(2000);
+    expect(c.panelsReady()).toBeFalse();
+    c.toggle(first.uuid);
+    expect(c.panelsReady()).toBeTrue();
+  }));
+
+  it('opens targeted evidence without waiting', () => {
+    expect(linked({ receipt: 'target' }).panelsReady()).toBeTrue();
+  });
+
   it('loads an exact linked booking even when it is outside the first list page', () => {
     const uuid = '12345678-1234-1234-1234-123456789012';
     TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ booking: uuid })) } });
     api.getMarketplaceBooking.and.returnValue(of({ ...first, uuid }));
-    const c = create(); expect(api.getMarketplaceBooking).toHaveBeenCalledOnceWith(uuid); expect(c.backendBookings().some((r) => r.uuid === uuid)).toBeTrue(); expect(c.loadError()).toBe('');
+    const c = create(); expect(api.bookingPage).not.toHaveBeenCalled(); expect(api.getMarketplaceBooking).toHaveBeenCalledOnceWith(uuid); expect(c.backendBookings().some((r) => r.uuid === uuid)).toBeTrue(); expect(c.loadError()).toBe('');
   });
-  it('does not fetch a focused booking already present in the loaded list', () => {
-    const uuid = '12345678-1234-1234-1234-123456789012'; api.listMarketplaceBookings.and.returnValue(of([{ ...first, uuid }]));
-    TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ booking: uuid })) } });
-    create(); expect(api.getMarketplaceBooking).not.toHaveBeenCalled();
+  it('requests only the selected page and search from the URL', () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ page: '6', search: ' Jaipur ' })) } });
+    create();
+    expect(api.bookingPage).toHaveBeenCalledOnceWith(6, 'Jaipur');
   });
   it('reports denied/missing deep links instead of silently displaying unrelated bookings', () => {
     const uuid = '12345678-1234-1234-1234-123456789012'; TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ booking: uuid })) } });
@@ -184,7 +239,7 @@ describe('Bookings request efficiency and recovery', () => {
     pending.complete();
     expect(state.backendBookings()).toEqual([saved, other]);
     expect(state.assigningVehicleFor()).toBeNull();
-    expect(api.listMarketplaceBookings).toHaveBeenCalledTimes(1);
+    expect(api.bookingPage).toHaveBeenCalledTimes(1);
     expect(api.listMarketplaceVehicles).not.toHaveBeenCalled();
   });
 
@@ -198,7 +253,7 @@ describe('Bookings request efficiency and recovery', () => {
     expect(state.backendBookings()).toEqual([first, other]);
     expect(state.assigningVehicleFor()).toBe(first.uuid);
     expect(state.workflowActionErrorFor(first.uuid, 'assign-vehicle')).toContain('already assigned');
-    expect(api.listMarketplaceBookings).toHaveBeenCalledTimes(1);
+    expect(api.bookingPage).toHaveBeenCalledTimes(1);
   });
 
   it('renders trip transition responses without refetching every booking', () => {
@@ -211,18 +266,18 @@ describe('Bookings request efficiency and recovery', () => {
     api.updateMarketplaceWorkflow.and.returnValue(of(delivered));
     state.completeTrip(first.uuid);
     expect(state.backendBookings()).toEqual([delivered, other]);
-    expect(api.listMarketplaceBookings).toHaveBeenCalledTimes(1);
+    expect(api.bookingPage).toHaveBeenCalledTimes(1);
     expect(state.loading()).toBeFalse();
   });
 
   it('ends a stalled request after 30 seconds and recovers on retry', fakeAsync(() => {
-    api.listMarketplaceBookings.and.returnValue(NEVER);
+    api.bookingPage.and.returnValue(NEVER);
     const state = create();
     expect(state.loading()).toBeTrue();
     tick(30_001);
     expect(state.loading()).toBeFalse();
     expect(state.loadError()).toContain('took too long');
-    api.listMarketplaceBookings.and.returnValue(of([first, other]));
+    api.bookingPage.and.returnValue(of({ rows: [first, other], lastPage: 1, total: 2 }));
     state.retryBookings();
     expect(state.loadError()).toBe('');
     expect(state.backendBookings()).toEqual([first, other]);
@@ -230,7 +285,7 @@ describe('Bookings request efficiency and recovery', () => {
 
   it('cancels a pending list subscription when leaving the screen', () => {
     let cancelled = false;
-    api.listMarketplaceBookings.and.returnValue(new Observable(() => () => { cancelled = true; }));
+    api.bookingPage.and.returnValue(new Observable(() => () => { cancelled = true; }));
     create();
     expect(cancelled).toBeFalse();
     fixture!.destroy();

@@ -206,6 +206,7 @@ export interface ApiMarketplaceBooking {
   settlement?: ApiSettlement;
   dispute?: ApiDispute | null;
   viewer_side?: 'owner' | 'provider';
+  shipment?: import('../models/marketplace.model').MarketplaceBooking['shipment'];
   created_at?: string;
 }
 
@@ -415,6 +416,17 @@ export class ApiMarketplaceService {
 
   verifyTokenPayment(bookingUuid: string, orderUuid: string): Observable<{ order: ApiTokenOrder; payments: unknown[] }> {
     return this.api.get<{ order: ApiTokenOrder; payments: unknown[] }>(`marketplace-bookings/${encodeURIComponent(bookingUuid)}/token-orders/${encodeURIComponent(orderUuid)}/status`).pipe(map((response) => response.data));
+  }
+
+  bookingPage(page: number, search: string) {
+    return this.api.get<ApiMarketplaceBooking[]>('marketplace-bookings', {
+      page, per_page: 20, ...(search ? { search } : {}),
+    }).pipe(map(({ success, data, meta }) => {
+      if (!success || !Array.isArray(data) || meta?.current_page !== page ||
+          !Number.isInteger(meta.last_page) || meta.last_page! < 1 ||
+          !Number.isInteger(meta.total) || meta.total! < 0) throw new Error('Invalid booking page');
+      return { rows: data, lastPage: meta.last_page!, total: meta.total! };
+    }));
   }
 
   listMarketplaceBookings(loadUuid?: string): Observable<ApiMarketplaceBooking[]> {

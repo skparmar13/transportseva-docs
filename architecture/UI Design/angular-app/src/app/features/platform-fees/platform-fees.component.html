@@ -1,3 +1,9 @@
+@if (participant && !selectedId) {
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+  <a class="btn btn-outline" routerLink="freight" data-freight-ledger>{{ tr('Freight ledger','भाड़ा बही') }} →</a>
+  <a class="btn btn-outline" routerLink="tokens" data-token-history>{{ tr('Booking tokens','बुकिंग टोकन') }} →</a>
+  </div>
+}
 <div class="page-toolbar"><div><h1>{{ tr('Platform fees','प्लेटफ़ॉर्म शुल्क') }}</h1><p class="desc">{{ tr('Separate fee statements, payment evidence and reconciliation. Freight and booking tokens have their own records.','अलग शुल्क विवरण, भुगतान प्रमाण और मिलान। भाड़ा और बुकिंग टोकन के रिकॉर्ड अलग हैं।') }}</p></div><button type="button" class="btn btn-outline" [disabled]="!!busy()" (click)="refresh()">{{ tr('Refresh','रीफ़्रेश') }}</button></div>
 <p class="muted">{{ tr('Tax invoices are unavailable until approved billing and tax configuration is in place. These documents are non-tax statements.','स्वीकृत बिलिंग और कर व्यवस्था लागू होने तक कर चालान उपलब्ध नहीं हैं। ये गैर-कर विवरण हैं।') }}</p>
 @if(busy()){<p role="status"><span class="spinner"></span>{{ tr('Processing…','प्रक्रिया जारी…') }}</p>}@if(error()){<p class="error" role="alert">{{ error() }}</p>}@if(notice()){<p class="success" role="status">{{ notice() }}</p>}
