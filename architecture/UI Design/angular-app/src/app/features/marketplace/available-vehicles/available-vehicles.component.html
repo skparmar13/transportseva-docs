@@ -1,7 +1,10 @@
 <div class="page-toolbar">
   <div>
     <h1>{{ tr('Available vehicles','उपलब्ध वाहन') }}</h1>
-    <p class="desc">{{ tr('Invitations start an application. They do not reserve a truck or confirm a booking.', 'निमंत्रण से आवेदन की शुरुआत होती है। इससे वाहन आरक्षित या बुकिंग पक्की नहीं होती।') }}</p>
+    <p class="desc">{{ tr('Invitations let providers apply. They do not reserve a truck or confirm a booking.', 'निमंत्रण मिलने पर प्रदाता आवेदन कर सकते हैं। इससे वाहन आरक्षित या बुकिंग पक्की नहीं होती।') }}</p>
+    <p class="desc">{{ tr('Business KYC covers account identity only. Check vehicle and payment details separately.', 'व्यावसायिक KYC केवल खाते की पहचान के लिए है। वाहन और भुगतान की जानकारी अलग से जाँचें।') }}
+      <a [routerLink]="[base, 'kyc']">{{ tr('My business KYC','मेरी व्यावसायिक KYC') }}</a>
+    </p>
   </div>
   <button class="btn btn-outline" [disabled]="busy()" (click)="refresh(page()?.page)">{{ tr('Refresh','रीफ़्रेश') }}</button>
 </div>
@@ -57,11 +60,17 @@
       <header>
         <div>
           <h3>{{ row.pickup_city }} → {{ row.drop_city }}</h3>
+          @if (view()==='board' && row.provider_kyc_approved === true) {
+            <span>{{ tr('Carrier','वाहक') }}</span><app-business-kyc-badge />
+          } @else if (view()==='invitations' && row.poster_kyc_approved === true) {
+            <span>{{ tr('Load poster','लोड पोस्टकर्ता') }}</span><app-business-kyc-badge />
+          }
           <p>{{ row.vehicle_type }} @if (row.capacity_tons) { · {{ row.capacity_tons }} t }
             @if (row.registration_number) { · {{ row.registration_number }} } · {{ date(row.available_on) }}</p>
         </div>
         @if (view()==='board') {
           <button class="btn btn-outline" [disabled]="busy()" (click)="choose(row)">{{ tr('Match my loads','मेरे लोड मिलाएँ') }}</button>
+          <app-safety-report target="listing" [id]="row.uuid" [reference]="row.pickup_city + ' → ' + row.drop_city + ' · ' + row.vehicle_type" />
         } @else if (view()==='mine') {
           <div class="actions">
             <span>{{ row.visible ? tr('Listed','प्रकाशित') : tr('Hidden while unavailable','अनुपलब्ध होने पर छिपा है') }}</span>

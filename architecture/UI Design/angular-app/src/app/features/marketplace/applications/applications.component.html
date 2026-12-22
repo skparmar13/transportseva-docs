@@ -37,7 +37,7 @@
           @for (row of receivedApplications(); track row.app.id) {
             <tr>
               <td><b>{{ row.load?.loadId }}</b><div style="font-size:12px;color:var(--color-text-muted);">{{ row.load?.pickupCity }} → {{ row.load?.dropCity }}</div></td>
-              <td>{{ row.app.applicantName }}</td>
+              <td>{{ row.app.applicantName }} @if (row.app.applicantKycApproved) { <app-business-kyc-badge /> }</td>
               <td>{{ row.app.vehicleRegNumber }} · {{ row.app.vehicleType }}</td>
               <td>{{ row.app.quotedAmount }}</td>
               <td>{{ row.app.appliedAgo }}</td>

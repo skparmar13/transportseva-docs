@@ -5,6 +5,7 @@ import { BookingLifecycle } from '../models/booking-lifecycle.model';
 
 /** Backend load contract used by the first marketplace integration slice. */
 export interface ApiLoad {
+  poster_kyc_approved?: boolean;
   fleet_match?: boolean;
   cancellation_reason?: string;
   cancelled_at?: string | null;
@@ -105,6 +106,7 @@ export interface CreateMarketplaceDriverPayload {
 }
 
 export interface ApiApplication {
+  applicant_kyc_approved?: boolean;
   uuid: string;
   application_id?: string;
   load_uuid: string;

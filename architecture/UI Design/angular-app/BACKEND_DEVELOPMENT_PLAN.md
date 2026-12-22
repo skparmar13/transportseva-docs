@@ -458,7 +458,92 @@ ownership again when inviting. Duplicate invitations for a listing and load
 are idempotent. Providers can review invitations from the marketplace and
 apply through load details. Dispatch compliance remains a separate check.
 
-Next in the marketplace sequence is trust and safety.
+### Marketplace Phase 6 — Trust and safety
+
+Phase 6.1 (21/12/2026) displays approved business KYC on authenticated
+marketplace records. API responses omit documents, identifiers and review
+notes from the approval signal. Vehicle listings and invitations honor the
+existing optional KYC requirement. Withdrawal remains available.
+
+Phase 6.2 (22/12/2026) adds confidential reporting on loads, applications,
+vehicle listings and bookings. The API determines the reported account from
+the authorized record. Only a SUPER_ADMIN with both support management and
+dispute resolution grants can review cases. Opening details, starting review
+and closing a report are audited. Closing a case has no automatic effect on
+the reported account, contractual disputes or payments.
+
+### Phase 7.1 — Admin dashboard review queues (22 December 2026)
+
+The dashboard now returns submitted and under-review safety counts only for
+eligible reviewers, excluding their own cases as reporter or subject. Bank
+review counts use the latest account version per recipient and require
+`recipient.bank.review`. The dashboard returns counts without case or bank details.
+No new grants or migrations were needed. Local checks passed in 25 Laravel tests,
+32 Angular tests and one Chrome journey using a simulated reviewer.
+
+### Phase 7.2 — Customer Management (22 December 2026)
+
+The read-only screen at `/admin/customers` uses `GET /api/admin/customers`.
+It lists non-deleted shipper accounts only, newest first, with UUID as the
+tie-breaker. Optional `search` matches full name, email or phone literally
+(100 characters maximum). The `page` parameter starts at 1 with 20 rows per page.
+The API, navigation and route require a mapped active Super Admin with
+`admin.customers.view` even when general enforcement is off.
+
+Existing roles have not been granted access. To preview the role-wide grant
+locally, run `php artisan dashboard:prepare-access --customers-only --actor=<uuid>`
+with a mapped Super Admin who has role inspection access. After approval, keep
+`--customers-only` and add `--apply --backup=<dump> --backup-sha256=<hash>`
+to grant customer access, record the audit event and notify eligible staff.
+The tool is restricted to local and testing environments.
+
+### Phase 7.3 — Transporter Management (22 December 2026)
+
+`/admin/transporters` uses `GET /api/admin/transporters` with the same search
+and pagination parameters as the customer directory. Only registered transporter
+accounts are listed. Vehicle totals count non-deleted marketplace vehicles by
+owner. In-transit totals count provider bookings and are omitted without
+`marketplace.bookings.view`.
+
+The route and API require an active mapped Super Admin with the separate
+`admin.transporters.view` grant. Existing roles remain unchanged. Preview with
+`php artisan dashboard:prepare-access --transporters-only --actor=<uuid>`.
+For approved local activation use the backup and apply options documented in
+Phase 7.2, keeping only the transporter flag. The two directory flags are mutually exclusive.
+
+### Phase 7.4 — Driver Management (22 December 2026)
+
+`/admin/drivers` reads `GET /api/admin/drivers` with `source=accounts` (default)
+or `source=fleet`, optional literal search and 20 records per page. Accounts
+support name, email and phone search. Fleet rows support name and phone search
+and show the fleet owner and licence expiry. Licence numbers, addresses and
+document files are excluded. A phone match does not establish an account link.
+
+An active mapped Super Admin needs `admin.drivers.view` for either source.
+No existing grants changed. Preview locally with
+`php artisan dashboard:prepare-access --drivers-only --actor=<uuid>`.
+Approved activation uses the Phase 7.2 backup and apply options with the
+driver flag alone. The directory flags are mutually exclusive.
+
+### Phase 7.5 — Route Management (22 December 2026)
+
+The local and isolated test databases have the new `admin_transport_routes`
+table from `2026_12_22_120000_create_admin_transport_routes.php`. The catalogue
+is independent of load posting, pricing and booking history.
+
+`GET /api/admin/routes` supports city or route ID search, status filtering and
+20 rows per page. POST creates a directional city pair. PATCH on the numeric
+route ID requires the current version and accepts either route details or
+an Active/Archived status change. Duplicate pairs and stale edits return 409.
+Each successful write records an audit event in the same transaction.
+
+Access requires a mapped active Super Admin with `admin.routes.manage`.
+No existing role was changed. Preview locally with
+`php artisan dashboard:prepare-access --routes-only --actor=<uuid>`.
+This grants write access when applied. Use the Phase 7.2 approval and backup
+procedure with the route flag alone.
+
+Next is Phase 7.6 API Management.
 
 ## Earlier phased architecture plan
 

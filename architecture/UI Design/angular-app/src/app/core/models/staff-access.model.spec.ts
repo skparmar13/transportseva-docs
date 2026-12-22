@@ -3,6 +3,22 @@ import { SessionService } from '../services/session.service';
 import { StaffAccess, staffRouteAllowed } from './staff-access.model';
 
 describe('Staff capability navigation', () => {
+  it('requires the customer route and explicit Super Admin grant even with enforcement off', () => {
+    const allowed = {...access, enforced: false, role_code: 'SUPER_ADMIN', routes: ['customers'], permissions: ['admin.customers.view']};
+    expect(staffRouteAllowed(allowed, 'customers')).toBeTrue();
+    for (const change of [{ready: false}, {role_code: 'SUPPORT_AGENT'}, {permissions: []}, {routes: []}]) {
+      expect(staffRouteAllowed({...allowed, ...change}, 'customers')).toBeFalse();
+    }
+    expect(staffRouteAllowed(undefined, 'customers')).toBeFalse();
+  });
+  it('requires both active grants for safety reports even when general enforcement is off', () => {
+    const allowed = { ...access, enforced: false, role_code: 'SUPER_ADMIN', routes: ['safety-reports'],
+      permissions: ['support.tickets.manage', 'marketplace.disputes.resolve'] };
+    expect(staffRouteAllowed(allowed, 'safety-reports')).toBeTrue();
+    expect(staffRouteAllowed({ ...allowed, permissions: ['support.tickets.manage'] }, 'safety-reports')).toBeFalse();
+    expect(staffRouteAllowed({ ...allowed, role_code: 'OPERATIONS_MANAGER' }, 'safety-reports')).toBeFalse();
+    expect(staffRouteAllowed(undefined, 'safety-reports')).toBeFalse();
+  });
   const access: StaffAccess = { enforced: true, ready: true, role_code: 'OPERATIONS_MANAGER', role_name: 'Operations Manager',
     permissions: ['marketplace.reviews.view', 'admin.audit.view'], routes: ['access', 'notifications', 'reviews', 'audit'], blocked_reason: null };
   afterEach(() => localStorage.clear());

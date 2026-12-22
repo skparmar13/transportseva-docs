@@ -15,6 +15,7 @@ export type VehicleType = 'Open Body Truck' | '20ft Container' | '32ft Trailer' 
 export type LoadStatus = 'Open' | 'Applications Received' | 'Booked' | 'In Transit' | 'Delivered' | 'Cancelled' | 'Expired';
 
 export interface Load {
+  posterKycApproved?: boolean;
   id: string;
   loadId: string;
   postedBy: PortalRole;
@@ -50,6 +51,7 @@ export interface Load {
 export type ApplicationStatus = 'Pending' | 'Negotiating' | 'Accepted' | 'Rejected' | 'Withdrawn' | 'Cancelled' | 'Expired';
 
 export interface LoadApplication {
+  applicantKycApproved?: boolean;
   id: string;
   loadId: string;
   applicantRole: PortalRole;

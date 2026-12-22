@@ -1,3 +1,4 @@
+import { BusinessKycBadgeComponent } from '../business-kyc-badge.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +24,7 @@ import { apiErrorMessage } from '../../../core/api/api-error';
 @Component({
   selector: 'app-load-board',
   standalone: true,
-  imports: [IconComponent, FormsModule, TranslatePipe],
+  imports: [BusinessKycBadgeComponent, IconComponent, FormsModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './load-board.component.html',
 })
@@ -177,6 +178,7 @@ export class LoadBoardComponent {
       id: load.uuid,
       loadId: formatLoadReference(load),
       postedBy: load.posted_by_role === 'transporter' ? 'transporter' : 'shipper',
+      posterKycApproved: load.poster_kyc_approved === true,
       postedByName: load.posted_by_role === 'transporter' ? 'Transporter' : 'Shipper',
       pickupCity: load.pickup_city,
       dropCity: load.drop_city,

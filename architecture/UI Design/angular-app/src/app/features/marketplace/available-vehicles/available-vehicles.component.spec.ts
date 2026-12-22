@@ -31,6 +31,22 @@ describe('Available vehicles marketplace', () => {
     fixture.detectChanges();
     return fixture;
   }
+  it('shows approval only for an explicit server boolean on the correct side', () => {
+    const f = create('transporter');
+    const badge = () => f.nativeElement.querySelector('[data-business-kyc]');
+    expect(badge()).toBeNull();
+    for (const flag of [false, 'false', true]) {
+      api.get.and.returnValue(response([{ ...offer, provider_kyc_approved: flag }]));
+      f.componentInstance.refresh();
+      f.detectChanges();
+      expect(!!badge()).toBe(flag === true);
+    }
+    api.get.and.returnValue(response([{ ...offer, provider_kyc_approved: true, poster_kyc_approved: false, load_uuid: 'job' }]));
+    f.componentInstance.refresh(1, 'invitations');
+    f.detectChanges();
+    expect(badge()).toBeNull();
+  });
+
   it('filters the board and invites only a selected matching load', () => {
     const f = create('shipper');
     const c = f.componentInstance;

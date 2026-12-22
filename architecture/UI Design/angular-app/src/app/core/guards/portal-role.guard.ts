@@ -35,9 +35,11 @@ export function setPortalRole(role: PortalRole): CanActivateFn {
           if (actual !== role || state.url.split(/[?#]/)[0] !== profile) return router.createUrlTree([profile]);
           return true;
         }
-        if (actual === 'admin' && role === 'admin' && user.staff_access?.enforced) {
+        if (actual === 'admin' && role === 'admin') {
           const path = state.url.split(/[?#]/)[0].split('/').filter(Boolean)[1] ?? '';
-          if (!staffRouteAllowed(user.staff_access, path)) return router.createUrlTree(['/admin/access']);
+          if ((user.staff_access?.enforced || ['safety-reports', 'customers', 'transporters', 'drivers', 'routes', 'api'].includes(path)) && !staffRouteAllowed(user.staff_access, path)) {
+            return router.createUrlTree(['/admin/access']);
+          }
         }
         return actual === role ? true : router.createUrlTree([`/${actual}/dashboard`]);
       }),

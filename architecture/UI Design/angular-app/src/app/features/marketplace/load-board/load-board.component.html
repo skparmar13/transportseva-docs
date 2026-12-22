@@ -87,6 +87,7 @@
           </div>
           <div style="font-size:12px;color:var(--color-text-soft);">
             {{ 'loadBoard.card.postedBy' | t }} {{ load.postedByName }}{{ load.onBehalfOfCustomer ? ' ' + ('loadBoard.card.onBehalfOf' | t) + ' ' + load.onBehalfOfCustomer : '' }} &middot; {{ load.postedAgo }}
+            @if (load.posterKycApproved) { <app-business-kyc-badge /> }
           </div>
           <div class="load-card-foot">
             <span class="load-budget">{{ load.budget }}</span>

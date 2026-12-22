@@ -1,10 +1,43 @@
 # TransportSeva progress and continuation plan
 
-Updated: **20/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated: **22/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
 ## Latest completed task
+
+**Marketplace Phase 6.2 (22/12/2026).** Report concern is available on
+other participants' visible loads, applications received on owned loads,
+available vehicle listings and participant bookings. My safety reports shows
+the reporter's own case summaries. One open case per reporter and record
+is allowed. Reports do not change bookings, payment states or account access.
+
+Safety reports in Admin requires an active SUPER_ADMIN with both
+support.tickets.manage and marketplace.disputes.resolve. Case details are
+audited on access. Closing a case requires starting review and recording a
+private note. Descriptions and notes are encrypted. No staff grants changed.
+Local and test databases received the additive migration
+`2026_12_21_100000_create_marketplace_safety_reports.php`.
+
+Local verification passed 41 Laravel tests (625 assertions), 110 Angular
+tests and four Chrome journeys. Participant journeys used local sign-in
+and simulated complaint submission. The admin journey used simulated API
+responses. Isolated Laravel tests verified persistence, permissions, review,
+privacy and audit records. No real complaints were submitted or closed.
+
+## Previous marketplace work
+
+**Marketplace Phase 6.1 (21/12/2026).** Authenticated load and vehicle boards,
+load details, received applications and invitations now identify accounts
+with approved business KYC. Only an approval flag is shared. Business KYC
+does not verify cargo, vehicles or payments. English and Hindi guidance
+explains this distinction and warns against sharing OTPs or UPI PINs.
+
+The existing optional KYC rule now covers vehicle publication and invitations.
+When required, listings without current approval are hidden. Providers can
+still withdraw their own listings. The environment setting was unchanged.
+Local checks passed 27 Laravel tests (441 assertions), 35 Angular tests and
+three headed Chrome journeys with simulated listing and invitation responses.
 
 **Marketplace Phase 5 (20/12/2026).** Available vehicles is now in the
 shipper, transporter and truck-owner portals. Transporters and truck owners
@@ -26,8 +59,6 @@ tests and three headed Chrome journeys. Chrome used the local API for initial
 reads and browser fixtures for publishing, matching, invitations and withdrawal.
 The isolated Laravel tests exercised the actual database writes and checks,
 including ownership, expiry, busy vehicles, verified payload and prior applications.
-
-## Previous marketplace work
 
 **Marketplace Phase 4.4 (20/12/2026).** Platform fees → Booking tokens
 shows the signed-in participant's recorded orders, filtered by order status,
@@ -290,7 +321,29 @@ full commercial marketplace lifecycle.
 1. Booking and trip experience through Phase 3.3 verified locally.
 2. Financial ledger through Phase 4.4 verified locally. Journal posting and
    live provider reconciliation remain separate work.
-3. Available vehicles implemented locally. **Next** Trust and safety, then Admin operations, fleet operations,
+3. Available vehicles, business KYC signals and safety reporting implemented locally.
+4. Phase 7.1 admin dashboard review queues verified locally on 22 December 2026.
+   Authorized staff can open submitted and under-review safety cases separately
+   and pending bank reviews for the latest account version per recipient.
+   Checks passed in 25 Laravel tests, 32 Angular tests and one simulated Chrome journey.
+5. Phase 7.2 customer management implemented locally on 22 December 2026.
+   The read-only directory searches registered shipper names, emails and phones
+   in pages of 20. Existing staff grants remain unchanged. See the backend plan
+   for the separate customer access preview and activation procedure.
+6. Phase 7.3 Transporter Management implemented locally on 22 December 2026.
+   The read-only directory lists transporter accounts, registered vehicles and,
+   for staff with booking access, in-transit provider bookings. Truck owners
+   remain separate. No existing staff grants changed.
+7. Phase 7.4 Driver Management verified locally on 22 December 2026.
+   Registered accounts and fleet rosters have separate read-only views.
+   The new driver grant remains opt-in for existing roles. Checks passed in
+   28 Laravel tests, 36 Angular tests and one simulated Chrome journey.
+8. Phase 7.5 Route Management verified locally on 22 December 2026.
+   The persistent route catalogue supports search, filters, pagination,
+   creation, editing, archiving and restoration. Existing grants, loads and
+   bookings remain unchanged. Checks passed in 29 Laravel tests, 39 Angular
+   tests and one simulated Chrome journey.
+   **Next** Phase 7.6 API Management, then fleet operations,
    notifications, public content and final production acceptance.
 
 ## Earlier release checklist (reference order)
@@ -371,7 +424,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 ## Start the next context here
 
 > Read PROGRESS_AND_NEXT_STEPS.md and the current section of
-> BACKEND_DEVELOPMENT_PLAN.md. Continue with marketplace trust and safety.
+> BACKEND_DEVELOPMENT_PLAN.md. Continue with Phase 7.6 API Management.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

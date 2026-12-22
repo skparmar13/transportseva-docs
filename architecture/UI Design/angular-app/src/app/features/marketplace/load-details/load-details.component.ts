@@ -1,3 +1,5 @@
+import { BusinessKycBadgeComponent } from '../business-kyc-badge.component';
+import { SafetyReportComponent } from '../safety/safety-report.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval, switchMap, timeout, TimeoutError } from 'rxjs';
@@ -45,7 +47,7 @@ interface ApplicationVehicle {
 @Component({
   selector: 'app-load-details',
   standalone: true,
-  imports: [IconComponent, ModalComponent, FormsModule, RouterLink, TranslatePipe, NgTemplateOutlet],
+  imports: [SafetyReportComponent, BusinessKycBadgeComponent, IconComponent, ModalComponent, FormsModule, RouterLink, TranslatePipe, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './load-details.component.html',
 })
@@ -764,6 +766,7 @@ export class LoadDetailsComponent {
       : rawStatus === 'applications_received' ? 'Applications Received' : 'Open';
     return {
       id: load.uuid, loadId: formatLoadReference(load),
+      posterKycApproved: load.poster_kyc_approved === true,
       postedBy: this.toPortalRole(load.posted_by_role), postedByName: load.posted_by_name ?? 'Shipper', pickupCity: load.pickup_city, dropCity: load.drop_city,
       material: load.material ?? 'General Cargo', weightTons: load.weight_tons ?? 0,
       vehicleType: (load.vehicle_type ?? 'Open Body Truck') as VehicleType, pickupDate: formatDate(load.pickup_date),
@@ -788,6 +791,7 @@ export class LoadDetailsComponent {
 
   private mapApplication(app: ApiApplication): LoadApplication {
     return {
+      applicantKycApproved: app.applicant_kyc_approved === true,
       id: app.uuid, loadId: app.load_uuid, applicantRole: app.applicant_role, applicantName: app.applicant_name,
       vehicleRegNumber: app.vehicle_reg_number, vehicleType: (app.vehicle_type || 'Open Body Truck') as VehicleType,
       availability: app.availability, quotedAmount: `₹${Number(app.quoted_amount).toLocaleString('en-IN')}`,

@@ -1,3 +1,4 @@
+import { BusinessKycBadgeComponent } from '../business-kyc-badge.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { throwError, timeout } from 'rxjs';
@@ -24,7 +25,7 @@ interface ApplicationRow { app: LoadApplication; load?: Load; }
 @Component({
   selector: 'app-applications',
   standalone: true,
-  imports: [IconComponent, TranslatePipe],
+  imports: [BusinessKycBadgeComponent, IconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './applications.component.html',
 })
@@ -103,6 +104,7 @@ export class ApplicationsComponent {
     return {
       id: application.uuid, loadId: application.load_uuid,
       applicantRole: role.includes('truck') || role.includes('fleet') ? 'truck-owner' : 'transporter',
+      applicantKycApproved: application.applicant_kyc_approved === true,
       applicantName: application.applicant_name, vehicleRegNumber: application.vehicle_reg_number,
       vehicleType: (application.vehicle_type || 'Open Body Truck') as VehicleType,
       availability: application.availability,

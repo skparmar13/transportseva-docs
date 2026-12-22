@@ -23,7 +23,10 @@ export class AdminDashboardComponent {
   protected readonly metrics: AdminMetric[] = ['loads_total', 'open_loads', 'pending_applications', 'bookings_total', 'bookings_in_transit', 'bookings_delivered'];
   protected readonly queues = computed(() => {
     const d = this.data();
-    const options: { section: AdminSection; key: AdminMetric; path: string }[] = [
+    const options: { section: AdminSection; key: AdminMetric; path: string; status?: string }[] = [
+      { section: 'safety', key: 'submitted_safety_reports', path: 'safety-reports', status: 'submitted' },
+      { section: 'safety', key: 'safety_reports_under_review', path: 'safety-reports', status: 'under_review' },
+      { section: 'bank_reviews', key: 'pending_bank_reviews', path: 'bank-reviews' },
       { section: 'disputes', key: 'open_disputes', path: 'bookings' }, { section: 'reviews', key: 'pending_reviews', path: 'reviews' },
       { section: 'kyc', key: 'pending_kyc', path: 'kyc' }, { section: 'support', key: 'open_support_tickets', path: 'support' },
       { section: 'contact', key: 'new_contact_inquiries', path: 'contact-inquiries' }, { section: 'newsletter', key: 'pending_newsletter', path: 'newsletter' },

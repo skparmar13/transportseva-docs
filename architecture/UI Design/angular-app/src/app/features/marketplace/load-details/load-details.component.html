@@ -107,7 +107,12 @@
           }
           <div style="margin-top:14px;font-size:12.5px;color:var(--color-text-soft);">
             {{ 'loadDetails.postedBy' | t }} {{ l.postedByName }}{{ l.onBehalfOfCustomer ? ' ' + ('loadDetails.onBehalfOf' | t) + ' ' + l.onBehalfOfCustomer : '' }} · {{ l.postedAgo }}
+            @if (l.posterKycApproved) { <app-business-kyc-badge /> }
           </div>
+          @if (backendEnabled) {
+            <p class="desc" data-marketplace-safety>{{ 'marketplace.kycSafety' | t }}</p>
+            @if (!isOwner()) { <app-safety-report target="load" [id]="l.id" [reference]="l.loadId" /> }
+          }
         </div>
       </div>
 
@@ -142,6 +147,8 @@
                   <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
                     <div>
                       <b>{{ app.applicantName }}</b>
+                      @if (app.applicantKycApproved) { <app-business-kyc-badge /> }
+                      @if (backendEnabled) { <app-safety-report target="application" [id]="app.id" [reference]="app.applicantName" /> }
                       <div style="font-size:12.5px;color:var(--color-text-muted);">{{ app.vehicleRegNumber }} · {{ app.vehicleType }} · {{ 'loadDetails.app.available' | t }} {{ app.availability }} · {{ 'loadDetails.app.currentOffer' | t }} {{ latestOfferAmount(app) }} · {{ app.appliedAgo }}</div>
                     </div>
                     <span class="status-pill" [class]="app.status === 'Accepted' ? 'status-delivered' : ['Rejected', 'Withdrawn', 'Cancelled', 'Expired'].includes(app.status) ? 'status-cancelled' : app.status === 'Negotiating' ? 'status-transit' : 'status-pending'">{{ statusKey(app.status) | t }}</span>

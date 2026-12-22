@@ -1,4 +1,57 @@
-<div class="page-toolbar"><div><h1>Driver Management</h1><p class="desc">Monitor driver access, documents, and trip activity.</p></div></div>
-<div class="kpi-grid"><div class="kpi-card"><div class="kpi-value">{{ drivers().length }}</div><div class="kpi-label">Drivers</div></div><div class="kpi-card"><div class="kpi-value">{{ active() }}</div><div class="kpi-label">Active drivers</div></div><div class="kpi-card"><div class="kpi-value">{{ review() }}</div><div class="kpi-label">Documents needing review</div></div></div>
-<div class="page-toolbar"><div class="tab-row"><button type="button" class="tab-btn" [class.active]="filter() === 'All'" (click)="filter.set('All')">All</button><button type="button" class="tab-btn" [class.active]="filter() === 'Active'" (click)="filter.set('Active')">Active</button><button type="button" class="tab-btn" [class.active]="filter() === 'Off Duty'" (click)="filter.set('Off Duty')">Off duty</button><button type="button" class="tab-btn" [class.active]="filter() === 'Suspended'" (click)="filter.set('Suspended')">Suspended</button></div></div>
-<div class="card"><div class="table-scroll"><table class="data-table"><caption class="sr-only">Drivers</caption><thead><tr><th scope="col">Driver</th><th scope="col">Transporter</th><th scope="col">Trips</th><th scope="col">Documents</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>@for (driver of filtered(); track driver.name) {<tr><td><b>{{ driver.name }}</b><div style="font-size:12px;color:var(--color-text-muted);">{{ driver.phone }}</div></td><td>{{ driver.transporter }}</td><td>{{ driver.trips }}</td><td><span class="status-pill" [class.status-delivered]="driver.documents === 'Verified'" [class.status-pending]="driver.documents === 'Review'">{{ driver.documents }}</span></td><td><span class="status-pill" [class.status-delivered]="driver.status === 'Active'" [class.status-pending]="driver.status === 'Off Duty'" [class.status-cancelled]="driver.status === 'Suspended'">{{ driver.status }}</span></td><td style="display:flex;gap:6px;"><button type="button" class="btn btn-outline btn-sm" (click)="toggle(driver)">{{ driver.status === 'Suspended' ? 'Activate' : 'Suspend' }}</button><button type="button" class="btn btn-outline btn-sm" (click)="remove(driver)">Remove</button></td></tr>}</tbody></table></div></div>
+<h1>{{ tr('Driver management', 'ड्राइवर प्रबंधन') }}</h1>
+<p class="desc">{{ tr('Fleet records are entered by vehicle owners and may have no registered account.', 'वाहन मालिक के बेड़े में दर्ज ड्राइवर का पंजीकृत खाता होना आवश्यक नहीं है।') }}</p>
+@if (error() === 'denied') {
+  <p role="alert">{{ tr('You no longer have access to driver records.', 'आपके पास ड्राइवर रिकॉर्ड देखने की अनुमति नहीं है।') }}</p>
+} @else {
+  <div role="group" [attr.aria-label]="tr('Driver records','ड्राइवर रिकॉर्ड')" style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
+    <button class="btn" [class.btn-primary]="source==='accounts'" [attr.aria-pressed]="source==='accounts'" [disabled]="busy()" (click)="switchSource('accounts')">{{ tr('Registered accounts','पंजीकृत खाते') }}</button>
+    <button class="btn" [class.btn-primary]="source==='fleet'" [attr.aria-pressed]="source==='fleet'" [disabled]="busy()" (click)="switchSource('fleet')">{{ tr('Fleet drivers','बेड़े के ड्राइवर') }}</button>
+  </div>
+  <form (ngSubmit)="submit(draft)" role="search">
+    <label>{{ source==='fleet' ? tr('Name or phone','नाम या फ़ोन') : tr('Name, email or phone', 'नाम, ईमेल या फ़ोन') }}
+      <input type="search" name="search" maxlength="100" autocomplete="off" [(ngModel)]="draft" [disabled]="busy()">
+    </label>
+    <button class="btn btn-primary" [disabled]="busy()">{{ tr('Search', 'खोजें') }}</button>
+    <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="submit('')">{{ tr('Clear', 'साफ़ करें') }}</button>
+  </form>
+  <section class="card directory" [attr.aria-busy]="busy()">
+    @if (busy()) {
+      <p role="status">{{ tr('Loading drivers…', 'ड्राइवर लोड हो रहे हैं…') }}</p>
+    } @else if (error()) {
+      <p role="alert">{{ tr('Unable to load drivers.', 'ड्राइवर सूची लोड नहीं हुई।') }}</p>
+      <button class="btn btn-outline" (click)="load()">{{ tr('Retry', 'पुनः प्रयास करें') }}</button>
+    } @else if (result(); as data) {
+      @if (!data.rows.length) {
+        <p role="status">{{ tr('No drivers found.', 'कोई ड्राइवर नहीं मिला।') }}</p>
+      } @else {
+        <table>
+          <thead><tr>
+            <th scope="col">{{ tr('Name','नाम') }}</th><th scope="col">{{ source==='fleet' ? tr('Fleet owner','बेड़ा मालिक') : tr('Email','ईमेल') }}</th>
+            <th scope="col">{{ tr('Phone','फ़ोन') }}</th><th scope="col">{{ tr('Status','स्थिति') }}</th>
+            @if (source==='fleet') { <th scope="col">{{ tr('Licence expiry','लाइसेंस समाप्ति') }}</th> }
+            <th scope="col">{{ tr('Added','दर्ज तिथि') }}</th>
+          </tr></thead>
+          <tbody>
+            @for (row of data.rows; track row.uuid) {
+              <tr>
+                <td [attr.data-label]="tr('Name','नाम')">{{ row.name || '—' }}</td>
+                <td [attr.data-label]="source==='fleet' ? tr('Fleet owner','बेड़ा मालिक') : tr('Email','ईमेल')">{{ (source==='fleet' ? row.owner : row.email) || '—' }}</td>
+                <td [attr.data-label]="tr('Phone','फ़ोन')">{{ row.phone || '—' }}</td>
+                <td [attr.data-label]="tr('Status','स्थिति')">{{ status(row.status) }}</td>
+                @if (source==='fleet') {
+                  <td [attr.data-label]="tr('Licence expiry','लाइसेंस समाप्ति')">{{ date(row.license_expiry) }}</td>
+                }
+                <td [attr.data-label]="tr('Added','दर्ज तिथि')">{{ date(row.created_at) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="paging">
+          <button class="btn btn-outline" [disabled]="data.page <= 1" (click)="load(data.page-1)">{{ tr('Previous','पिछला') }}</button>
+          <span role="status">{{ tr('Drivers','ड्राइवर') }} · {{ data.total }} · {{ tr('Page','पृष्ठ') }} {{ data.page }} / {{ data.last_page }}</span>
+          <button class="btn btn-outline" [disabled]="data.page >= data.last_page" (click)="load(data.page+1)">{{ tr('Next','अगला') }}</button>
+        </div>
+      }
+    }
+  </section>
+}

@@ -3,6 +3,7 @@ import { map } from 'rxjs';
 import { ApiClientService } from './api-client.service';
 
 export const ADMIN_METRICS = {
+  safety: ['submitted_safety_reports', 'safety_reports_under_review'], bank_reviews: ['pending_bank_reviews'],
   marketplace: ['loads_total', 'open_loads', 'pending_applications', 'bookings_total', 'bookings_in_transit', 'bookings_delivered'],
   disputes: ['open_disputes'], reviews: ['pending_reviews'], kyc: ['pending_kyc'],
   support: ['open_support_tickets'], contact: ['new_contact_inquiries'], newsletter: ['pending_newsletter'], audit: [],

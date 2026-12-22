@@ -3,6 +3,7 @@ import { API_CONFIG } from '../api/api-config';
 
 const vehicleBoard = API_CONFIG.useBackend ? [
   { label: 'Available vehicles', labelKey: 'nav.availableVehicles', icon: 'i-truck', path: 'available-vehicles' },
+  { label: 'My safety reports', labelKey: 'nav.mySafetyReports', icon: 'i-info', path: 'safety-reports' },
 ] : [];
 
 /**
@@ -42,9 +43,9 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         items: [
           { label: 'User Management', labelKey: 'nav.userManagement', icon: 'i-users', path: 'users' },
           { label: 'Roles & Permissions', labelKey: 'nav.rolesPermissions', icon: 'i-shield', path: 'roles' },
-          { label: 'Customer Management', labelKey: 'nav.customerManagement', icon: 'i-user', path: 'customers', planned: true },
-          { label: 'Transporter Management', labelKey: 'nav.transporterManagement', icon: 'i-building', path: 'transporters', planned: true },
-          { label: 'Driver Management', labelKey: 'nav.driverManagement', icon: 'i-truck', path: 'drivers', planned: true },
+          { label: 'Customer Management', labelKey: 'nav.customerManagement', icon: 'i-user', path: 'customers', planned: !API_CONFIG.useBackend },
+          { label: 'Transporter Management', labelKey: 'nav.transporterManagement', icon: 'i-building', path: 'transporters', planned: !API_CONFIG.useBackend },
+          { label: 'Driver Management', labelKey: 'nav.driverManagement', icon: 'i-truck', path: 'drivers', planned: !API_CONFIG.useBackend },
           { label: 'Vehicle & Fleet Management', labelKey: 'nav.vehicleFleetManagement', icon: 'i-car', path: 'vehicles' },
           { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },
         ],
@@ -56,7 +57,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
           { label: 'Load / Booking Management', labelKey: 'nav.loadBookingManagement', icon: 'i-box', path: 'bookings' },
           { label: 'Customer Reviews', labelKey: 'nav.customerReviews', icon: 'i-star', path: 'reviews' },
           { label: 'Business KYC', labelKey: 'nav.businessKyc', icon: 'i-doc', path: 'kyc' },
-          { label: 'Route Management', labelKey: 'nav.routeManagement', icon: 'i-route', path: 'routes', planned: true },
+          { label: 'Route Management', labelKey: 'nav.routeManagement', icon: 'i-route', path: 'routes', planned: !API_CONFIG.useBackend },
           { label: 'Trip Management', labelKey: 'nav.tripManagement', icon: 'i-truck', path: 'trips' },
           { label: 'Live Tracking', labelKey: 'nav.liveTracking', icon: 'i-map', path: 'tracking' },
           { label: 'Geofences', labelKey: 'nav.geofences', icon: 'i-target', path: 'geofences' },
@@ -77,6 +78,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         items: [
           { label: 'Notification Management', labelKey: 'nav.notificationManagement', icon: 'i-bell', path: 'notifications' },
           { label: 'Support Tickets', labelKey: 'nav.supportTickets', icon: 'i-ticket', path: 'support' },
+          ...(API_CONFIG.useBackend ? [{ label: 'Safety reports', labelKey: 'nav.safetyReports', icon: 'i-info', path: 'safety-reports' }] : []),
           { label: 'Contact Enquiries', labelKey: 'nav.contactEnquiries', icon: 'i-mail', path: 'contact-inquiries' },
           { label: 'Document Verification', labelKey: 'nav.documentVerification', icon: 'i-doc', path: 'documents' },
           { label: 'CMS Management', labelKey: 'nav.cmsManagement', icon: 'i-layers', path: 'cms' },
@@ -90,7 +92,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         items: [
           { label: 'Reports & Analytics', labelKey: 'nav.reportsAnalytics', icon: 'i-chart', path: 'reports' },
           { label: 'Audit Logs', labelKey: 'nav.auditLogs', icon: 'i-audit', path: 'audit' },
-          { label: 'API Management', labelKey: 'nav.apiManagement', icon: 'i-api', path: 'api', planned: true },
+          { label: 'API Management', labelKey: 'nav.apiManagement', icon: 'i-api', path: 'api', planned: !API_CONFIG.useBackend },
           { label: 'System Settings', labelKey: 'nav.systemSettings', icon: 'i-settings', path: 'settings', planned: true },
         ],
       },

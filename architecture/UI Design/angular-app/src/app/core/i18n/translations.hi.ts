@@ -1009,6 +1009,9 @@ export const HI: Record<string, string> = {
   'nav.businessKyc': 'व्यवसाय केवाईसी',
   'status.vehicleLive.reserved': 'आरक्षित',
 
+  'marketplace.kycSafety': 'व्यावसायिक KYC खाते की पहचान जाँचती है। लोड और वाहन की जानकारी अलग से जाँचें। चैट में कभी OTP या UPI पिन साझा न करें।',
+  'nav.safetyReports': 'सुरक्षा शिकायतें',
+  'nav.mySafetyReports': 'मेरी सुरक्षा शिकायतें',
   'nav.availableVehicles': 'उपलब्ध वाहन',
   'nav.loadBoard': 'लोड बोर्ड',
   'nav.postLoadOnBehalf': 'लोड पोस्ट करें (ओर से)',

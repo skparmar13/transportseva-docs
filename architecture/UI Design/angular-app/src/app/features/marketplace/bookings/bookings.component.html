@@ -75,6 +75,7 @@
               <button type="button" class="btn btn-outline btn-sm" (click)="toggle(booking.id)">{{ expandedId() === booking.id ? ('bookings.hideDetails' | t) : ('bookings.viewDetails' | t) }}</button>
               @if (backendEnabled && mySide(booking)) {
                 <a data-booking-trip-link class="btn btn-outline btn-sm" [routerLink]="[session.portal().basePath, 'trips', booking.id]">{{ 'bookings.tripDetails' | t }}</a>
+                <app-safety-report target="booking" [id]="booking.id" [reference]="booking.bookingId" />
               }
             </div>
           </div>

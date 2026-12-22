@@ -11,6 +11,7 @@ const en = {
   loads_total: 'Loads posted', open_loads: 'Open loads', pending_applications: 'Applications awaiting a decision',
   bookings_total: 'Bookings created', bookings_in_transit: 'Bookings in transit', bookings_delivered: 'Delivered bookings',
   open_disputes: 'Open disputes for independent review', pending_reviews: 'Reviews awaiting moderation', pending_kyc: 'KYC awaiting review',
+  submitted_safety_reports: 'New safety reports', safety_reports_under_review: 'Safety reports under review', pending_bank_reviews: 'Pending bank account reviews',
   open_support_tickets: 'Open support tickets', new_contact_inquiries: 'New contact enquiries', pending_newsletter: 'Newsletter confirmations pending',
   deliveryHint: 'Delivered means the booking has reached its recorded completed state.',
   genericAction: 'Administrative action recorded',
@@ -28,6 +29,7 @@ const hi: typeof en = {
   loads_total: 'पोस्ट किए गए लोड', open_loads: 'खुले लोड', pending_applications: 'निर्णय के लिए लंबित आवेदन',
   bookings_total: 'बनाई गई बुकिंग', bookings_in_transit: 'रास्ते में बुकिंग', bookings_delivered: 'डिलीवर की गई बुकिंग',
   open_disputes: 'स्वतंत्र समीक्षा के लिए खुले विवाद', pending_reviews: 'मॉडरेशन के लिए लंबित समीक्षाएँ', pending_kyc: 'समीक्षा के लिए लंबित KYC',
+  submitted_safety_reports: 'नई सुरक्षा रिपोर्टें', safety_reports_under_review: 'समीक्षाधीन सुरक्षा रिपोर्टें', pending_bank_reviews: 'लंबित बैंक खाता समीक्षाएँ',
   open_support_tickets: 'खुले सहायता टिकट', new_contact_inquiries: 'नई संपर्क पूछताछ', pending_newsletter: 'न्यूज़लेटर पुष्टि लंबित',
   deliveryHint: 'डिलीवर का अर्थ है कि बुकिंग दर्ज पूर्ण स्थिति में पहुँच चुकी है।', genericAction: 'प्रशासनिक कार्य दर्ज किया गया',
 };

@@ -1,3 +1,4 @@
+import { SafetyReportComponent } from '../safety/safety-report.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
@@ -52,7 +53,7 @@ interface AssignmentVehicleOption {
 @Component({
   selector: 'app-bookings',
   standalone: true,
-  imports: [IconComponent, ModalComponent, FormsModule, TranslatePipe, RouterLink, BookingDirectPaymentsComponent, BookingCommercialTermsComponent, BookingLifecycleComponent, BookingDispatchComponent, BookingConsignmentComponent, TransportDocumentsComponent, BookingExtraChargesComponent, BookingRecoveryComponent, BookingDeliveryComponent, BookingCargoClaimsComponent, ReceiptAdjudicationComponent],
+  imports: [SafetyReportComponent, IconComponent, ModalComponent, FormsModule, TranslatePipe, RouterLink, BookingDirectPaymentsComponent, BookingCommercialTermsComponent, BookingLifecycleComponent, BookingDispatchComponent, BookingConsignmentComponent, TransportDocumentsComponent, BookingExtraChargesComponent, BookingRecoveryComponent, BookingDeliveryComponent, BookingCargoClaimsComponent, ReceiptAdjudicationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './bookings.component.html',
 })

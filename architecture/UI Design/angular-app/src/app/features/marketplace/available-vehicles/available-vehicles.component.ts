@@ -1,3 +1,5 @@
+import { BusinessKycBadgeComponent } from '../business-kyc-badge.component';
+import { SafetyReportComponent } from '../safety/safety-report.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +14,7 @@ import { formatDate } from '../../../core/utils/date-format';
 
 type View = 'board' | 'mine' | 'invitations';
 interface Offer {
+  provider_kyc_approved?: boolean; poster_kyc_approved?: boolean;
   uuid: string; pickup_city: string; drop_city: string; available_on: string; vehicle_type: string;
   capacity_tons?: string; registration_number?: string; visible?: boolean;
   invitation_uuid?: string; load_uuid?: string; load_reference?: string; weight_tons?: string; material?: string;
@@ -20,7 +23,7 @@ interface Match { uuid: string; load_reference: string; material: string; weight
 interface Page<T> { rows: T[]; page: number; last_page: number; total: number }
 
 @Component({
-  standalone: true, imports: [FormsModule, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true, imports: [SafetyReportComponent, BusinessKycBadgeComponent, FormsModule, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './available-vehicles.component.html', styleUrl: './available-vehicles.component.scss',
 })
 export class AvailableVehiclesComponent {

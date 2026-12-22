@@ -19,6 +19,16 @@ describe('Real Admin Dashboard', () => {
   });
   afterEach(() => { TestBed.resetTestingModule(); config.useBackend = old; });
   const create = () => { const f = TestBed.createComponent(AdminDashboardComponent); f.detectChanges(); return { f, c: f.componentInstance as any }; };
+  it('links each review count to the matching queue', () => {
+    api.get.and.returnValue(of({...state, sections: ['safety', 'bank_reviews'], totals: {
+      submitted_safety_reports: 2, safety_reports_under_review: 1, pending_bank_reviews: 0
+    }}));
+    const { f } = create();
+    const href = (key: string) => f.nativeElement.querySelector('[data-metric=' + key + ']').getAttribute('href');
+    expect(href('submitted_safety_reports')).toBe('/admin/safety-reports?status=submitted');
+    expect(href('safety_reports_under_review')).toBe('/admin/safety-reports?status=under_review');
+    expect(href('pending_bank_reviews')).toBe('/admin/bank-reviews');
+  });
   it('renders actual totals, translated action and exact audit target link with standard date/time', () => {
     const { f } = create();
     expect(f.nativeElement.querySelector('[data-metric=loads_total] .kpi-value').textContent).toBe('31');

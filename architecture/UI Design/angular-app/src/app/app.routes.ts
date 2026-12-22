@@ -16,7 +16,12 @@ import { ApiTransporterDocumentService } from './core/api/api-transporter-docume
  * Public marketing pages now own the root route, while the existing
  * authentication and admin dashboard modules remain intact.
  */
+const safetyRoutes = (): Routes => API_CONFIG.useBackend ? [
+  { path: 'safety-reports', title: 'Safety reports | TransportSeva', loadComponent: () => import('./features/marketplace/safety/safety-reports.component').then(m => m.SafetyReportsComponent) },
+] : [];
+
 const participantPaymentRoutes = (): Routes => API_CONFIG.useBackend ? [
+  ...safetyRoutes(),
   { path: 'payments/freight', title: 'Freight ledger | TransportSeva', loadComponent: () => import('./features/payments/freight-ledger.component').then(m => m.FreightLedgerComponent) },
   { path: 'payments/tokens', title: 'Booking tokens | TransportSeva', loadComponent: () => import('./features/payments/token-history.component').then(m => m.TokenHistoryComponent) },
 ] : [];
@@ -63,6 +68,7 @@ export const routes: Routes = [
     canActivateChild: [setPortalRole('admin')],
     children: [
       { path: 'access', title: 'Staff Access | TransportSeva', loadComponent: () => import('./features/admin/staff-access/staff-access.component').then((m) => m.StaffAccessComponent) },
+      ...safetyRoutes(),
       { path: 'contact-inquiries', title: 'Contact Enquiries | TransportSeva', loadComponent: () => import('./features/admin/contact-inquiries/contact-inquiries.component').then((m) => m.ContactInquiriesComponent) },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', title: 'TransportSeva | Admin Console', loadComponent: () => API_CONFIG.useBackend
@@ -79,9 +85,15 @@ export const routes: Routes = [
         ? import('./features/admin/staff-access/staff-access.component').then((m) => m.StaffAccessComponent)
         : import('./features/admin/user-management/user-management.component').then((m) => m.UserManagementComponent) },
       { path: 'roles', title: 'Roles & Permissions | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/roles-permissions/roles-permissions.component').then((m) => m.RolesPermissionsComponent) },
-      { path: 'customers', title: 'Customer Management | Admin Console | TransportSeva', component: ComingSoonComponent },
-      { path: 'transporters', title: 'Transporter Management | Admin Console | TransportSeva', component: ComingSoonComponent },
-      { path: 'drivers', title: 'Driver Management | Admin Console | TransportSeva', component: ComingSoonComponent },
+      { path: 'customers', title: 'Customer Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/admin/customer-management/customer-management.component').then(m => m.CustomerManagementComponent)
+        : Promise.resolve(ComingSoonComponent) },
+      { path: 'transporters', title: 'Transporter Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/admin/transporter-management/transporter-management.component').then(m => m.TransporterManagementComponent)
+        : Promise.resolve(ComingSoonComponent) },
+      { path: 'drivers', title: 'Driver Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/admin/driver-management/driver-management.component').then(m => m.DriverManagementComponent)
+        : Promise.resolve(ComingSoonComponent) },
       { path: 'vehicles', title: 'Vehicle & Fleet Management | Admin Console | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-list/vehicle-list.component').then((m) => m.VehicleListComponent) },
       { path: 'bookings', title: 'Load & Booking Management | Admin Console | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
       { path: 'reviews', title: 'Customer Reviews | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/review-management/review-management.component').then((m) => m.ReviewManagementComponent) },
@@ -91,7 +103,9 @@ export const routes: Routes = [
       { path: 'tracking', title: 'Live Tracking | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
       { path: 'geofences', title: 'Geofence Management | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
       { path: 'trips', title: 'Trips | Admin Console | TransportSeva', data: { tripPortal: 'admin' }, providers: [{ provide: ApiShipperTripService, useClass: ApiAdminTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-list.component').then((m) => m.ShipperTripListComponent) },
-      { path: 'routes', title: 'Route Management | Admin Console | TransportSeva', component: ComingSoonComponent },
+      { path: 'routes', title: 'Route Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/admin/route-management/route-management.component').then(m => m.RouteManagementComponent)
+        : Promise.resolve(ComingSoonComponent) },
       { path: 'trips/:id', title: 'Trip Details | Admin Console | TransportSeva', data: { tripPortal: 'admin' }, providers: [{ provide: ApiShipperTripService, useClass: ApiAdminTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-details.component').then((m) => m.ShipperTripDetailsComponent) },
       { path: 'financials', title: 'Payment Ledger | Admin Console | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
       { path: 'payments', title: 'Payments | Admin Console | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
@@ -104,7 +118,9 @@ export const routes: Routes = [
       { path: 'cms', title: 'CMS Management | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/cms-management/cms-management.component').then((m) => m.CmsManagementComponent) },
       { path: 'careers', title: 'Careers Management | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/careers-management/careers-management.component').then((m) => m.CareersManagementComponent) },
       { path: 'newsletter', title: 'Newsletter Subscribers | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/newsletter-management/newsletter-management.component').then((m) => m.NewsletterManagementComponent) },
-      { path: 'api', title: 'API Management | Admin Console | TransportSeva', component: ComingSoonComponent },
+      { path: 'api', title: 'API Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/admin/api-management/api-management.component').then(m => m.ApiManagementComponent)
+        : Promise.resolve(ComingSoonComponent) },
       { path: 'documents', title: 'Document Review | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/documents/admin-documents.component').then((m) => m.AdminDocumentsComponent) },
       { path: 'notifications', title: 'Notifications | Admin Console | TransportSeva', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
       { path: 'support', title: 'Support | Admin Console | TransportSeva', loadComponent: () => import('./features/support/support.component').then((m) => m.SupportComponent) },

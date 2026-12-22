@@ -1,4 +1,59 @@
-<div class="page-toolbar"><div><h1>{{ 'admin.customer.title' | t }}</h1><p class="desc">{{ 'admin.customer.desc' | t }}</p></div></div>
-<div class="kpi-grid"><div class="kpi-card"><div class="kpi-value">{{ customers().length }}</div><div class="kpi-label">Customer companies</div></div><div class="kpi-card"><div class="kpi-value">{{ pending() }}</div><div class="kpi-label">Pending review</div></div><div class="kpi-card"><div class="kpi-value">{{ activeCount() }}</div><div class="kpi-label">Active customers</div></div></div>
-<div class="page-toolbar"><div class="tab-row"><button type="button" class="tab-btn" [class.active]="filter() === 'All'" (click)="filter.set('All')">All</button><button type="button" class="tab-btn" [class.active]="filter() === 'Pending Review'" (click)="filter.set('Pending Review')">Pending review</button><button type="button" class="tab-btn" [class.active]="filter() === 'Active'" (click)="filter.set('Active')">Active</button><button type="button" class="tab-btn" [class.active]="filter() === 'Suspended'" (click)="filter.set('Suspended')">Suspended</button></div></div>
-<div class="card"><div class="table-scroll"><table class="data-table"><caption class="sr-only">Customer companies</caption><thead><tr><th scope="col">Company</th><th scope="col">Owner</th><th scope="col">Segment</th><th scope="col">Plan</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>@for (customer of filtered(); track customer.name) {<tr><td><b>{{ customer.name }}</b></td><td>{{ customer.owner }}</td><td>{{ customer.segment }}</td><td>{{ customer.plan }}</td><td>{{ date(customer.joined) }}</td><td><span class="status-pill" [class.status-delivered]="customer.status === 'Active'" [class.status-pending]="customer.status === 'Pending Review'" [class.status-cancelled]="customer.status === 'Suspended'">{{ customer.status }}</span></td><td style="display:flex;gap:6px;">@if (customer.status === 'Pending Review') {<button type="button" class="btn btn-primary btn-sm" (click)="approve(customer)">Approve</button>}<button type="button" class="btn btn-outline btn-sm" (click)="toggleSuspend(customer)">{{ customer.status === 'Suspended' ? 'Activate' : 'Suspend' }}</button><button type="button" class="btn btn-outline btn-sm" (click)="remove(customer)">Remove</button></td></tr>}</tbody></table></div></div>
+<h1>{{ transporters ? tr('Transporter management', 'ट्रांसपोर्टर प्रबंधन') : tr('Customer management', 'ग्राहक प्रबंधन') }}</h1>
+<p class="desc">{{ transporters ? tr('Registered transporter accounts, newest first.', 'पंजीकृत ट्रांसपोर्टर खाते, सबसे नए पहले।') : tr('Registered shipper accounts, newest first.', 'पंजीकृत शिपर खाते, सबसे नए पहले।') }}</p>
+@if (error() === 'denied') {
+  <p role="alert">{{ transporters ? tr('You no longer have access to transporter records.', 'आपके पास ट्रांसपोर्टर रिकॉर्ड देखने की अनुमति नहीं है।') : tr('You no longer have access to customer records.', 'आपके पास ग्राहक रिकॉर्ड देखने की अनुमति नहीं है।') }}</p>
+} @else {
+  <form (ngSubmit)="submit(draft)" role="search">
+    <label>{{ tr('Name, email or phone', 'नाम, ईमेल या फ़ोन') }}
+      <input type="search" name="search" maxlength="100" autocomplete="off" [(ngModel)]="draft" [disabled]="busy()">
+    </label>
+    <button class="btn btn-primary" [disabled]="busy()">{{ tr('Search', 'खोजें') }}</button>
+    <button class="btn btn-outline" type="button" [disabled]="busy()" (click)="submit('')">{{ tr('Clear', 'साफ़ करें') }}</button>
+  </form>
+  <section class="card directory" [attr.aria-busy]="busy()">
+    @if (busy()) {
+      <p role="status">{{ transporters ? tr('Loading transporters…', 'ट्रांसपोर्टर लोड हो रहे हैं…') : tr('Loading customers…', 'ग्राहक लोड हो रहे हैं…') }}</p>
+    } @else if (error()) {
+      <p role="alert">{{ transporters ? tr('Unable to load transporters.', 'ट्रांसपोर्टर सूची लोड नहीं हुई।') : tr('Unable to load customers.', 'ग्राहक सूची लोड नहीं हुई।') }}</p>
+      <button class="btn btn-outline" (click)="load()">{{ tr('Retry', 'पुनः प्रयास करें') }}</button>
+    } @else if (result(); as data) {
+      @if (!data.rows.length) {
+        <p role="status">{{ transporters ? tr('No transporters found.', 'कोई ट्रांसपोर्टर नहीं मिला।') : tr('No customers found.', 'कोई ग्राहक नहीं मिला।') }}</p>
+      } @else {
+        <table>
+          <thead><tr>
+            <th scope="col">{{ tr('Name','नाम') }}</th><th scope="col">{{ tr('Email','ईमेल') }}</th>
+            <th scope="col">{{ tr('Phone','फ़ोन') }}</th><th scope="col">{{ tr('Status','स्थिति') }}</th>
+            @if (transporters) {
+              <th scope="col">{{ tr('Vehicles','वाहन') }}</th>
+              @if (data.rows[0].in_transit !== undefined) { <th scope="col">{{ tr('In transit','रास्ते में') }}</th> }
+            }
+            <th scope="col">{{ tr('Joined','पंजीकरण') }}</th>
+          </tr></thead>
+          <tbody>
+            @for (row of data.rows; track row.uuid) {
+              <tr>
+                <td [attr.data-label]="tr('Name','नाम')">{{ row.name || '—' }}</td>
+                <td [attr.data-label]="tr('Email','ईमेल')">{{ row.email || '—' }}</td>
+                <td [attr.data-label]="tr('Phone','फ़ोन')">{{ row.phone || '—' }}</td>
+                <td [attr.data-label]="tr('Status','स्थिति')">{{ status(row.status) }}</td>
+                @if (transporters) {
+                  <td [attr.data-label]="tr('Vehicles','वाहन')">{{ row.vehicles ?? '—' }}</td>
+                  @if (data.rows[0].in_transit !== undefined) {
+                    <td [attr.data-label]="tr('In transit','रास्ते में')">{{ row.in_transit ?? '—' }}</td>
+                  }
+                }
+                <td [attr.data-label]="tr('Joined','पंजीकरण')">{{ date(row.joined_at) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="paging">
+          <button class="btn btn-outline" [disabled]="data.page <= 1" (click)="load(data.page-1)">{{ tr('Previous','पिछला') }}</button>
+          <span role="status">{{ transporters ? tr('Transporters','ट्रांसपोर्टर') : tr('Customers','ग्राहक') }} · {{ data.total }} · {{ tr('Page','पृष्ठ') }} {{ data.page }} / {{ data.last_page }}</span>
+          <button class="btn btn-outline" [disabled]="data.page >= data.last_page" (click)="load(data.page+1)">{{ tr('Next','अगला') }}</button>
+        </div>
+      }
+    }
+  </section>
+}
