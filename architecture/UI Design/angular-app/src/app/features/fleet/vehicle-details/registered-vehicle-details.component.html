@@ -20,6 +20,30 @@
       }
     </dl></div>
   </section>
+  <section class="card" aria-labelledby="availability-heading">
+    <div class="card-head"><h2 id="availability-heading">{{ tr('Vehicle availability','वाहन की उपलब्धता') }}</h2></div>
+    <div class="card-body">
+      @if (feedback()) { <p role="status">{{ feedback() }}</p> }
+      @if (editable(v)) {
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          @for (choice of choices; track choice) {
+            <button type="button" class="btn btn-outline" [class.btn-primary]="pending() === choice"
+              [disabled]="saving() || choice === v.status" [attr.aria-pressed]="(pending() ?? v.status) === choice"
+              (click)="pending.set(choice); feedback.set('')">{{ label(choice) }}</button>
+          }
+        </div>
+        @if (pending(); as target) {
+          <p>{{ target === 'available'
+            ? tr('Previous listings will stay withdrawn. Publish a new listing to advertise this vehicle.', 'पुरानी लिस्टिंग वापस नहीं आएगी। वाहन दिखाने के लिए नई लिस्टिंग प्रकाशित करें।')
+            : tr('This withdraws current listings and removes the vehicle from load matching. Withdraw any open applications first.', 'वर्तमान लिस्टिंग हट जाएगी और यह वाहन लोड मिलान में नहीं दिखेगा। पहले खुले आवेदन वापस लें।') }}</p>
+          <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">{{ tr('Confirm change','बदलाव की पुष्टि करें') }}</button>
+          <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="pending.set(null)">{{ tr('Cancel','रद्द करें') }}</button>
+        }
+      } @else {
+        <p>{{ tr('Availability is managed by the current booking.', 'उपलब्धता वर्तमान बुकिंग के अनुसार तय होती है।') }}</p>
+      }
+    </div>
+  </section>
   <app-asset-compliance kind="vehicle" [assetUuid]="v.uuid" (metadataChanged)="reload()" />
 } @else {
   <div class="card"><div class="card-body" [attr.role]="state().status === 'error' ? 'alert' : 'status'">

@@ -17,7 +17,7 @@ describe('RegisteredVehicleDetailsComponent', () => {
 
   beforeEach(() => {
     params = new BehaviorSubject(convertToParamMap({ id: uuid }));
-    api = jasmine.createSpyObj('ApiMarketplaceService', ['getMarketplaceVehicle']);
+    api = jasmine.createSpyObj('ApiMarketplaceService', ['getMarketplaceVehicle','setVehicleAvailability']);
     api.getMarketplaceVehicle.and.returnValue(of(vehicle));
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ApiFleetComplianceService, useValue: { get: () => of({ current: null, subject: {}, keys: ['rc','insurance','fitness','permit','puc'], history: [] }) } },
       { provide: ActivatedRoute, useValue: { paramMap: params } }, { provide: ApiMarketplaceService, useValue: api }] });
@@ -31,6 +31,39 @@ describe('RegisteredVehicleDetailsComponent', () => {
     expect(text).toContain('18.50'); expect(text).toContain('Reserved');
     expect(fixture.nativeElement.querySelector('input[type=file]')).toBeNull();
     expect(text).not.toContain('Assign Device'); expect(text).not.toContain('Log Maintenance');
+  });
+
+  it('requires confirmation, sends the expected status and refreshes the saved vehicle', () => {
+    const free = {...vehicle, availability_status:'available' as const};
+    const saved = {...vehicle, status:'maintenance' as const, availability_status:'maintenance' as const};
+    api.getMarketplaceVehicle.and.returnValues(of(free), of(saved));
+    api.setVehicleAvailability.and.returnValue(of(saved));
+    const f = TestBed.createComponent(RegisteredVehicleDetailsComponent);
+    f.detectChanges();
+    const c = f.componentInstance;
+    c.pending.set('maintenance');
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('withdraws current listings');
+    expect(api.setVehicleAvailability).not.toHaveBeenCalled();
+    c.save();
+    f.detectChanges();
+    expect(api.setVehicleAvailability).toHaveBeenCalledOnceWith(uuid,'available','maintenance');
+    expect(c.pending()).toBeNull();
+    expect(f.nativeElement.textContent).toContain('Availability updated');
+  });
+
+  it('prevents a reserved vehicle change even when a selection is supplied', () => {
+    const c = TestBed.createComponent(RegisteredVehicleDetailsComponent).componentInstance;
+    c.pending.set('inactive');
+    c.save();
+    expect(api.setVehicleAvailability).not.toHaveBeenCalled();
+  });
+
+  it('discards unconfirmed selections when navigating to another vehicle', () => {
+    const c = TestBed.createComponent(RegisteredVehicleDetailsComponent).componentInstance;
+    c.pending.set('maintenance');
+    params.next(convertToParamMap({id:second}));
+    expect(c.pending()).toBeNull();
   });
 
   it('shows loading, clears old data and cancels stale requests on route changes', () => {

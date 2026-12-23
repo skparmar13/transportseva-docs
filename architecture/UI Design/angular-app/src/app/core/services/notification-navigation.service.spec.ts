@@ -3,7 +3,25 @@ import { provideRouter, Router } from '@angular/router';
 import { NotificationNavigationService } from './notification-navigation.service';
 import { SessionService } from './session.service';
 
+import { notificationText } from '../utils/notification-item';
 describe('NotificationNavigationService', () => {
+  it('localizes reminders and resolves the correct vehicle and driver routes without trusting action URLs', () => {
+    const session = TestBed.inject(SessionService), router = TestBed.inject(Router), service = TestBed.inject(NotificationNavigationService);
+    const id = '12345678-1234-4234-8234-123456789012';
+    const notice = {id,category:'Document' as const,title:'Renewal',message:'Review',timestamp:'',read:false,
+      actionUrl:'https://example.invalid',data:{event_type:'fleet_renewal',asset_uuid:id,fleet_compliance_uuid:id,
+        asset_type:'vehicle',asset_label:'QA123',documents:['insurance'],valid_until:'2027-01-02',stage:'week'}};
+    expect(notificationText(notice,'hi','message')).toContain('बीमा · 02/01/2027');
+    expect(notificationText(notice,'en','message')).toBe('Review');
+    for (const role of ['truck-owner','transporter'] as const) {
+      session.setRole(role);
+      expect(router.serializeUrl(service.destination(notice)!)).toBe('/'+role+(role==='transporter'?'/fleet/':'/vehicles/')+id);
+      expect(router.serializeUrl(service.destination({...notice,data:{...notice.data,asset_type:'driver'}})!))
+        .toBe('/'+role+(role==='transporter'?'/fleet/drivers/':'/drivers/')+id);
+    }
+    session.setRole('shipper');
+    expect(service.destination(notice)).toBeNull();
+  });
   it('opens only exact role-appropriate driver links and assignments',()=>{
     const session=TestBed.inject(SessionService),router=TestBed.inject(Router),service=TestBed.inject(NotificationNavigationService),id='12345678-1234-1234-1234-123456789012';
     const notice={id:'driver',category:'Booking' as const,title:'Driver assigned',message:'',timestamp:'',read:false,data:{driver_trip_uuid:id}};

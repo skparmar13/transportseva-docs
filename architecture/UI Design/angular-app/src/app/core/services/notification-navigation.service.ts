@@ -43,8 +43,9 @@ export class NotificationNavigationService {
     const marketplaceRole = role === 'shipper' || role === 'transporter' || role === 'truck-owner';
     if (fleetEvidence && role === 'admin') return this.router.createUrlTree([base, 'kyc'], { queryParams: { fleet: fleetEvidence } });
     if (fleetEvidence && asset && (role === 'truck-owner' || role === 'transporter') && (data['asset_type'] === 'vehicle' || data['asset_type'] === 'driver')) {
-      const segment = data['asset_type'] === 'driver' ? 'drivers' : 'vehicles';
-      return this.router.createUrlTree([base, ...(role === 'transporter' ? ['fleet', segment] : [segment]), asset]);
+      const driver = data['asset_type'] === 'driver';
+      const segments = role === 'transporter' ? (driver ? ['fleet', 'drivers'] : ['fleet']) : [driver ? 'drivers' : 'vehicles'];
+      return this.router.createUrlTree([base, ...segments, asset]);
     }
     if (load && marketplaceRole) return this.router.createUrlTree([base, 'load-board', load], {
       queryParams: message && application ? { chat: application } : offer && application ? { offers: application } : {},

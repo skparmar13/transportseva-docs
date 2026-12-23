@@ -75,8 +75,8 @@
                 <button type="button" class="notif-dropdown-item" [attr.data-notification-id]="n.id" [class.unread]="!n.read" (click)="openNotification(n)">
                   <div class="notif-icon"><app-icon [name]="categoryIcon[n.category]" [size]="14" /></div>
                   <div>
-                    <b>{{ n.title }}</b>
-                    <p>{{ n.message }}</p>
+                    <b>{{ notificationText(n, language.lang(), 'title') }}</b>
+                    <p>{{ notificationText(n, language.lang(), 'message') }}</p>
                     <span class="notif-time">{{ n.timestamp }}</span>
                   </div>
                 </button>

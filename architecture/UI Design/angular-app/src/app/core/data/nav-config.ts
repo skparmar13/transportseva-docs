@@ -169,6 +169,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Fleet',
         titleKey: 'nav.fleet',
         items: [
+          ...(API_CONFIG.useBackend ? [{ label: 'Fleet Readiness', labelKey: 'nav.fleetReadiness', icon: 'i-shield', path: 'fleet-readiness' }] : []),
           { label: 'Fleet & Drivers', labelKey: 'nav.fleetDrivers', icon: 'i-car', path: 'fleet' },
           { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },
           { label: 'Live Tracking', labelKey: 'nav.liveTracking', icon: 'i-map', path: 'tracking' },
@@ -230,6 +231,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Fleet',
         titleKey: 'nav.fleet',
         items: [
+          ...(API_CONFIG.useBackend ? [{ label: 'Fleet Readiness', labelKey: 'nav.fleetReadiness', icon: 'i-shield', path: 'fleet-readiness' }] : []),
           { label: 'My Vehicles', labelKey: 'nav.myVehicles', icon: 'i-car', path: 'vehicles' },
           { label: 'My Drivers', labelKey: 'nav.myDrivers', icon: 'i-truck', path: 'drivers' },
           { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },

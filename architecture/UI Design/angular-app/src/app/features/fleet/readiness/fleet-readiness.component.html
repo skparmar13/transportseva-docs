@@ -1,0 +1,48 @@
+<div class="page-toolbar">
+  <h1>{{ tr('Fleet readiness','बेड़े की तैयारी') }}</h1>
+  <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="load()">{{ tr('Refresh','रीफ़्रेश करें') }}</button>
+</div>
+@if (busy()) { <p role="status">{{ tr('Checking fleet documents…','दस्तावेज़ों की जाँच जारी है…') }}</p> }
+@if (failed()) { <p role="alert">{{ tr('Unable to check readiness. Refresh to try again.','जाँच नहीं हो सकी। दोबारा रीफ़्रेश करें।') }}</p> }
+@if (data(); as fleet) {
+  <p class="desc">{{ tr('As of','स्थिति') }} {{ date(fleet.today) }} IST · {{ tr('Expiry warnings through','समाप्ति की चेतावनी') }} {{ date(fleet.warning_through) }}</p>
+  <p>{{ tr('Ready means available with valid reviewed documents today. Dispatch still checks the load, licence and departure date.',
+    'तैयार का अर्थ है आज उपलब्ध और समीक्षित दस्तावेज़ मान्य हैं। प्रस्थान से पहले लोड, लाइसेंस और तारीख की जाँच फिर होगी।') }}</p>
+  <div class="kpi-grid">
+    @for (group of groups; track group) {
+      <button type="button" class="kpi-card" [attr.aria-pressed]="filter()===group" (click)="filter.set(group)">
+        <span class="kpi-value">{{ counts()[group] }}</span> <span class="kpi-label">{{ label(group) }}</span>
+      </button>
+    }
+  </div>
+  <div class="filters">
+    <input type="search" class="input" [attr.aria-label]="tr('Search fleet','बेड़ा खोजें')" [placeholder]="tr('Registration or driver name','पंजीकरण या ड्राइवर का नाम')"
+      [value]="search()" (input)="search.set($any($event.target).value)">
+    <select class="input" [attr.aria-label]="tr('Asset type','प्रकार')" [value]="kind()" (change)="kind.set($any($event.target).value)">
+      <option value="">{{ label('all') }}</option><option value="vehicle">{{ label('vehicle') }}</option><option value="driver">{{ label('driver') }}</option>
+    </select>
+  </div>
+  <div class="assets">
+    @for (row of visible(); track row.kind + row.uuid) {
+      <article class="card">
+        <span class="desc">{{ label(row.kind) }} · {{ label(row.availability) }}</span>
+        <h2><a [routerLink]="link(row)">{{ row.label }}</a></h2>
+        <strong [class]="row.state==='valid' ? 'ok' : 'warn'">{{ label(row.state) }}</strong>
+        @if (row.next_expiry) {
+          <details [open]="row.state==='expired' || row.state==='expiring'">
+            <summary>{{ tr('Earliest expiry','पहली समाप्ति') }} · {{ date(row.next_expiry) }}</summary>
+            <ul>
+              @for (doc of dates(row); track doc[0]) {
+                <li [class.warn]="doc[1]<=fleet.warning_through">{{ label(doc[0]) }} · {{ date(doc[1]) }}
+                  @if (doc[1]<fleet.today) { ({{ label('expired') }}) }
+                </li>
+              }
+            </ul>
+          </details>
+        }
+      </article>
+    } @empty {
+      <p role="status">{{ tr('No matching vehicles or drivers.','कोई वाहन या ड्राइवर नहीं मिला।') }}</p>
+    }
+  </div>
+}

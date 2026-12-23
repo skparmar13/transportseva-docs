@@ -1026,6 +1026,7 @@ export const EN: Record<string, string> = {
   'marketplace.kycSafety': 'Business KYC checks account identity. Verify load and vehicle details separately. Never share an OTP or UPI PIN in chat.',
   'nav.safetyReports': 'Safety reports',
   'nav.mySafetyReports': 'My safety reports',
+  'nav.fleetReadiness': 'Fleet Readiness',
   'nav.availableVehicles': 'Available vehicles',
   'nav.loadBoard': 'Load Board',
   'nav.postLoadOnBehalf': 'Post Load (on behalf)',

@@ -11,7 +11,7 @@ import { ApiNotificationsService } from '../../core/api/api-notifications.servic
 import { API_CONFIG } from '../../core/api/api-config';
 import { LanguageService } from '../../core/i18n';
 import { formatDateTime } from '../../core/utils/date-format';
-import { notificationItem } from '../../core/utils/notification-item';
+import { notificationItem, notificationText } from '../../core/utils/notification-item';
 import { NOTIFICATION_COPY } from './notification-copy';
 
 type NotificationFilter = 'all' | 'unread';
@@ -54,7 +54,8 @@ export class NotificationsComponent {
   protected readonly filter = signal<NotificationFilter>('all');
   private readonly api = inject(ApiNotificationsService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly language = inject(LanguageService);
+  protected readonly notificationText = notificationText;
+  protected readonly language = inject(LanguageService);
   protected readonly copy = computed(() => NOTIFICATION_COPY[this.language.lang()]);
   protected readonly backend = API_CONFIG.useBackend;
   protected readonly dateTime = formatDateTime;

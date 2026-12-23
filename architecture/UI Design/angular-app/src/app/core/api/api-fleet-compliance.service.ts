@@ -20,8 +20,20 @@ export interface DispatchChecks {
   trip_already_started: boolean;
   legacy_driver_link_required?: boolean; legacy_driver_name?: string;
 }
+export interface ReadinessRow {
+  kind: 'vehicle' | 'driver'; uuid: string; label: string; availability: string; ready: boolean;
+  state: 'missing' | 'pending' | 'approved' | 'rejected' | 'revoked' | 'expired' | 'blocked' | 'expiring' | 'valid';
+  next_expiry: string | null; expiries: Record<string, string>;
+}
+export interface FleetReadiness { today: string; warning_through: string; rows: ReadinessRow[] }
 @Injectable({ providedIn: 'root' })
 export class ApiFleetComplianceService {
+  readiness() {
+    return this.api.get<FleetReadiness>('fleet-compliance/readiness').pipe(timeout(30000), map(r => {
+      if (!r.success || !Array.isArray(r.data?.rows)) throw new Error('Invalid fleet readiness response');
+      return r.data;
+    }));
+  }
   private readonly api = inject(ApiClientService);
   get(kind: FleetEvidenceKind, id: string) { return this.api.get<AssetEvidence>(`fleet-compliance/${kind}/${id}`).pipe(timeout(30000), map(r => r.data)); }
   submit(kind: FleetEvidenceKind, id: string, body: FormData) { return this.api.post<EvidenceVersion>(`fleet-compliance/${kind}/${id}`, body).pipe(timeout(60000), map(r => r.data)); }

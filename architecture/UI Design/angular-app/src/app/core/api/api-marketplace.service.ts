@@ -344,12 +344,24 @@ export class ApiMarketplaceService {
       .pipe(map((response) => response.data));
   }
 
+  setVehicleAvailability(uuid: string, expected: Exclude<ApiMarketplaceVehicle['status'], 'on_trip'>,
+    status: Exclude<ApiMarketplaceVehicle['status'], 'on_trip'>): Observable<ApiMarketplaceVehicle> {
+    return this.api.patch<ApiMarketplaceVehicle>('marketplace-vehicles/' + encodeURIComponent(uuid) + '/availability',
+      { expected_status: expected, status }).pipe(map(response => response.data));
+  }
+
   createMarketplaceVehicle(payload: CreateMarketplaceVehiclePayload): Observable<ApiMarketplaceVehicle> {
     return this.api.post<ApiMarketplaceVehicle>('marketplace-vehicles', payload).pipe(map((response) => response.data));
   }
 
   listMarketplaceDrivers(): Observable<ApiMarketplaceDriver[]> {
     return this.api.get<ApiMarketplaceDriver[]>('marketplace-drivers').pipe(map((response) => response.data));
+  }
+
+  setDriverAvailability(uuid: string, expected: ApiMarketplaceDriver['status'], status: ApiMarketplaceDriver['status']) {
+    return this.api.patch<Pick<ApiMarketplaceDriver, 'uuid' | 'status'>>(
+      'marketplace-drivers/' + encodeURIComponent(uuid) + '/availability', {expected_status: expected, status}
+    ).pipe(map(response => response.data));
   }
 
   createMarketplaceDriver(payload: CreateMarketplaceDriverPayload): Observable<ApiMarketplaceDriver> {

@@ -31,10 +31,10 @@
           <div class="notif-icon"><app-icon [name]="categoryIcon[n.category]" [size]="18" /></div>
           <div class="notif-body">
             <div class="notif-top">
-              <b>{{ n.title }}</b>
+              <b>{{ notificationText(n, language.lang(), 'title') }}</b>
               <span class="status-pill status-pending">{{ categoryKey[n.category] | t }}</span>
             </div>
-            <p>{{ n.message }}</p>
+            <p>{{ notificationText(n, language.lang(), 'message') }}</p>
             <span class="notif-time">{{ backend ? dateTime(n.timestamp) : n.timestamp }}</span>
           </div>
           @if (navigation.destination(n)) {

@@ -16,7 +16,7 @@ describe('RegisteredDriverDetailsComponent', () => {
   let api: jasmine.SpyObj<ApiMarketplaceService>;
   beforeEach(() => {
     params = new BehaviorSubject(convertToParamMap({ id: uuid }));
-    api = jasmine.createSpyObj('ApiMarketplaceService', ['listMarketplaceDrivers']);
+    api = jasmine.createSpyObj('ApiMarketplaceService', ['listMarketplaceDrivers', 'setDriverAvailability']);
     api.listMarketplaceDrivers.and.returnValue(of([driver]));
     TestBed.configureTestingModule({ providers: [provideRouter([]), {provide:ApiDriverLinkService,useValue:{list:()=>of({rows:[],page:1,last_page:1})}}, { provide: ApiFleetComplianceService, useValue: { get: () => of({ current: null, subject: {}, keys: ['licence'], history: [] }) } }, { provide: ActivatedRoute, useValue: { paramMap: params } }, { provide: ApiMarketplaceService, useValue: api }] });
     TestBed.inject(LanguageService).setLang('en');
@@ -52,6 +52,39 @@ describe('RegisteredDriverDetailsComponent', () => {
     next.next([{ ...driver, uuid: second, name: 'Second', is_busy: false, assigned_vehicle_reg_number: null }]); f.detectChanges();
     expect(f.nativeElement.textContent).toContain('Second');
     expect(f.nativeElement.textContent).toContain('No active booking assignment');
+  });
+  it('confirms the change and reloads the persisted status', () => {
+    const free = {...driver, is_busy:false, assigned_vehicle_reg_number:null};
+    api.listMarketplaceDrivers.and.returnValues(of([free]), of([{...free,status:'inactive' as const}]));
+    api.setDriverAvailability.and.returnValue(of({uuid,status:'inactive'}));
+    const f = TestBed.createComponent(RegisteredDriverDetailsComponent);
+    const c = f.componentInstance;
+    c.saveAvailability();
+    expect(api.setDriverAvailability).not.toHaveBeenCalled();
+    c.confirming.set(true);
+    c.saveAvailability();
+    f.detectChanges();
+    expect(api.setDriverAvailability).toHaveBeenCalledOnceWith(uuid,'available','inactive');
+    expect(f.nativeElement.textContent).toContain('Mark available');
+    expect(c.confirming()).toBeFalse();
+  });
+  it('blocks assigned drivers and clears confirmations when changing profiles', () => {
+    const c = TestBed.createComponent(RegisteredDriverDetailsComponent).componentInstance;
+    c.confirming.set(true);
+    c.saveAvailability();
+    expect(api.setDriverAvailability).not.toHaveBeenCalled();
+    params.next(convertToParamMap({id:second}));
+    expect(c.confirming()).toBeFalse();
+  });
+  it('refreshes after a conflicting booking assignment', () => {
+    api.listMarketplaceDrivers.and.returnValues(of([{...driver,is_busy:false}]),of([driver]));
+    api.setDriverAvailability.and.returnValue(throwError(() => new HttpErrorResponse({status:409})));
+    const f = TestBed.createComponent(RegisteredDriverDetailsComponent);
+    f.componentInstance.confirming.set(true);
+    f.componentInstance.saveAvailability();
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Availability is locked');
+    expect(f.componentInstance.saving()).toBeFalse();
   });
   it('recovers from failed reads and translates the view', () => {
     api.listMarketplaceDrivers.and.returnValues(throwError(() => new HttpErrorResponse({ status: 503 })), of([driver]));

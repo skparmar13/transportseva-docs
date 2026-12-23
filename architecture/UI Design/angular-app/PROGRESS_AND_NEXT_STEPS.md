@@ -343,7 +343,27 @@ full commercial marketplace lifecycle.
    creation, editing, archiving and restoration. Existing grants, loads and
    bookings remain unchanged. Checks passed in 29 Laravel tests, 39 Angular
    tests and one simulated Chrome journey.
-   **Next** Phase 7.6 API Management, then fleet operations,
+9. Phase 7.6 API Management verified locally on 23 December 2026.
+   Staff can issue, rotate and revoke environment-specific credentials.
+   Keys authorize the connection check only. No existing grants were changed.
+   Checks passed in 30 Laravel tests, 42 Angular tests and one simulated
+   Chrome journey covering issuance, rotation, revocation and staff access loss.
+10. Phase 8.1 Vehicle Availability verified locally on 23 December 2026.
+    Transporters and truck owners can mark their own unassigned vehicles
+    available, under maintenance or offline. Taking a vehicle out of service
+    withdraws live listings. Reactivation requires a new listing to advertise it.
+    The final vehicle suite passed 13 Laravel tests, with 40 Angular tests and
+    two simulated Chrome journeys also passing.
+11. Phase 8.2 Driver Availability verified locally on 23 December 2026.
+    Truck owners and transporters can mark unassigned drivers off duty and
+    available again. Active bookings block changes. Accepted links remain
+    recorded while linked access pauses. Checks passed in 28 Laravel tests,
+    53 Angular tests and two simulated Chrome journeys.
+12. Phase 8.3 Fleet Readiness and Document Expiry verified locally on 23 December 2026.
+    Both provider portals show readiness, assignments, missing or blocked evidence
+    and reviewed expiry dates. The 30-day warning includes documents valid today.
+    Passed 24 Laravel tests, 42 Angular tests and two simulated browser journeys.
+   **Next** Phase 8.4 Fleet Document Renewal Reminders, then remaining fleet operations,
    notifications, public content and final production acceptance.
 
 ## Earlier release checklist (reference order)
@@ -424,7 +444,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 ## Start the next context here
 
 > Read PROGRESS_AND_NEXT_STEPS.md and the current section of
-> BACKEND_DEVELOPMENT_PLAN.md. Continue with Phase 7.6 API Management.
+> BACKEND_DEVELOPMENT_PLAN.md. Continue with Phase 8.4 Fleet Document Renewal Reminders.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

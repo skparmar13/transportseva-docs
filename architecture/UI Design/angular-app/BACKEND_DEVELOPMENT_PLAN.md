@@ -543,7 +543,68 @@ No existing role was changed. Preview locally with
 This grants write access when applied. Use the Phase 7.2 approval and backup
 procedure with the route flag alone.
 
-Next is Phase 7.6 API Management.
+### Phase 7.6 — API Management (23 December 2026)
+
+The local and isolated test databases have the new `integration_credentials`
+table. The `/admin/api` screen uses GET and POST on `/api/admin/api-credentials`
+and PATCH on a credential UUID with its current version and action
+(`rotate` or `revoke`). The list returns masked identifiers and last-use
+metadata, 20 rows per page. Issuance and rotation return the secret once.
+Only a digest and masked identifier persist. Security events record changes
+without key material. Revocation is permanent.
+
+Use the `X-API-Key` header on `GET /api/integrations/sandbox/status` or
+`GET /api/integrations/production/status` for the matching environment.
+The only integration permission is a connectivity check. Keys cannot
+authenticate staff sessions or access marketplace data.
+
+An active mapped Super Admin needs `admin.api.manage`. Existing grants are
+unchanged. Preview locally with
+`php artisan dashboard:prepare-access --api-only --actor=<uuid>`.
+For approved activation follow the Phase 7.2 backup and apply procedure
+with only the API flag. This grants credential management rights.
+
+### Marketplace Phase 8.1 — Vehicle Availability (23 December 2026)
+
+`PATCH /api/marketplace-vehicles/{uuid}/availability` accepts `expected_status`
+and `status` with values `available`, `maintenance` or `inactive`. Only the
+owning transporter or truck owner can change a vehicle. A changed status or
+active booking allocation returns 409. Pending or negotiating applications
+on open loads must be withdrawn before leaving available status.
+
+The transaction withdraws current and future marketplace listings when the
+vehicle goes offline or into maintenance. Returning to service makes the
+vehicle eligible for matching but does not republish it. Existing bookings
+and compliance evidence are unchanged. No migration is required.
+
+### Marketplace Phase 8.2 — Driver Availability (23 December 2026)
+
+`PATCH /api/marketplace-drivers/{uuid}/availability` accepts `expected_status`
+and `status`, each either `available` or `inactive`. Only the owning transporter
+or truck owner may change a roster record. The transaction locks the driver
+and checks active booking assignments and reservations. A stale status or
+a confirmed, in-transit or disputed assignment returns 409.
+
+Off-duty drivers are excluded from assignment. Existing account links are
+retained and linked access resumes only if the link remains valid upon
+reactivation. No migration or existing roster changes were needed.
+
+### Marketplace Phase 8.3 — Fleet Readiness and Document Expiry (23 December 2026)
+
+Both provider portals link to `fleet-readiness`. The owner-scoped
+`GET /api/fleet-compliance/readiness` checks the latest review for each
+registered vehicle and driver using the dispatch assessment and India calendar
+date. Assets are assessed in batches and the complete owner summary is
+filtered in the browser. The response excludes evidence files, licence
+numbers, phone numbers and booking identifiers.
+
+The warning window includes today through day 30. Validity includes the
+reviewed expiry date. An available asset can be ready while renewal is due.
+Assigned or inactive assets are excluded from the ready count. The booking
+checklist still verifies departure date, payload and vehicle-specific licence
+coverage. No migration or scheduled notification was added.
+
+Next in the marketplace sequence is Phase 8.4 Fleet Document Renewal Reminders.
 
 ## Earlier phased architecture plan
 

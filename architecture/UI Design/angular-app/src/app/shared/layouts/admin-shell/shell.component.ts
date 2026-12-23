@@ -6,6 +6,7 @@ import { IconComponent } from '../../components/icon/icon.component';
 import { SessionService } from '../../../core/services/session.service';
 import { CommunicationMockService } from '../../../core/services/communication-mock.service';
 import { AppNotification, NotificationCategory } from '../../../core/models/communication.model';
+import { notificationText } from '../../../core/utils/notification-item';
 import { NotificationNavigationService } from '../../../core/services/notification-navigation.service';
 import { LanguageService, TranslatePipe } from '../../../core/i18n';
 import { NavItem } from '../../../core/models/nav.model';
@@ -37,6 +38,7 @@ const CATEGORY_ICON: Record<NotificationCategory, string> = {
   styleUrl: './shell.component.scss',
 })
 export class ShellComponent {
+  protected readonly notificationText = notificationText;
   protected readonly language = inject(LanguageService);
   private readonly notificationNavigation = inject(NotificationNavigationService);
 

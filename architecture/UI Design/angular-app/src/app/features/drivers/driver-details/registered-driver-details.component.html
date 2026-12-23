@@ -4,7 +4,7 @@
     <h1>{{ text('Driver Profile', 'ड्राइवर प्रोफ़ाइल') }}</h1>
     <p class="desc">{{ text('Registered driver details and current booking allocation.', 'पंजीकृत ड्राइवर का विवरण और वर्तमान बुकिंग आवंटन।') }}</p>
   </div>
-  <button type="button" class="btn btn-outline" [disabled]="state().status === 'loading'" (click)="reload()">{{ text('Refresh', 'रीफ़्रेश करें') }}</button>
+  <button type="button" class="btn btn-outline" [disabled]="saving() || state().status === 'loading'" (click)="reload()">{{ text('Refresh', 'रीफ़्रेश करें') }}</button>
 </div>
 @if (state().status === 'loading') {
   <div class="card card-body" role="status"><span class="driver-spinner" aria-hidden="true"></span> {{ text('Loading registered driver…', 'पंजीकृत ड्राइवर लोड हो रहा है…') }}</div>
@@ -25,6 +25,25 @@
       <p data-driver-assignment>{{ d.assigned_vehicle_reg_number || (d.is_busy ? text('Allocated to an active booking; vehicle not recorded.', 'सक्रिय बुकिंग को आवंटित; वाहन दर्ज नहीं है।') : text('No active booking assignment.', 'कोई सक्रिय बुकिंग आवंटन नहीं है।')) }}</p>
       <p class="desc">{{ text('Driver and vehicle assignments are managed within the booking.', 'ड्राइवर और वाहन का आवंटन बुकिंग में प्रबंधित होता है।') }}</p>
       <a class="btn btn-outline" [routerLink]="[session.portal().basePath, session.role()==='transporter'?'requests':'bookings']">{{ text('View Bookings', 'बुकिंग देखें') }}</a>
+    </div>
+  </section>
+  <section class="card" aria-labelledby="driver-availability">
+    <div class="card-head"><h2 id="driver-availability">{{ text('Driver availability', 'ड्राइवर की उपलब्धता') }}</h2></div>
+    <div class="card-body">
+      @if (feedback()) { <p role="status">{{ feedback() }}</p> }
+      @if (d.is_busy) {
+        <p>{{ text('Availability is locked while this driver is assigned to an active booking.', 'सक्रिय बुकिंग में आवंटित ड्राइवर की उपलब्धता नहीं बदल सकते।') }}</p>
+      } @else if (confirming()) {
+        <p>{{ d.status === 'available'
+          ? text('Going off duty blocks new assignments and pauses linked driver access. The account link is retained.', 'ड्यूटी से हटाने पर नए आवंटन और लिंक किए गए ड्राइवर की पहुँच रुक जाएगी। खाता लिंक सुरक्षित रहेगा।')
+          : text('This driver will be available for assignments again. Existing valid account links will resume.', 'ड्राइवर फिर से आवंटन के लिए उपलब्ध होगा। मौजूदा वैध खाता लिंक फिर से काम करेंगे।') }}</p>
+        <button class="btn btn-primary" type="button" [disabled]="saving()" (click)="saveAvailability()">{{ text('Confirm change', 'बदलाव की पुष्टि करें') }}</button>
+        <button class="btn btn-outline" type="button" [disabled]="saving()" (click)="confirming.set(false)">{{ text('Cancel', 'रद्द करें') }}</button>
+      } @else {
+        <button class="btn btn-outline" type="button" [disabled]="saving()" (click)="feedback.set(''); confirming.set(true)">
+          {{ d.status === 'available' ? text('Mark off duty', 'ड्यूटी से हटाएँ') : text('Mark available', 'उपलब्ध करें') }}
+        </button>
+      }
     </div>
   </section>
   <app-driver-carrier-links [driverUuid]="d.uuid" />
