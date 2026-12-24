@@ -1,7 +1,14 @@
+@if (careers.error() && (editingId() === null || careers.denied())) {
+  <p role="alert">{{ careers.error() }}</p>
+}
+@if (!careers.denied()) {
+<button type="button" class="btn btn-outline" [disabled]="careers.busy()" (click)="careers.load(true)">{{ careers.tr('Refresh','रीफ़्रेश करें') }}</button>
+@if (careers.busy()) { <p role="status">{{ careers.tr('Please wait…','कृपया प्रतीक्षा करें…') }}</p> }
 <div class="page-toolbar">
   <div><h1>{{ 'admin.careers.title' | t }}</h1><p class="desc">{{ 'admin.careers.desc' | t }}</p></div>
-  <button type="button" class="btn btn-primary" (click)="create()">+ {{ 'admin.careers.add' | t }}</button>
+  <button type="button" class="btn btn-primary" [disabled]="careers.busy() || !!careers.error()" (click)="create()">+ {{ 'admin.careers.add' | t }}</button>
 </div>
+@if (!careers.busy() && (!careers.error() || jobs().length)) {
 <div class="kpi-grid">
   <div class="kpi-card"><div class="kpi-value">{{ jobs().length }}</div><div class="kpi-label">{{ 'admin.careers.total' | t }}</div></div>
   <div class="kpi-card"><div class="kpi-value">{{ publishedCount() }}</div><div class="kpi-label">{{ 'admin.careers.published' | t }}</div></div>
@@ -16,15 +23,16 @@
   <tbody>@for (job of filteredJobs(); track job.id) {
     <tr><td><b>{{ job.title.en }}</b><div style="font-size:12px;color:var(--color-text-muted);">{{ job.title.hi || ('admin.careers.hindiMissing' | t) }} · {{ job.employmentType }}</div></td><td>{{ job.department }}</td><td>{{ job.location }}</td><td>{{ job.updatedAt }}</td>
       <td><span class="status-pill" [class.status-delivered]="job.status === 'Published'" [class.status-pending]="job.status === 'Draft'" [class.status-cancelled]="job.status === 'Closed'">{{ ('admin.careers.status.' + job.status) | t }}</span></td>
-      <td><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-sm" (click)="edit(job)">{{ 'admin.careers.edit' | t }}</button>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap;">@if (job.status === 'Draft') { <button type="button" class="btn btn-outline btn-sm" (click)="edit(job)">{{ 'admin.careers.edit' | t }}</button> }
         @if (job.status === 'Draft') {<button type="button" class="btn btn-outline btn-sm" (click)="publish(job)">{{ 'admin.careers.publish' | t }}</button>}
         @if (job.status === 'Published') {<button type="button" class="btn btn-outline btn-sm" (click)="unpublish(job)">{{ 'admin.careers.unpublish' | t }}</button><button type="button" class="btn btn-outline btn-sm" (click)="closeJob(job)">{{ 'admin.careers.close' | t }}</button>}
         @if (job.status === 'Closed') {<button type="button" class="btn btn-outline btn-sm" (click)="reopen(job)">{{ 'admin.careers.reopen' | t }}</button>}
-        <button type="button" class="btn btn-outline btn-sm" (click)="remove(job)">{{ 'admin.careers.remove' | t }}</button></div></td>
+        @if (job.status !== 'Published') { <button type="button" class="btn btn-outline btn-sm" (click)="remove(job)">{{ 'admin.careers.remove' | t }}</button> }</div></td>
     </tr>
   } @empty {<tr><td colspan="6">{{ 'admin.careers.empty' | t }}</td></tr>}</tbody>
 </table></div></div>
 
+}
 @if (editingId() !== null) {
   <app-modal [large]="true" [title]="editingId() ? ('admin.careers.editTitle' | t) : ('admin.careers.createTitle' | t)" (close)="cancel()">
     <div class="field"><label for="career-title-en">{{ 'admin.careers.titleEnglish' | t }} *</label><input id="career-title-en" class="input" [ngModel]="form().title.en" (ngModelChange)="updateLocalized('title', 'en', $event)" /></div>
@@ -42,7 +50,9 @@
     <div class="field"><label for="career-req-en">{{ 'admin.careers.requirementsEnglish' | t }}</label><textarea id="career-req-en" class="input" rows="3" [ngModel]="form().requirements.en" (ngModelChange)="updateLocalized('requirements', 'en', $event)"></textarea></div>
     <div class="field"><label for="career-req-hi">{{ 'admin.careers.requirementsHindi' | t }}</label><textarea id="career-req-hi" class="input" rows="3" [ngModel]="form().requirements.hi" (ngModelChange)="updateLocalized('requirements', 'hi', $event)"></textarea></div>
     <div class="field"><label for="career-url">{{ 'admin.careers.applicationUrl' | t }}</label><input id="career-url" type="url" class="input" placeholder="https://" [ngModel]="form().applicationUrl" (ngModelChange)="update('applicationUrl', $event)" /><small>{{ 'admin.careers.applicationUrlHint' | t }}</small></div>
+    @if (careers.error()) { <p role="alert">{{ careers.error() }}</p> }
     @if (formError()) {<p role="alert" style="color:var(--color-danger);">{{ formError() | t }}</p>}
-    <div modal-footer style="display:flex;gap:10px;justify-content:flex-end;width:100%;"><button type="button" class="btn btn-outline" (click)="cancel()">{{ 'admin.common.cancel' | t }}</button><button type="button" class="btn btn-primary" (click)="save()">{{ 'admin.common.save' | t }}</button></div>
+    <div modal-footer style="display:flex;gap:10px;justify-content:flex-end;width:100%;"><button type="button" class="btn btn-outline" (click)="cancel()">{{ 'admin.common.cancel' | t }}</button><button type="button" class="btn btn-primary" [disabled]="careers.busy()" (click)="save()">{{ 'admin.common.save' | t }}</button></div>
   </app-modal>
+}
 }

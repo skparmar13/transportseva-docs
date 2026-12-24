@@ -5,7 +5,9 @@
   </div>
   <div class="notif-controls">
     <button type="button" class="btn btn-outline" [disabled]="loading() || comms.writing()" (click)="load(page()); comms.refreshNotifications(true)">{{ copy().refresh }}</button>
+    @if (!narrowed() && !draft().trim()) {
     <button type="button" class="btn btn-outline" [disabled]="loading() || comms.writing() || comms.unreadCount() === 0" (click)="markAllRead()">@if(comms.markingAll()){<span class="notif-spinner" aria-hidden="true"></span>{{ copy().saving }}}@else{ {{ 'notifications.markAllRead' | t }} }</button>
+    }
   </div>
 </div>
 
@@ -13,11 +15,26 @@
   <div class="tab-row">
     <button type="button" class="tab-btn" [disabled]="loading() || comms.writing()" [class.active]="filter() === 'all'" (click)="setFilter('all')">{{ 'notifications.filter.all' | t }}</button>
     <button type="button" class="tab-btn" [disabled]="loading() || comms.writing()" [class.active]="filter() === 'unread'" (click)="setFilter('unread')">
-      {{ 'notifications.filter.unread' | t }} @if (comms.unreadCount() > 0) { <span class="side-badge">{{ comms.unreadCount() }}</span> }
+      {{ 'notifications.filter.unread' | t }} @if (!narrowed() && comms.unreadCount() > 0) { <span class="side-badge">{{ comms.unreadCount() }}</span> }
     </button>
   </div>
 </div>
 
+@if (backend) {
+  <form role="search" class="inbox-search" (submit)="$event.preventDefault(); applyFilters(category(), draft())">
+    <select class="input" [attr.aria-label]="copy().category" [value]="category()" [disabled]="loading() || comms.writing()"
+      (change)="applyFilters($any($event.target).value, draft())">
+      <option value="">{{ copy().category }}</option>
+      @for (key of categories; track key) { <option [value]="key">{{ categoryKey[key] | t }}</option> }
+    </select>
+    <input type="search" class="input" maxlength="100" [attr.aria-label]="copy().search" [placeholder]="copy().hint"
+      [value]="draft()" (input)="draft.set($any($event.target).value)">
+    <button type="submit" class="btn btn-primary" [disabled]="loading() || comms.writing()">{{ copy().search }}</button>
+    @if (narrowed() || draft()) {
+      <button type="button" class="btn btn-outline" [disabled]="loading() || comms.writing()" (click)="applyFilters('', '')">{{ copy().clear }}</button>
+    }
+  </form>
+}
 <div class="card">
   @if(comms.writeError()){<div class="notif-error" role="alert">{{ copy().writeFailed }} <button type="button" class="btn btn-outline" [disabled]="comms.writing()" (click)="comms.retryNotificationWrite()">{{ copy().retry }}</button></div>}
   @if(loading() && !visibleNotifications().length){<p class="notif-status" role="status"><span class="notif-spinner" aria-hidden="true"></span>{{ copy().loading }}</p>}
@@ -49,13 +66,13 @@
   } @else {
     <div class="card-body" style="text-align:center;padding:48px 22px;color:var(--color-text-muted);">
       <app-icon name="i-bell" [size]="32" />
-      <p style="margin-top:12px;">{{ 'notifications.empty' | t }}</p>
+      <p role="status" style="margin-top:12px;">{{ narrowed() ? copy().empty : ('notifications.empty' | t) }}</p>
     </div>
   }
   }
 </div>
 @if(backend && !error()){
-  <div class="page-toolbar" style="margin-top:18px"><span>{{ copy().total }}: {{ total() }} · {{ copy().unread }}: {{ comms.unreadCount() }} · {{ copy().page }} {{ page() }} {{ copy().of }} {{ lastPage() }}</span>
+  <div class="page-toolbar" style="margin-top:18px"><span role="status">{{ narrowed() ? copy().matches : copy().total }}: {{ total() }} · {{ copy().overall }}: {{ comms.unreadCount() }} · {{ copy().page }} {{ page() }} {{ copy().of }} {{ lastPage() }}</span>
     <div class="notif-controls"><button type="button" class="btn btn-outline" [disabled]="loading() || comms.writing() || page() <= 1" (click)="load(page()-1)">{{ copy().previous }}</button>
     <button type="button" class="btn btn-outline" [disabled]="loading() || comms.writing() || page() >= lastPage()" (click)="load(page()+1)">{{ copy().next }}</button></div>
   </div>

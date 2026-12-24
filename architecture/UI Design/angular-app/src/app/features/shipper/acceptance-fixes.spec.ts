@@ -143,6 +143,46 @@ describe('Notification acknowledgement, account and pagination repairs',()=>{
     const done=jasmine.createSpy('done');c.markNotificationRead(uuid,done);c.clearNotifications();pending.next({id:uuid});
     expect(pending.observed).toBeFalse();expect(c.notifications()).toEqual([]);expect(done).not.toHaveBeenCalled();
   });
+  it('replaces an in-flight inbox page after a successful read and ignores older bell counts',()=>{
+    const c=TestBed.inject(CommunicationMockService);
+    const oldPage=new Subject<any>(),bell=new Subject<any>();
+    api.page.and.returnValues(oldPage,bell,of({...page,rows:[],unreadTotal:24}));
+    const f=TestBed.createComponent(NotificationsComponent);
+    f.detectChanges();
+    api.markRead.and.returnValue(of({id:uuid,read_at:notice.created_at}));
+    c.markNotificationRead(uuid);
+    expect(oldPage.observed).toBeFalse();
+    bell.next({...page,unreadTotal:25});
+    expect(c.unreadCount()).toBe(24);
+    expect((f.componentInstance as any).rows()).toEqual([]);
+  });
+  it('clears an active inbox on cross-tab sign-out and cancels deferred reads',fakeAsync(()=>{
+    const c=TestBed.inject(CommunicationMockService);
+    c.startLiveUpdates();
+    const f=TestBed.createComponent(NotificationsComponent);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('Private QA message');
+    c.readAfterNavigation(uuid,Promise.resolve(true));
+    localStorage.removeItem('transportseva.access_token');
+    window.dispatchEvent(new StorageEvent('storage',{key:'transportseva.access_token'}));
+    tick(300); f.detectChanges();
+    expect(api.markRead).not.toHaveBeenCalled();
+    expect(f.nativeElement.textContent).not.toContain('Private QA message');
+    expect(c.unreadCount()).toBe(0);
+    f.destroy();
+  }));
+  it('refreshes the bell and inbox after a cross-tab read without sharing message data',()=>{
+    const c=TestBed.inject(CommunicationMockService);
+    c.startLiveUpdates();
+    const f=TestBed.createComponent(NotificationsComponent);
+    f.detectChanges();
+    api.page.and.returnValue(of({...page,rows:[],unreadTotal:0}));
+    window.dispatchEvent(new StorageEvent('storage',{key:'transportseva.notifications.changed',newValue:'1'}));
+    expect(api.page).toHaveBeenCalledTimes(3);
+    expect(c.unreadCount()).toBe(0);
+    expect((f.componentInstance as any).rows()).toEqual([]);
+    c.clearNotifications();
+  });
   it('polls with a single replaceable stream',fakeAsync(()=>{
     const c=TestBed.inject(CommunicationMockService);c.startLiveUpdates();c.startLiveUpdates();tick(1250);
     expect(api.page).toHaveBeenCalledTimes(1);tick(15000);expect(api.page).toHaveBeenCalledTimes(2);c.clearNotifications();

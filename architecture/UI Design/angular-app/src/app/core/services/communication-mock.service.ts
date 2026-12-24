@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, Subject, Subscription, takeUntil, timeout, timer } from 'rxjs';
+import { finalize, fromEvent, Subject, Subscription, takeUntil, timeout, timer } from 'rxjs';
 import { AppNotification } from '../models/communication.model';
 import { ApiNotificationsService } from '../api/api-notifications.service';
 import { API_CONFIG } from '../api/api-config';
@@ -24,7 +24,46 @@ export class CommunicationMockService {
   readonly readPending = signal('');
   readonly markingAll = signal(false);
   readonly writeError = signal<'read' | 'all' | null>(null);
-  readonly revision = signal(0);
+  private readonly changes = new Subject<'clear' | 'refresh'>();
+  readonly inboxChanges = this.changes.asObservable();
+  private readonly syncKey = 'transportseva.notifications.changed';
+  private sequence = 0;
+  private lastCount = 0;
+
+  beginCountRequest(): number { return ++this.sequence; }
+  synchronizeUnreadCount(total: number, sequence: number): void {
+    if (sequence <= this.lastCount) return;
+    this.lastCount = sequence;
+    this.serverUnread.set(total);
+  }
+
+  private synchronize(): void {
+    if (this.writing() || document.hidden) return;
+    this.refreshNotifications(true);
+    this.changes.next('refresh');
+  }
+
+  private saved(): void {
+    this.lastCount = ++this.sequence;
+    this.refreshNotifications(true);
+    this.changes.next('refresh');
+    // A wake-up signal only. Each tab fetches its own authenticated data.
+    try { localStorage.setItem(this.syncKey, String(Date.now()) + ':' + this.sequence); }
+    catch { /* Polling remains available if storage writes are disabled. */ }
+  }
+
+  readAfterNavigation(id: string, navigation: Promise<boolean>): void {
+    const generation = this.generation;
+    const token = localStorage.getItem('transportseva.access_token');
+    void navigation.then(opened => {
+      if (!opened) return;
+      setTimeout(() => {
+        if (generation === this.generation && token === localStorage.getItem('transportseva.access_token')) {
+          this.markNotificationRead(id);
+        }
+      }, 250);
+    });
+  }
   readonly writing = computed(() => !!this.readPending() || this.markingAll());
   private readonly _notifications = signal<AppNotification[]>(API_CONFIG.useBackend ? [] : [
     { id: 'n1', category: 'Booking', title: 'Booking Confirmed', message: 'Your booking for load LD-1042 (Jaipur → Ahmedabad) has been confirmed by the transporter.', timestamp: '2024-06-18 09:20 AM', read: false },
@@ -44,23 +83,36 @@ export class CommunicationMockService {
     if (!API_CONFIG.useBackend) return;
     const token = localStorage.getItem('transportseva.access_token') || '';
     if (!token || (this.started && token === this.activeToken)) return;
-    this.clearNotifications(); this.activeToken = token; this.started = true;
-    timer(1_250,15_000).pipe(takeUntil(this.restarted),takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refreshNotifications());
+    if (this.started) this.clearNotifications();
+    this.activeToken = token;
+    this.started = true;
+    fromEvent<StorageEvent>(window, 'storage').pipe(takeUntil(this.restarted), takeUntilDestroyed(this.destroyRef))
+      .subscribe(event => {
+        if (localStorage.getItem('transportseva.access_token') !== token) this.clearNotifications();
+        else if (event.key === this.syncKey) this.synchronize();
+      });
+    fromEvent(document, 'visibilitychange').pipe(takeUntil(this.restarted), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => { if (!document.hidden) this.synchronize(); });
+    timer(1_250,15_000).pipe(takeUntil(this.restarted),takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => { if (!document.hidden) this.refreshNotifications(); });
   }
   refreshNotifications(force = false): void {
     if (!API_CONFIG.useBackend || this.writing() || (this.loading() && !force)) return;
     const token = localStorage.getItem('transportseva.access_token'); if (!token) return;
+    const sequence = this.beginCountRequest();
     this.request?.unsubscribe(); this.loading.set(true); const generation = this.generation;
     this.request = this.apiNotifications.page(1,false,5).pipe(timeout(25_000),takeUntil(this.restarted),takeUntilDestroyed(this.destroyRef),
       finalize(() => { if (generation === this.generation) this.loading.set(false); })).subscribe({
       next: (page) => {
         if (generation !== this.generation || token !== localStorage.getItem('transportseva.access_token')) return;
-        this._notifications.set(page.rows.map(notificationItem)); this.serverUnread.set(page.unreadTotal); this.loadFailed.set(false); this.loaded.set(true);
+        this._notifications.set(page.rows.map(notificationItem)); this.synchronizeUnreadCount(page.unreadTotal, sequence); this.loadFailed.set(false); this.loaded.set(true);
       },
       error: () => { if (generation === this.generation) this.loadFailed.set(true); },
     });
   }
   clearNotifications(): void {
+    this.lastCount = ++this.sequence;
+    this.changes.next('clear');
     this.generation++; this.restarted.next(); this.request?.unsubscribe(); this.started = false; this.activeToken = '';
     this._notifications.set([]); this.serverUnread.set(0); this.loading.set(false); this.loaded.set(!API_CONFIG.useBackend); this.loadFailed.set(false);
     this.readPending.set(''); this.markingAll.set(false); this.writeError.set(null); this.retryId = '';
@@ -68,13 +120,14 @@ export class CommunicationMockService {
   markNotificationRead(id: string, afterSave?: () => void): void {
     if (this.writing()) return;
     if (!API_CONFIG.useBackend) { this._notifications.update((rows) => rows.map((n) => n.id === id ? {...n,read:true} : n)); afterSave?.(); return; }
+    this.request?.unsubscribe();
     this.readPending.set(id); this.retryId = id; this.writeError.set(null); const generation = this.generation;
     this.apiNotifications.markRead(id).pipe(timeout(25_000),takeUntil(this.restarted),takeUntilDestroyed(this.destroyRef),
       finalize(() => { if (generation === this.generation) this.readPending.set(''); })).subscribe({
       next: () => {
         if (generation !== this.generation) return;
         this._notifications.update((rows) => rows.map((n) => n.id === id ? {...n,read:true} : n));
-        this.readPending.set(''); this.revision.update((v) => v+1); this.refreshNotifications(true); afterSave?.();
+        this.readPending.set(''); this.saved(); afterSave?.();
       },
       error: () => { if (generation === this.generation) this.writeError.set('read'); },
     });
@@ -82,17 +135,18 @@ export class CommunicationMockService {
   markAllNotificationsRead(afterSave?: () => void): void {
     if (this.writing()) return;
     if (!API_CONFIG.useBackend) { this._notifications.update((rows) => rows.map((n) => ({...n,read:true}))); afterSave?.(); return; }
+    this.request?.unsubscribe();
     this.markingAll.set(true); this.writeError.set(null); const generation = this.generation;
     this.apiNotifications.markAllRead().pipe(timeout(25_000),takeUntil(this.restarted),takeUntilDestroyed(this.destroyRef),
       finalize(() => { if (generation === this.generation) this.markingAll.set(false); })).subscribe({
       next: () => {
         if (generation !== this.generation) return;
         this._notifications.update((rows) => rows.map((n) => ({...n,read:true}))); this.serverUnread.set(0);
-        this.markingAll.set(false); this.revision.update((v) => v+1); this.refreshNotifications(true); afterSave?.();
+        this.markingAll.set(false); this.saved(); afterSave?.();
       },
       error: () => { if (generation === this.generation) this.writeError.set('all'); },
     });
   }
   retryNotificationWrite(): void { if (this.writeError() === 'all') this.markAllNotificationsRead(); else if (this.retryId) this.markNotificationRead(this.retryId); }
-  synchronizeUnreadCount(total: number): void { this.serverUnread.set(total); }
+
 }

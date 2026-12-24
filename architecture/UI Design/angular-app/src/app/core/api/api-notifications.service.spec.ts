@@ -16,6 +16,18 @@ describe('ApiNotificationsService', () => {
 
   afterEach(() => http.verify());
 
+  it('preserves the global unread count when searching a category on the unread endpoint', () => {
+    service.page(2,true,20,{category:'Document',search:'  QA_42  '}).subscribe(page => {
+      expect(page.unreadTotal).toBe(50);
+      expect(page.total).toBe(21);
+    });
+    const request = http.expectOne(r => r.url.endsWith('/notifications/unread'));
+    expect(request.request.params.get('category')).toBe('Document');
+    expect(request.request.params.get('search')).toBe('QA_42');
+    expect(request.request.params.get('page')).toBe('2');
+    request.flush({success:true,data:[],meta:{current_page:2,last_page:2,total:21,unread_total:50}});
+  });
+
   it('unwraps notifications and preserves unread state', () => {
     let result: unknown;
     service.list().subscribe((notifications) => result = notifications);

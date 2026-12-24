@@ -1,3 +1,6 @@
+.inbox-search { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+.inbox-search input { flex:1 1 230px; min-width:0; }
+.inbox-search select { width:auto; max-width:100%; }
 .notif-controls { display:flex;gap:10px;flex-wrap:wrap;align-items:center; }
 .notif-error { color:#b42318;padding:16px; } .notif-status { padding:22px; }
 .notif-spinner { display:inline-block;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:notif-spin .7s linear infinite;margin-right:8px; }

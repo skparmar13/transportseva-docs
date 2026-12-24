@@ -4,12 +4,12 @@ import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { SeoService } from '../../../core/seo/seo.service';
 import { LanguageService } from '../../../core/i18n/language.service';
-import { CareersMockService } from '../../../core/services/careers-mock.service';
+import { ApiCareersService } from '../../../core/api/api-careers.service';
 import { formatDate } from '../../../core/utils/date-format';
 
 @Component({
   selector: 'app-careers',
-  standalone: true,
+  standalone: true, providers: [ApiCareersService],
   imports: [RouterLink, IconComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './careers.component.html',
@@ -17,9 +17,9 @@ import { formatDate } from '../../../core/utils/date-format';
 })
 export class CareersComponent implements OnInit {
   private readonly seo = inject(SeoService);
-  private readonly careers = inject(CareersMockService);
+  protected readonly careers = inject(ApiCareersService);
   protected readonly language = inject(LanguageService);
-  protected readonly jobs = computed(() => this.careers.publishedJobs().map((job) => ({ ...job, closingDate: job.closingDate ? formatDate(job.closingDate) : job.closingDate })));
+  protected readonly jobs = computed(() => this.careers.jobs().map((job) => ({ ...job, closingDate: job.closingDate ? formatDate(job.closingDate) : job.closingDate })));
   protected readonly departmentFilter = signal('All');
   protected readonly locationFilter = signal('All');
   protected readonly departments = computed(() => [...new Set(this.jobs().map((job) => job.department))].sort());
@@ -27,10 +27,11 @@ export class CareersComponent implements OnInit {
   protected readonly visibleJobs = computed(() => this.jobs().filter((job) => (this.departmentFilter() === 'All' || job.department === this.departmentFilter()) && (this.locationFilter() === 'All' || job.location === this.locationFilter())));
 
   ngOnInit(): void {
+    this.careers.load();
     this.seo.update({
       title: 'Careers at TransportSeva | Build the Future of Indian Freight',
       description:
-        'Join TransportSeva as an engineer, product manager, designer or operator. Open roles across Noida, Delhi NCR, Bengaluru and remote — with great perks and growth.',
+        'Explore current openings at TransportSeva and review job requirements and application deadlines.',
       url: '/careers',
     });
   }

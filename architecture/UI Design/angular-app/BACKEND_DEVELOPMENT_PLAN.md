@@ -604,7 +604,72 @@ Assigned or inactive assets are excluded from the ready count. The booking
 checklist still verifies departure date, payload and vehicle-specific licence
 coverage. No migration or scheduled notification was added.
 
-Next in the marketplace sequence is Phase 8.4 Fleet Document Renewal Reminders.
+### Marketplace Phase 8.4 — Fleet Document Renewal Reminders (24 December 2026)
+
+Laravel schedules `fleet:renewal-reminders` daily at 09:00 Asia/Kolkata.
+Keep the Laravel scheduler running in each deployment. Use
+`php artisan fleet:renewal-reminders --dry-run` for a count without delivery.
+The local preview found no reminders due. No schema changes are needed.
+
+Only the latest approved evidence matching an existing asset and active
+provider qualifies. Exempt documents are skipped. Documents on one asset
+with a common expiry share an inbox entry. The reminder windows are 8–30
+days remaining, 2–7 days, tomorrow, today and expired. Missed runs catch up
+only the current window. A stable notification UUID prevents repeats per
+owner, asset, expiry date and window. The expiry date remains valid through
+the end of the India calendar day.
+
+The bell and inbox support English and Hindi and link to the provider's own
+vehicle or driver profile. Delivery is in-app only. The transporter vehicle
+link now resolves to `/transporter/fleet/{uuid}`.
+
+### Marketplace Phase 9.1 — Notification Inbox Search and Filters (24 December 2026)
+
+`GET /api/notifications` and `GET /api/notifications/unread` accept optional
+`category` (Booking, Payment, Trip, Document or System) and `search` (up to
+100 characters). Search matches stored titles and messages literally before
+pagination. Client-side translations and private metadata are outside the
+search. The authenticated account scopes every result. The response includes
+filtered totals and the account-wide unread count.
+
+The inbox retains filters during refresh and pagination and recovers when
+the last unread page disappears. Account-wide mark-all is hidden during
+search or category filtering. The write endpoint rejects filter parameters.
+Real SMS and email delivery remain deferred.
+
+### Marketplace Phase 9.2 — Notification Refresh and Read-State Synchronization (24 December 2026)
+
+The Angular bell and inbox refresh after successful single and bulk read
+acknowledgements. A newer request takes precedence for the account-wide
+unread count. The inbox replaces outstanding page requests and retains the
+current filters. Hidden tabs skip periodic polling and refresh when visible.
+
+Tabs on the same origin use a storage change signal containing only a
+timestamp and request sequence. Each tab fetches its own authenticated
+records. Sign-out cancels pending requests and clears inbox and bell data.
+The existing 15-second polling interval remains the fallback for other
+devices. No API or schema change was needed.
+
+### Marketplace Phase 10.1 — Careers Publishing (24 December 2026)
+
+Applied `2026_12_24_100000_create_career_openings.php` to the local and
+isolated test databases. Deploy this migration before enabling the new
+endpoints elsewhere. The public and administrative pages use separate
+component-scoped stores. Existing localStorage samples were not imported.
+
+`GET /api/public/careers` returns published roles through their closing
+date in India. The editor reads and creates drafts at `/api/admin/careers`.
+PATCH on the opening UUID requires the saved version and an explicit action.
+Unpublish before editing, reopen closed roles as drafts, and publish only
+with an HTTPS application URL. Removal is soft and limited to drafts and
+closed roles. Mutations record audit events. Both lists use 25-row API pages.
+
+An active mapped Super Admin needs `admin.careers.manage`. No existing
+grants changed. Preview with `php artisan dashboard:prepare-access --careers-only --actor=<uuid>`.
+Use the Phase 7.2 backup and apply procedure with only the careers flag for
+approved activation. No actual vacancy was published during testing.
+
+Next in the marketplace sequence is Phase 10.2 CMS and Blog Publishing.
 
 ## Earlier phased architecture plan
 

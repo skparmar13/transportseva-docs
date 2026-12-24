@@ -1,6 +1,12 @@
 <section class="page-banner"><div class="container"><span class="eyebrow">{{ 'careers.eyebrow' | t }}</span><h1>{{ 'careers.title' | t }}</h1><p>{{ 'careers.desc' | t }}</p><div class="breadcrumb"><a routerLink="/">{{ 'breadcrumb.home' | t }}</a><span class="sep">/</span><span class="current">{{ 'careers.breadcrumb' | t }}</span></div></div></section>
 <section class="pg-section"><div class="container"><div class="section-head"><span class="eyebrow">{{ 'careers.perks.eyebrow' | t }}</span><h2>{{ 'careers.perks.title' | t }}</h2><p>{{ 'careers.perks.desc' | t }}</p></div><div class="perk-grid">@for (perk of perks(); track perk.titleKey) {<div class="perk-card"><div class="icon-box"><app-icon [name]="perk.icon" /></div><h4>{{ perk.titleKey | t }}</h4><p>{{ perk.descKey | t }}</p></div>}</div></div></section>
 <section class="pg-section muted"><div class="container"><div class="section-head"><span class="eyebrow">{{ 'careers.openings.eyebrow' | t }}</span><h2>{{ 'careers.openings.title' | t }}</h2></div>
+  @if (careers.busy()) {
+    <p role="status">{{ careers.tr('Loading openings…','रिक्त पद लोड हो रहे हैं…') }}</p>
+  } @else if (careers.error()) {
+    <p role="alert">{{ careers.error() }}</p>
+    <button class="btn btn-outline" (click)="careers.load()">{{ careers.tr('Retry','पुनः प्रयास करें') }}</button>
+  } @else {
   <div class="job-filter-row">
     <select [value]="departmentFilter()" (change)="departmentFilter.set($any($event.target).value)"><option value="All">{{ 'careers.filter.allDepts' | t }}</option>@for (department of departments(); track department) {<option [value]="department">{{ department }}</option>}</select>
     <select [value]="locationFilter()" (change)="locationFilter.set($any($event.target).value)"><option value="All">{{ 'careers.filter.allLocations' | t }}</option>@for (location of locations(); track location) {<option [value]="location">{{ location }}</option>}</select>
@@ -13,5 +19,6 @@
       </article>
     } @empty {<div class="empty-state"><app-icon name="i-search" /><h3>{{ 'careers.noOpenings' | t }}</h3><p>{{ 'careers.noOpeningsDesc' | t }}</p></div>}
   </div>
+  }
 </div></section>
 <section class="pg-section tight"><div class="container"><div class="cta"><div><h2>{{ 'cta.title' | t }}</h2><p>{{ 'cta.desc' | t }}</p></div><div class="cta-actions"><a routerLink="/auth/signup" class="btn btn-white">{{ 'cta.getStartedFree' | t }}</a><a routerLink="/contact" class="btn btn-outline-light">{{ 'cta.talkToSales' | t }}</a></div></div></div></section>

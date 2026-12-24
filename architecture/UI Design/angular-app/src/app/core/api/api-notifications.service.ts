@@ -31,8 +31,11 @@ export class ApiNotificationsService {
     );
   }
 
-  page(page = 1, unread = false, perPage = 20): Observable<NotificationPage> {
-    return this.api.get<ApiNotification[]>('notifications' + (unread ? '/unread' : ''), { page, per_page: perPage }).pipe(map((r) => {
+  page(page = 1, unread = false, perPage = 20, filters: {category?:string; search?:string} = {}): Observable<NotificationPage> {
+    const search = filters.search?.trim();
+    return this.api.get<ApiNotification[]>('notifications' + (unread ? '/unread' : ''), {
+      page, per_page: perPage, ...(filters.category ? {category:filters.category} : {}), ...(search ? {search} : {})
+    }).pipe(map((r) => {
       const m = r.meta;
       if (!r.success || !Array.isArray(r.data) || !r.data.every((n) => typeof n.id === 'string' && typeof n.title === 'string' && typeof n.message === 'string')
         || !m?.current_page || !m.last_page || ![m.current_page,m.last_page,m.total,m['unread_total']].every((v) => Number.isInteger(v) && Number(v) >= 0)) throw new Error('Invalid notification page');

@@ -363,8 +363,27 @@ full commercial marketplace lifecycle.
     Both provider portals show readiness, assignments, missing or blocked evidence
     and reviewed expiry dates. The 30-day warning includes documents valid today.
     Passed 24 Laravel tests, 42 Angular tests and two simulated browser journeys.
-   **Next** Phase 8.4 Fleet Document Renewal Reminders, then remaining fleet operations,
-   notifications, public content and final production acceptance.
+13. Phase 8.4 Fleet Document Renewal Reminders verified locally on 24 December 2026.
+    The daily 09:00 IST Laravel task creates in-app reminders for reviewed
+    vehicle and driver documents. Deployment requires the Laravel scheduler.
+    The local dry run found zero reminders due. No live notifications were sent.
+    Passed 27 Laravel tests, 45 Angular tests and two simulated Chrome journeys.
+14. Phase 9.1 Notification Inbox Search and Filters verified locally on 24 December 2026.
+    All and Unread support category and stored title/message search across pages.
+    The bell count stays account-wide. The inbox returns to the last valid page
+    after an acknowledgement removes the final result on a page.
+    Passed 6 Laravel tests, 48 Angular tests and one simulated Chrome journey.
+15. Phase 9.2 Notification Refresh and Read-State Synchronization verified
+    locally on 24 December 2026. The inbox replaces pending reads after
+    acknowledgement, and the bell ignores older unread counts. Same-browser
+    tabs refresh after reads and clear stale content on sign-out.
+    Passed 68 Angular tests and four simulated Chrome journeys.
+16. Phase 10.1 Careers Publishing verified locally on 24 December 2026.
+    The editor and public page now use server records. Existing browser
+    samples were not imported. The public endpoint returned zero openings.
+    Passed 31 Laravel tests, 35 Angular tests and a simulated Chrome journey.
+   **Next** Phase 10.2 CMS and Blog Publishing, then remaining public content
+   and final production acceptance.
 
 ## Earlier release checklist (reference order)
 
@@ -444,7 +463,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 ## Start the next context here
 
 > Read PROGRESS_AND_NEXT_STEPS.md and the current section of
-> BACKEND_DEVELOPMENT_PLAN.md. Continue with Phase 8.4 Fleet Document Renewal Reminders.
+> BACKEND_DEVELOPMENT_PLAN.md. Continue with Phase 10.2 CMS and Blog Publishing.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

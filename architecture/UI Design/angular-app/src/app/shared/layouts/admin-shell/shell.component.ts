@@ -151,7 +151,7 @@ export class ShellComponent {
       // otherwise keep the destination's data request in a visible loader.
       // Delay the background write just enough for the route's request to be
       // dispatched first.
-      void this.router.navigateByUrl(destination).then(() => setTimeout(() => this.comms.markNotificationRead(notification.id), 250));
+      this.comms.readAfterNavigation(notification.id, this.router.navigateByUrl(destination));
     }
   }
 
