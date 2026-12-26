@@ -1,6 +1,6 @@
-<section class="page-banner"><div class="container"><span class="eyebrow">TransportSeva</span><h1>{{ copy().title }}</h1><p>{{ copy().intro }}</p></div></section>
+<section class="page-banner"><div class="container"><span class="eyebrow">TransportSeva</span><h1>{{ page()?.title || copy().title }}</h1><p>{{ page()?.summary || copy().intro }}</p></div></section>
 <section class="pg-section"><div class="container"><div class="contact-grid">
-  <div><h2>{{ copy().title }}</h2><p>{{ copy().channels }}</p></div>
+  <div><h2>{{ copy().title }}</h2><p>{{ copy().channels }}</p>@if (page(); as content) { <div [innerHTML]="content.body"></div> }</div>
   <div class="contact-form-card"><h3>{{ copy().formTitle }}</h3><p class="sub">{{ copy().formHint }}</p>
     @if (receipt(); as saved) {
       <div class="form-success" role="status" data-contact-receipt><p>{{ copy().success }}</p><p>{{ copy().reference }}: <strong>{{ saved.reference }}</strong></p><p>{{ copy().received }}: {{ dateTime(saved.received_at) }}</p></div>

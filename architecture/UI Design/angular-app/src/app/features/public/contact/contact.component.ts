@@ -1,3 +1,4 @@
+import { PublicCmsService } from '../../../core/api/api-cms.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -11,11 +12,13 @@ import { formatDateTime } from '../../../core/utils/date-format';
 import { contactCopy } from './contact-copy';
 
 const blank = (): ContactDraft => ({ full_name: '', phone: '', email: '', subject: 'general', message: '', website: '' });
-@Component({ selector: 'app-contact', standalone: true, imports: [FormsModule], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './contact.component.html', styleUrl: './contact.component.scss' })
+@Component({ providers: [PublicCmsService], selector: 'app-contact', standalone: true, imports: [FormsModule], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './contact.component.html', styleUrl: './contact.component.scss' })
 export class ContactComponent {
   private readonly api = inject(ApiContactInquiryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly language = inject(LanguageService);
+  protected readonly cms = inject(PublicCmsService);
+  protected readonly page = computed(() => this.cms.publishedPage('Contact page', this.language.lang() === 'hi' ? 'Hindi' : 'English'));
   protected readonly copy = computed(() => contactCopy(this.language.lang()));
   protected readonly draft = signal<ContactDraft>(blank());
   protected readonly saving = signal(false);

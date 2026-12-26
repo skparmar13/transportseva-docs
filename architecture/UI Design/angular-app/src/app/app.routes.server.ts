@@ -1,23 +1,18 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 
-/**
- * Public marketing pages are prerendered at build time so they ship
- * with real HTML content for SEO and fast first paint. Authenticated
- * portals and auth flows rely on browser-only APIs (localStorage-backed
- * mock session state) and are rendered on the client instead.
- */
+// Public pages include live CMS content and announcements. Render each request.
 export const serverRoutes: ServerRoute[] = [
-  { path: '', renderMode: RenderMode.Prerender },
-  { path: 'about', renderMode: RenderMode.Prerender },
-  { path: 'pricing', renderMode: RenderMode.Prerender },
-  { path: 'contact', renderMode: RenderMode.Prerender },
-  { path: 'blog', renderMode: RenderMode.Prerender },
-  { path: 'blog-post', renderMode: RenderMode.Prerender },
-  { path: 'careers', renderMode: RenderMode.Prerender },
-  { path: 'help-center', renderMode: RenderMode.Prerender },
-  { path: 'privacy-policy', renderMode: RenderMode.Prerender },
-  { path: 'terms-conditions', renderMode: RenderMode.Prerender },
-  { path: 'refund-policy', renderMode: RenderMode.Prerender },
+  { path: '', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'about', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'pricing', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'contact', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'blog', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'blog-post', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'careers', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'help-center', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'privacy-policy', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'terms-conditions', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'refund-policy', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
 
   { path: 'auth/**', renderMode: RenderMode.Client },
   { path: 'admin/**', renderMode: RenderMode.Client },

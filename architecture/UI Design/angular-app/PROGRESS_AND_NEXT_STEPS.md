@@ -382,8 +382,24 @@ full commercial marketplace lifecycle.
     The editor and public page now use server records. Existing browser
     samples were not imported. The public endpoint returned zero openings.
     Passed 31 Laravel tests, 35 Angular tests and a simulated Chrome journey.
-   **Next** Phase 10.2 CMS and Blog Publishing, then remaining public content
-   and final production acceptance.
+   **Phase 10.2 CMS and Blog Publishing** (25 December 2026). Laravel now stores
+   versioned CMS drafts and audits publishing, withdrawal and draft removal.
+   Blog lists and links use published content in the selected language.
+   Local and test migrations applied. No staff grants or sample imports.
+   Passed 32 Laravel tests, 38 Angular tests and Angular template compilation.
+   Chrome also verified draft privacy, publishing and withdrawal through a
+   visitor's direct article link using simulated API responses.
+   **Phase 10.3 Public Content Review** connected published customer stories
+   and contact content in the selected language. Help searches report empty
+   results and offer retry on failure. Published policies replace the built-in
+   body. Angular compilation and 24 focused tests passed.
+   **About page review** removed hard-coded company metrics and team profiles.
+   Published English and Hindi profiles supply the story and search metadata.
+   Angular compilation passed. Chrome verified publication and withdrawal
+   with a simulated public feed on a fresh local build.
+   All 13 public routes passed local Chrome smoke tests for direct entry,
+   visible headings and navigation after fixes to policy table hydration and
+   blog links without an article ID. **Next** Run production acceptance checks.
 
 ## Earlier release checklist (reference order)
 
@@ -463,7 +479,37 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 ## Start the next context here
 
 > Read PROGRESS_AND_NEXT_STEPS.md and the current section of
-> BACKEND_DEVELOPMENT_PLAN.md. Continue with Phase 10.2 CMS and Blog Publishing.
+> BACKEND_DEVELOPMENT_PLAN.md. The production artifact passed local build
+> and all 13 public-route checks with SSR enabled. Composer validation,
+> production platform requirements and 15 restore SQL guard fixtures passed.
+> Initial browser bundle measured 999.44 kB against a 1 MB error limit.
+> Authenticated booking navigation passed in Chrome against the production
+> artifact for the shipper, truck owner and both transporter roles. The test
+> used existing synthetic accounts in the shared local database and allowed
+> only login and reads. Booking lifecycle, recovery and marketplace workflows
+> passed 47 Laravel tests with 489 assertions in transportseva_employee_test.
+> Chrome passed e2e/isolated-booking.spec.ts against the local production build
+> and transportseva_employee_test. Fresh shipper and truck-owner accounts logged
+> in through the UI. Browser API calls posted a load, submitted and accepted a
+> ₹19,000 quote and created an awaiting_tokens booking. Both portals displayed
+> the matching booking and load. The follow-up Chrome run used the UI for
+> every booking action. Zero budget disabled submission, ₹20,000 enabled it,
+> and the carrier selected the fixture vehicle and quoted ₹19,000. The shipper
+> cancelled and reopened the confirmation dialog before accepting. Both portals
+> showed the booking. On 26 December 2026 the production-build Chrome journey
+> passed both commercial approvals and mock token payments on the isolated
+> database. The owner payment left the booking awaiting_tokens and the provider
+> payment confirmed it. The isolated production-build Chrome run passed vehicle
+> and driver assignment, carrier loading, shipper confirmation, blocked dispatch
+> without LR, API-issued synthetic LR, fixture-approved compliance evidence,
+> operator attestation, trip start and the shipper's In transit view. The run
+> took 8 minutes. Laravel dispatch and allocation passed 34 tests, 324 assertions.
+> On 26 December 2026 the isolated Chrome journey from posting through shipper
+> POD approval passed in 3.9 minutes. Both portals showed Delivered. The test
+> database recorded 10 received coils, delivered_clean, approved POD and a
+> completed booking. All 47 Laravel delivery and consignment tests passed
+> with 339 assertions. Next, verify final freight reconciliation and outstanding
+> balances. Staging acceptance and restore rehearsal remain open.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

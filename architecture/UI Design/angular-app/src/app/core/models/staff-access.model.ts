@@ -17,6 +17,8 @@ export interface StaffAccessReadiness {
 
 // Display/navigation only: the API independently authorizes every request.
 export function staffRouteAllowed(access: StaffAccess | null | undefined, path: string): boolean {
+  if (path === 'cms') return !!access?.ready && access.role_code === 'SUPER_ADMIN'
+    && access.routes.includes(path) && access.permissions.includes('admin.cms.manage');
   if (path === 'careers') return !!access?.ready && access.role_code === 'SUPER_ADMIN'
     && access.routes.includes(path) && access.permissions.includes('admin.careers.manage');
   if (path === 'api') return !!access?.ready && access.role_code === 'SUPER_ADMIN'

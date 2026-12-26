@@ -5,7 +5,15 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 for (const code of ['s', 'oa', 'ta', 'tb']) {
   test('booking to trip and back for ' + code, async ({ page, baseURL }) => {
-    test.skip(baseURL !== 'http://localhost:4300', 'Local QA only');
+    test.skip(!['http://localhost:4300', 'http://localhost:4311'].includes(baseURL ?? ''), 'Local QA only');
+    await page.route('**/api/**', route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const read = ['GET', 'OPTIONS', 'HEAD'].includes(request.method());
+      const login = request.method() === 'POST' && url.pathname === '/api/auth/login';
+      return url.origin === 'http://localhost:8080' && (read || login)
+        ? route.continue() : route.abort();
+    });
     test.setTimeout(210000);
     const qa = JSON.parse(await readFile('.local-runtime/booking-full-20261122/20261122-20261219a.json', 'utf8'));
     const actor = qa.actors.find((a: { code: string }) => a.code === code);

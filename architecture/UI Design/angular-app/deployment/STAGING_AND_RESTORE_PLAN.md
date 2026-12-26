@@ -30,6 +30,11 @@ been performed. These are templates and gates, not production sign-off.
    root. Protect .env, logs, backups and private KYC/POD files. Configure exact
    CORS origins and HTTPS. This project builds Angular SSR: review Node hosting
    and allowed SSR hosts explicitly rather than assuming static-only hosting.
+   Set NG_ALLOWED_HOSTS in the Node service to the approved frontend hostname
+   and TS_PUBLIC_API_BASE_URL to the approved Laravel API URL. Set apiBaseUrl
+   in the deployed browser/runtime-config.js to the same API. Check the raw
+   /about HTML for its heading before executing JavaScript. Verify that both
+   /about and /runtime-config.js return Cache-Control no-store through the proxy.
 5. Back up and inspect the target's migration history and planned SQL. Apply only
    reviewed additive migrations. Never use migrate:fresh, db:wipe, destructive
    seeders or unreviewed full-dump imports.

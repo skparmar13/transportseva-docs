@@ -1,4 +1,5 @@
-﻿import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { PublicCmsService } from '../../../core/api/api-cms.service';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -17,7 +18,7 @@ import { formatDate, formatDateTime } from '../../../core/utils/date-format';
 type ReviewFeed = { status: 'loading' | 'ready' | 'error'; reviews: ApiMarketplaceReview[] };
 type LoadFeed = { status: 'loading' | 'ready' | 'error'; loads: ApiLoad[] };
 
-@Component({
+@Component({ providers: [PublicCmsService],
   selector: 'app-home',
   standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe],
@@ -93,6 +94,8 @@ export class HomeComponent implements OnInit {
   ];
   // Public API is moderation-filtered. Never substitute local CMS/sample reviews,
   // including while loading, on failure, in prototype mode or during SSR.
+  protected readonly cms = inject(PublicCmsService);
+  protected readonly stories = computed(() => this.cms.publishedTestimonials().filter(item => item.language === this.cms.tr('English','Hindi')));
   protected readonly testimonials = computed(() => this.reviewFeed().reviews
     .filter((review) => (!review.status || review.status === 'approved')
       && Number.isInteger(review.rating) && review.rating >= 1 && review.rating <= 5)

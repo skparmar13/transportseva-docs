@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { SeoService } from '../../../core/seo/seo.service';
-import { CmsMockService } from '../../../core/services/cms-mock.service';
+import { PublicCmsService } from '../../../core/api/api-cms.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { formatDate } from '../../../core/utils/date-format';
 
@@ -20,6 +20,7 @@ interface BlogPostView {
 }
 
 @Component({
+  providers: [PublicCmsService],
   selector: 'app-blog',
   standalone: true,
   imports: [RouterLink, IconComponent, TranslatePipe],
@@ -29,7 +30,7 @@ interface BlogPostView {
 })
 export class BlogComponent implements OnInit {
   private readonly seo = inject(SeoService);
-  private readonly cms = inject(CmsMockService);
+  protected readonly cms = inject(PublicCmsService);
   private readonly language = inject(LanguageService);
   protected readonly categories = [
     { value: 'All', labelKey: 'blog.filterAll' },
@@ -50,23 +51,14 @@ export class BlogComponent implements OnInit {
     });
   }
 
-  private readonly defaultPosts = signal<BlogPostView[]>([
-    { tagKey: 'blog.post1.tag', date: '12 Jan 2026', authorKey: 'blog.author.neha', readKey: 'blog.readTime.6', titleKey: 'blog.post1.title', descKey: 'blog.post1.desc' },
-    { tagKey: 'blog.post2.tag', date: '02 Jan 2026', authorKey: 'blog.author.rajesh', readKey: 'blog.readTime.4', titleKey: 'blog.post2.title', descKey: 'blog.post2.desc' },
-    { tagKey: 'blog.post3.tag', date: '27 Dec 2025', authorKey: 'blog.author.aman', readKey: 'blog.readTime.8', titleKey: 'blog.post3.title', descKey: 'blog.post3.desc' },
-    { tagKey: 'blog.post4.tag', date: '18 Dec 2025', authorKey: 'blog.author.sunita', readKey: 'blog.readTime.3', titleKey: 'blog.post4.title', descKey: 'blog.post4.desc' },
-    { tagKey: 'blog.post5.tag', date: '05 Dec 2025', authorKey: 'blog.author.neha', readKey: 'blog.readTime.5', titleKey: 'blog.post5.title', descKey: 'blog.post5.desc' },
-    { tagKey: 'blog.post6.tag', date: '22 Nov 2025', authorKey: 'blog.author.rajesh', readKey: 'blog.readTime.6', titleKey: 'blog.post6.title', descKey: 'blog.post6.desc' },
-  ]);
   protected readonly posts = computed<BlogPostView[]>(() => {
     const selectedLanguage = this.language.lang() === 'hi' ? 'Hindi' : 'English';
     const managed = this.cms.publishedBlogPosts().filter((post) => post.language === selectedLanguage);
-    if (!managed.length && selectedLanguage === 'Hindi') return this.defaultPosts();
-    return managed.map((post) => ({ id: post.id, tagKey: post.section, date: post.updated, authorKey: post.author, readKey: '5 min read', titleKey: post.title, descKey: post.summary || post.body, imageUrl: post.featuredImageUrl, imageAlt: post.imageAlt }));
+    return managed.map((post) => ({ id: post.id, tagKey: post.section, date: post.updated, authorKey: post.author, readKey: Math.max(1, Math.ceil(post.body.split(/\s+/).length / 200)) + (selectedLanguage === 'Hindi' ? ' मिनट' : ' min read'), titleKey: post.title, descKey: post.summary, imageUrl: post.featuredImageUrl, imageAlt: post.imageAlt }));
   });
   protected readonly filteredPosts = computed(() => {
     const category = this.activeCategory();
-    return category === 'All' ? this.posts() : this.posts().filter((post) => this.language.translate(post.tagKey).toLowerCase() === category.toLowerCase());
+    return category === 'All' ? this.posts() : this.posts().filter((post) => post.tagKey.toLowerCase() === category.toLowerCase());
   });
   protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredPosts().length / 6)));
   protected readonly pageNumbers = computed(() => Array.from({ length: this.pageCount() }, (_, index) => index + 1));

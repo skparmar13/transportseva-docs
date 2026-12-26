@@ -1,4 +1,4 @@
-﻿<section class="hero" id="home">
+<section class="hero" id="home">
   <div class="container">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -60,6 +60,7 @@
     <a class="btn btn-outline" routerLink="/pricing">{{ 'pricing.model.badge' | t }}</a>
   </div>
 </section>
+@if (stories().length) { <section class="pg-section"><div class="container"><h2>{{ cms.tr('Customer stories','ग्राहकों के अनुभव') }}</h2>@for (story of stories(); track story.id) { <article><h3>{{ story.title }}</h3><blockquote [innerHTML]="story.body"></blockquote><p>{{ story.author }} {{ story.attribution }}</p></article> }</div></section> }
 <section id="resources" class="testimonials" aria-labelledby="reviews-heading"><div class="container">
   <div class="section-head"><span class="eyebrow">{{ 'testi.eyebrow' | t }}</span><h2 id="reviews-heading">{{ 'testi.title' | t }}</h2></div>
   @if (reviewFeed().status === 'loading') {

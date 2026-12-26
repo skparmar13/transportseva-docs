@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, of, throwError } from 'rxjs';
@@ -11,7 +13,7 @@ describe('Real Contact Us submissions', () => {
   const config = API_CONFIG as { useBackend: boolean }; let original: boolean; let api: jasmine.SpyObj<ApiContactInquiryService>;
   const receipt: InquiryReceipt = { reference: 'CI-20261031-ABCDEFGHIJKL', received_at: '2026-10-31T12:00:00Z' };
   beforeEach(() => { original = config.useBackend; config.useBackend = true; api = jasmine.createSpyObj('ApiContactInquiryService', ['submit']); api.submit.and.returnValue(of(receipt));
-    TestBed.configureTestingModule({ providers: [{ provide: ApiContactInquiryService, useValue: api }, { provide: SeoService, useValue: jasmine.createSpyObj('SeoService', ['update']) }] }); TestBed.inject(LanguageService).setLang('en'); });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), { provide: ApiContactInquiryService, useValue: api }, { provide: SeoService, useValue: jasmine.createSpyObj('SeoService', ['update']) }] }); TestBed.inject(LanguageService).setLang('en'); });
   afterEach(() => { config.useBackend = original; TestBed.inject(LanguageService).setLang('en'); });
   const create = () => { const f = TestBed.createComponent(ContactComponent); f.detectChanges(); return f; };
   const valid = (c: any) => { c.update('full_name', 'QA Contact'); c.update('phone', '+919000011223'); c.update('email', 'qa@example.test'); c.update('message', 'This is a genuine local QA enquiry.'); };

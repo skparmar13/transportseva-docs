@@ -12,7 +12,7 @@ declare global {
 
 const runtimeConfig: TransportSevaRuntimeConfig = typeof window !== 'undefined'
   ? (window.TRANSPORTSEVA_CONFIG ?? {})
-  : {};
+  : { apiBaseUrl: typeof process !== 'undefined' ? process.env['TS_PUBLIC_API_BASE_URL'] : undefined, useBackend: true };
 
 export const API_CONFIG = {
   baseUrl: runtimeConfig.apiBaseUrl ?? 'http://localhost:8080/api',

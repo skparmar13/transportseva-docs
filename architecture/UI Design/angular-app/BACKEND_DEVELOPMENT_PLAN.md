@@ -669,7 +669,17 @@ grants changed. Preview with `php artisan dashboard:prepare-access --careers-onl
 Use the Phase 7.2 backup and apply procedure with only the careers flag for
 approved activation. No actual vacancy was published during testing.
 
-Next in the marketplace sequence is Phase 10.2 CMS and Blog Publishing.
+Phase 10.2 CMS and Blog Publishing (25 December 2026) added /api/admin/cms
+and /api/public/cms, sanitised rich text, version checks, audit records and
+draft-only removal. Super Admin access requires admin.cms.manage. The
+dashboard:prepare-access --cms-only option is available for controlled rollout.
+No existing grants were changed. The local public feed returned zero entries.
+
+Phase 10.3 connected contact content and customer stories to the public CMS
+feed and updated help and policy fallback behaviour. Next, review remaining
+public content before final production acceptance. The About page now uses
+published company content and a bilingual fallback. All 13 public routes
+passed local Chrome smoke tests. Production acceptance checks are next.
 
 ## Earlier phased architecture plan
 

@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
@@ -16,7 +18,7 @@ describe('HomeComponent published reviews', () => {
   beforeEach(() => {
     original = config.useBackend; config.useBackend = true;
     api = jasmine.createSpyObj('ApiReviewService', ['listPublic']); api.listPublic.and.returnValue(of([]));
-    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ApiReviewService, useValue: api },
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), { provide: ApiReviewService, useValue: api },
       { provide: ApiMarketplaceService, useValue: { listRecentLoads: () => of([]) } }] });
     TestBed.inject(LanguageService).setLang('en');
   });
@@ -71,7 +73,7 @@ describe('HomeComponent current load preview', () => {
     original = config.useBackend; config.useBackend = true;
     api = jasmine.createSpyObj('ApiMarketplaceService', ['listRecentLoads']);
     api.listRecentLoads.and.returnValue(of([]));
-    TestBed.configureTestingModule({ providers: [provideRouter([]),
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
       { provide: ApiMarketplaceService, useValue: api },
       { provide: ApiReviewService, useValue: { listPublic: () => of([]) } }] });
     TestBed.inject(LanguageService).setLang('en');

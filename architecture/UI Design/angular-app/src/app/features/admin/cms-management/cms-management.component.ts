@@ -1,13 +1,15 @@
+import { ApiCmsService } from '../../../core/api/api-cms.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 import { TranslatePipe } from '../../../core/i18n';
-import { CmsContent, CmsContentType, CmsLanguage, CmsMockService } from '../../../core/services/cms-mock.service';
+import { CmsContent, CmsContentType, CmsLanguage } from '../../../core/services/cms-mock.service';
 import { formatDateTime } from '../../../core/utils/date-format';
 
-@Component({ selector: 'app-cms-management', standalone: true, imports: [FormsModule, ModalComponent, TranslatePipe], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './cms-management.component.html' })
+@Component({ providers: [ApiCmsService], selector: 'app-cms-management', standalone: true, imports: [FormsModule, ModalComponent, TranslatePipe], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './cms-management.component.html' })
 export class CmsManagementComponent {
-  private readonly cms = inject(CmsMockService);
+  protected readonly cms = inject(ApiCmsService);
+  constructor() { this.cms.load(true); }
   protected readonly items = computed(() => this.cms.content().map((item) => ({ ...item, updated: formatDateTime(item.updated) })));
   protected readonly typeFilter = signal<'All' | CmsContentType>('All');
   protected readonly statusFilter = signal<'All' | 'Published' | 'Draft'>('All');
@@ -52,10 +54,10 @@ export class CmsManagementComponent {
   protected save(): void {
     const current = this.editing(); const form = this.form();
     if (!current || !form.title.trim() || !form.body.trim()) return;
-    this.cms.save({ id: current.id || `CMS-${Date.now()}`, ...form, title: form.title.trim(), summary: form.summary.trim(), body: form.body.trim(), author: form.author.trim(), attribution: form.attribution.trim(), status: current.id ? current.status : 'Draft' });
-    this.editing.set(null);
+    this.cms.save(current.id ? current : undefined, 'edit', form, () => this.editing.set(null));
     this.previewMode.set(false);
   }
-  protected toggle(item: CmsContent): void { this.cms.toggle(item.id); }
-  protected remove(item: CmsContent): void { this.cms.remove(item.id); }
+  protected toggle(item: CmsContent): void { const action = item.status === 'Draft' ? 'publish' : 'unpublish';
+    if (confirm(`Confirm ${action} of "${item.title}"?`)) this.cms.save(item, action); }
+  protected remove(item: CmsContent): void { if (confirm(`Remove draft "${item.title}"?`)) this.cms.save(item, 'remove'); }
 }

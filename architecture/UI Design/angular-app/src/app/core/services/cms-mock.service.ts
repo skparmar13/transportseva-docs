@@ -4,6 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 export type CmsContentType = 'Testimonial' | 'Blog Post' | 'Public Page' | 'Announcement' | 'Help Article';
 export type CmsLanguage = 'English' | 'Hindi';
 export interface CmsContent {
+  version?: number;
   id: string; type: CmsContentType; language: CmsLanguage; title: string; summary: string; body: string;
   author: string; attribution: string; section: string; updated: string; status: 'Published' | 'Draft';
   featuredImageUrl?: string; imageAlt?: string;

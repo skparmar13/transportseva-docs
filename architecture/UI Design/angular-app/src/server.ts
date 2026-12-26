@@ -38,6 +38,11 @@ app.use((req, res, next) => {
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',
+    setHeaders(response, filePath) {
+      if (filePath.endsWith('runtime-config.js') || filePath.endsWith('.html')) {
+        response.setHeader('Cache-Control', 'no-store');
+      }
+    },
     index: false,
     redirect: false,
   }),

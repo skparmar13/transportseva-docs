@@ -1,3 +1,5 @@
+@if (cms.busy()) { <p role="status">Loading CMS…</p> }
+@if (cms.error()) { <p role="alert">{{ cms.error() }} @if (!cms.denied()) { <button (click)="cms.load(true)">Refresh</button> }</p> }
 <div class="page-toolbar">
   <div><h1>{{ 'admin.cms.title' | t }}</h1><p class="desc">{{ 'admin.cms.desc' | t }}</p></div>
   <button type="button" class="btn btn-primary" (click)="create()">+ {{ 'admin.cms.add' | t }}</button>
@@ -23,11 +25,12 @@
     <tr><td><b>{{ item.title }}</b><div style="font-size:12px;color:var(--color-text-muted);">{{ item.section }} · {{ item.author }}</div></td>
       <td>{{ ('admin.cms.type.' + item.type) | t }}</td><td>{{ item.language === 'English' ? ('admin.cms.english' | t) : ('admin.cms.hindi' | t) }}</td><td>{{ item.updated }}</td>
       <td><span class="status-pill" [class.status-delivered]="item.status === 'Published'" [class.status-pending]="item.status === 'Draft'">{{ item.status === 'Published' ? ('admin.cms.published' | t) : ('admin.cms.drafts' | t) }}</span></td>
-      <td style="display:flex;gap:6px;"><button type="button" class="btn btn-outline btn-sm" (click)="edit(item)">{{ 'admin.action.edit' | t }}</button><button type="button" class="btn btn-outline btn-sm" (click)="toggle(item)">{{ item.status === 'Published' ? ('admin.cms.unpublish' | t) : ('admin.cms.publish' | t) }}</button><button type="button" class="btn btn-outline btn-sm" (click)="remove(item)">{{ 'admin.action.remove' | t }}</button></td></tr>
+      <td style="display:flex;gap:6px;"><button type="button" class="btn btn-outline btn-sm" [disabled]="cms.busy() || item.status !== 'Draft'" (click)="edit(item)">{{ 'admin.action.edit' | t }}</button><button type="button" class="btn btn-outline btn-sm" [disabled]="cms.busy()" (click)="toggle(item)">{{ item.status === 'Published' ? ('admin.cms.unpublish' | t) : ('admin.cms.publish' | t) }}</button><button type="button" class="btn btn-outline btn-sm" [disabled]="cms.busy() || item.status !== 'Draft'" (click)="remove(item)">{{ 'admin.action.remove' | t }}</button></td></tr>
   } @empty {<tr><td colspan="6">{{ searchTerm() || statusFilter() !== 'All' || languageFilter() !== 'All' || typeFilter() !== 'All' ? ('admin.cms.noResults' | t) : ('admin.cms.empty' | t) }}</td></tr>}</tbody>
 </table></div></div>
 @if (editing(); as item) {
   <app-modal [title]="(item.id ? 'admin.cms.edit' : 'admin.cms.add') | t" (close)="editing.set(null)">
+@if (cms.error()) { <p role="alert">{{ cms.error() }}</p> }
     <div class="field"><label for="cms-type">{{ 'admin.cms.type' | t }}</label><select id="cms-type" class="input" [ngModel]="form().type" (ngModelChange)="update('type', $event)">@for (type of types; track type) {<option [value]="type">{{ ('admin.cms.type.' + type) | t }}</option>}</select></div>
     <div class="field"><label for="cms-language">{{ 'admin.cms.language' | t }}</label><select id="cms-language" class="input" [ngModel]="form().language" (ngModelChange)="update('language', $event)"><option value="English">{{ 'admin.cms.english' | t }}</option><option value="Hindi">{{ 'admin.cms.hindi' | t }}</option></select></div>
     <div class="field"><label for="cms-title">{{ 'admin.cms.contentTitle' | t }}</label><input id="cms-title" class="input" [ngModel]="form().title" (ngModelChange)="update('title', $event)" /></div>
