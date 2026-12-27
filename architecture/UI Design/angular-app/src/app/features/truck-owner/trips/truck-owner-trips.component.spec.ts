@@ -51,8 +51,8 @@ describe('Shared trip pages in the guarded truck owner portal', () => {
     api.get.and.returnValue(of(tripDetailFixture)); (f.componentInstance as any).load(); f.detectChanges();
     expect(f.nativeElement.querySelector('[data-trip-reference]').textContent).toBe(tripDetailFixture.trip.reference);
   });
-  it('supports Hindi and offers only the linked booking workflow for POD changes', () => {
-    TestBed.inject(LanguageService).setLang('hi');
+  it('supports Hindi and offers only the linked booking workflow for POD changes', async () => {
+    await TestBed.inject(LanguageService).setLang('hi');
     const f = TestBed.createComponent(ShipperTripDetailsComponent); f.detectChanges();
     (f.componentInstance as any).tab.set('podLabel'); f.detectChanges();
     expect(f.nativeElement.textContent).toContain('शिपर वहीं इसकी समीक्षा करता है');

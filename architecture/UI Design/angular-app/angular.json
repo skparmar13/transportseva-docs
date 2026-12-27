@@ -85,6 +85,11 @@
         },
         "test": {
           "builder": "@angular/build:karma",
+          "configurations": {
+            "backend": {
+              "scripts": ["public/runtime-config.js"]
+            }
+          },
           "options": {
             "polyfills": [
               "zone.js",

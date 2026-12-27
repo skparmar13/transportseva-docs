@@ -56,9 +56,9 @@ describe('Real newsletter consent queue', () => {
     expect(c.error()).toBe('denied'); expect(f.nativeElement.querySelector('table')).toBeNull();
     api.detail.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 }))); params.next(convertToParamMap({ subscriber: id })); f.detectChanges(); expect(c.detailError()).toBe('notFound');
   });
-  it('renders translated empty state and never fetches prototype subscribers', () => {
+  it('renders translated empty state and never fetches prototype subscribers', async () => {
     api.list.and.returnValue(of({ ...list, rows: [], total: 0 })); const { f } = create();
-    TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('सहमति रिकॉर्ड नहीं मिले');
+    await TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('सहमति रिकॉर्ड नहीं मिले');
   });
   it('denies backend-off rendering without importing local subscriber data', () => {
     config.useBackend = false; const { c } = create(); expect(api.list).not.toHaveBeenCalled(); expect(c.error()).toBe('denied');

@@ -25,7 +25,7 @@ export function setPortalRole(role: PortalRole): CanActivateFn {
     return inject(PortalSessionCheckService).verify().pipe(
       map((user) => {
         const actual = user.role === 'customer' ? 'shipper' : user.role;
-        if (!['admin', 'shipper', 'transporter', 'truck-owner', 'driver', 'company'].includes(actual ?? '')) {
+        if (!['admin', 'shipper', 'transporter', 'truck-owner', 'driver'].includes(actual ?? '')) {
           return router.createUrlTree(['/auth/login']);
         }
         session.setBackendUser(user);
@@ -37,7 +37,7 @@ export function setPortalRole(role: PortalRole): CanActivateFn {
         }
         if (actual === 'admin' && role === 'admin') {
           const path = state.url.split(/[?#]/)[0].split('/').filter(Boolean)[1] ?? '';
-          if ((user.staff_access?.enforced || ['safety-reports', 'customers', 'transporters', 'drivers', 'routes', 'api', 'careers', 'cms'].includes(path)) && !staffRouteAllowed(user.staff_access, path)) {
+          if (!staffRouteAllowed(user.staff_access, path)) {
             return router.createUrlTree(['/admin/access']);
           }
         }

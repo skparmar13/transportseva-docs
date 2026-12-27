@@ -15,8 +15,17 @@ export interface StaffAccessReadiness {
   activation_note: string;
 }
 
+export function staffHomePath(access: StaffAccess | null | undefined): string {
+  if (staffRouteAllowed(access, 'dashboard')) return 'dashboard';
+  if (access?.role_code === 'SUPPORT_AGENT' && staffRouteAllowed(access, 'support')) return 'support';
+  if (access?.role_code === 'FINANCE_MANAGER' && staffRouteAllowed(access, 'audit')) return 'audit';
+  return 'access';
+}
+
 // Display/navigation only: the API independently authorizes every request.
 export function staffRouteAllowed(access: StaffAccess | null | undefined, path: string): boolean {
+  // These demo screens have no backend staff workflow, even for Super Admin.
+  if (path === 'companies' || path === 'settings') return false;
   if (path === 'cms') return !!access?.ready && access.role_code === 'SUPER_ADMIN'
     && access.routes.includes(path) && access.permissions.includes('admin.cms.manage');
   if (path === 'careers') return !!access?.ready && access.role_code === 'SUPER_ADMIN'

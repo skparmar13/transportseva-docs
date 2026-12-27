@@ -38,6 +38,10 @@ describe('Server-verified portal access', () => {
     api.me.and.returnValue(of({ ...customer, roles: ['Super Admin'] }));
     expect((await check() as UrlTree).toString()).toBe('/shipper/dashboard');
   });
+  it('rejects a Company identity without a supported portal contract', async () => {
+    api.me.and.returnValue(of({ ...customer, role: 'company' }));
+    expect((await check() as UrlTree).toString()).toBe('/auth/login');
+  });
   it('allows an administrator verified by the server', async () => {
     api.me.and.returnValue(of({ ...customer, role: 'admin' }));
     expect(await check()).toBeTrue();
@@ -71,6 +75,42 @@ describe('Server-verified portal access', () => {
   it('does not call a confirmed authentication failure a transient check failure', async () => {
     api.me.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
     expect((await check() as UrlTree).queryParams['reason']).toBe('session-expired');
+  });
+  for (const role_code of ['FINANCE_MANAGER', 'SUPPORT_AGENT']) {
+    it(role_code + ' uses the same release permissions for navigation and direct visits', async () => {
+      const support = role_code === 'SUPPORT_AGENT';
+      const routes = ['access', 'notifications', 'audit', ...(support ? ['support', 'contact-inquiries'] : [])];
+      const permissions = ['admin.audit.view', ...(support ? ['support.tickets.view', 'support.tickets.reply',
+        'support.tickets.manage', 'contact.inquiries.view', 'contact.inquiries.update'] : [])];
+      const staff_access = { enforced: true, ready: true, role_code, role_name: role_code,
+        routes, permissions, blocked_reason: null };
+      api.me.and.returnValue(of({ ...customer, role: 'admin', staff_access }));
+      const session = TestBed.inject(SessionService);
+      for (const path of routes) expect(await check('/admin/' + path)).withContext(path).toBeTrue();
+      const visible = () => session.portal().nav.flatMap(section => section.items.map(item => item.path)).sort();
+      expect(visible()).toEqual([...routes].sort());
+      expect(session.homePath()).toBe(support ? 'support' : 'audit');
+      for (const path of ['dashboard', 'bookings', 'trips', 'roles', 'customers', 'documents', 'reports',
+        'fee-billing', 'receipt-reviews', 'bank-reviews', 'safety-reports', 'compensation',
+        ...(!support ? ['support', 'contact-inquiries'] : [])]) {
+        expect((await check('/admin/' + path + '?role=SUPER_ADMIN') as UrlTree).toString())
+          .withContext(path).toBe('/admin/access');
+      }
+      const oldHome = session.homePath();
+      api.me.and.returnValue(of({ ...customer, role: 'admin', staff_access: { ...staff_access, permissions: [] } }));
+      expect((await check('/admin/' + oldHome) as UrlTree).toString()).toBe('/admin/access');
+      expect(visible()).toEqual(['access', 'notifications']);
+      expect(session.homePath()).toBe('access');
+    });
+  }
+  it('also checks restricted staff screens when general enforcement is off', async () => {
+    api.me.and.returnValue(of({ ...customer, role: 'admin', staff_access: {
+      enforced: false, ready: true, role_code: 'FINANCE_MANAGER', role_name: 'Finance Manager',
+      permissions: ['admin.audit.view'], routes: ['access', 'notifications', 'audit'], blocked_reason: null,
+    } }));
+    for (const path of ['fee-billing', 'receipt-reviews', 'trips', 'documents']) {
+      expect((await check('/admin/' + path) as UrlTree).toString()).toBe('/admin/access');
+    }
   });
   it('allows a server-authorized KYC route but redirects role administration', async () => {
     api.me.and.returnValue(of({ ...customer, role: 'admin', staff_access: {

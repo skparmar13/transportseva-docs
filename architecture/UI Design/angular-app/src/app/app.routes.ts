@@ -2,6 +2,7 @@
 import { PublicShellComponent } from './shared/layouts/public-shell/public-shell.component';
 import { ComingSoonComponent } from './shared/components/coming-soon/coming-soon.component';
 import { setPortalRole } from './core/guards/portal-role.guard';
+import { redirectOnboarding, redirectWorkspace } from './core/guards/onboarding-redirect';
 import { API_CONFIG } from './core/api/api-config';
 import {ApiDriverTripService} from './core/api/api-driver-trip.service';
 import { ApiAdminTripService } from './core/api/api-admin-trip.service';
@@ -56,9 +57,15 @@ export const routes: Routes = [
       { path: 'signup', title: 'Sign Up | TransportSeva', loadComponent: () => import('./features/auth/signup/signup.component').then((m) => m.SignupComponent) },
       { path: 'otp-verification', title: 'OTP Verification | TransportSeva', loadComponent: () => import('./features/auth/otp-verification/otp-verification.component').then((m) => m.OtpVerificationComponent) },
       { path: 'forgot-password', title: 'Forgot Password | TransportSeva', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent) },
-      { path: 'business-registration', title: 'Business Registration | TransportSeva', loadComponent: () => import('./features/auth/business-registration/business-registration.component').then((m) => m.BusinessRegistrationComponent) },
-      { path: 'workspace-selection', title: 'Workspace Selection | TransportSeva', loadComponent: () => import('./features/auth/workspace-selection/workspace-selection.component').then((m) => m.WorkspaceSelectionComponent) },
-      { path: 'profile-setup', title: 'Profile Setup | TransportSeva', loadComponent: () => import('./features/auth/profile-setup/profile-setup.component').then((m) => m.ProfileSetupComponent) },
+      ...(API_CONFIG.useBackend ? [
+        { path: 'business-registration', pathMatch: 'full' as const, redirectTo: redirectOnboarding },
+        { path: 'workspace-selection', pathMatch: 'full' as const, redirectTo: redirectOnboarding },
+        { path: 'profile-setup', pathMatch: 'full' as const, redirectTo: redirectOnboarding },
+      ] : [
+        { path: 'business-registration', title: 'Business Registration | TransportSeva', loadComponent: () => import('./features/auth/business-registration/business-registration.component').then((m) => m.BusinessRegistrationComponent) },
+        { path: 'workspace-selection', title: 'Workspace Selection | TransportSeva', loadComponent: () => import('./features/auth/workspace-selection/workspace-selection.component').then((m) => m.WorkspaceSelectionComponent) },
+        { path: 'profile-setup', title: 'Profile Setup | TransportSeva', loadComponent: () => import('./features/auth/profile-setup/profile-setup.component').then((m) => m.ProfileSetupComponent) },
+      ]),
     ],
   },
   {
@@ -80,7 +87,13 @@ export const routes: Routes = [
       { path: 'fee-billing', title: 'Platform Fee Reconciliation | TransportSeva', loadComponent: () => import('./features/platform-fees/platform-fees.component').then(m => m.PlatformFeesComponent) },
       { path: 'receipt-reviews', title: 'Disputed Receipt Reviews | TransportSeva', loadComponent: () => import('./features/recipient-payments/receipt-review-queue.component').then(m => m.ReceiptReviewQueueComponent) },
       { path: 'bank-reviews', title: 'Recipient Bank Reviews | TransportSeva', loadComponent: () => import('./features/recipient-payments/recipient-bank-review.component').then(m => m.RecipientBankReviewComponent) },
-      { path: 'companies', title: 'Company Management | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/company-management/company-management.component').then((m) => m.CompanyManagementComponent) },
+      ...(API_CONFIG.useBackend ? [
+        { path: 'companies', pathMatch: 'full' as const, redirectTo: 'access' },
+        { path: 'settings', pathMatch: 'full' as const, redirectTo: 'access' },
+      ] : [
+        { path: 'companies', title: 'Company Management | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/company-management/company-management.component').then((m) => m.CompanyManagementComponent) },
+        { path: 'settings', title: 'System Settings | Admin Console | TransportSeva', component: ComingSoonComponent },
+      ]),
       { path: 'users', title: 'Staff Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
         ? import('./features/admin/staff-access/staff-access.component').then((m) => m.StaffAccessComponent)
         : import('./features/admin/user-management/user-management.component').then((m) => m.UserManagementComponent) },
@@ -98,22 +111,29 @@ export const routes: Routes = [
       { path: 'bookings', title: 'Load & Booking Management | Admin Console | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
       { path: 'reviews', title: 'Customer Reviews | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/review-management/review-management.component').then((m) => m.ReviewManagementComponent) },
       { path: 'kyc', title: 'Business KYC Verification | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/kyc-management/kyc-management.component').then((m) => m.KycManagementComponent) },
-      { path: 'devices', title: 'Device Inventory | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/device-inventory/device-inventory.component').then((m) => m.DeviceInventoryComponent) },
-      { path: 'devices/:id', title: 'Device Details | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/device-details/device-details.component').then((m) => m.DeviceDetailsComponent) },
-      { path: 'tracking', title: 'Live Tracking | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
-      { path: 'geofences', title: 'Geofence Management | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'devices', title: 'Device Inventory | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/device-inventory/device-inventory.component').then((m) => m.DeviceInventoryComponent) },
+        { path: 'devices/:id', title: 'Device Details | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/device-details/device-details.component').then((m) => m.DeviceDetailsComponent) },
+      ]),
+      { path: 'tracking', title: 'Live Tracking | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/gps/live-tracking/booking-tracking.component').then(m => m.BookingTrackingComponent)
+        : import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'geofences', title: 'Geofence Management | Admin Console | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ]),
       { path: 'trips', title: 'Trips | Admin Console | TransportSeva', data: { tripPortal: 'admin' }, providers: [{ provide: ApiShipperTripService, useClass: ApiAdminTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-list.component').then((m) => m.ShipperTripListComponent) },
       { path: 'routes', title: 'Route Management | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
         ? import('./features/admin/route-management/route-management.component').then(m => m.RouteManagementComponent)
         : Promise.resolve(ComingSoonComponent) },
       { path: 'trips/:id', title: 'Trip Details | Admin Console | TransportSeva', data: { tripPortal: 'admin' }, providers: [{ provide: ApiShipperTripService, useClass: ApiAdminTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-details.component').then((m) => m.ShipperTripDetailsComponent) },
-      { path: 'financials', title: 'Payment Ledger | Admin Console | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
-      { path: 'payments', title: 'Payments | Admin Console | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
-      { path: 'invoices', title: 'Invoice & Tax | Admin Console | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'financials', title: 'Payment Ledger | Admin Console | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+        { path: 'payments', title: 'Payments | Admin Console | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
+        { path: 'invoices', title: 'Invoice & Tax | Admin Console | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
+      ]),
       { path: 'reports', title: 'Reports & Analytics | Admin Console | TransportSeva', loadComponent: () => API_CONFIG.useBackend
         ? import('./features/admin/reports/admin-reports.component').then(m => m.AdminReportsComponent)
         : import('./features/reports/reports.component').then(m => m.ReportsComponent) },
-      { path: 'settings', title: 'System Settings | Admin Console | TransportSeva', component: ComingSoonComponent },
       { path: 'audit', title: 'Audit Logs | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/audit-logs/audit-logs.component').then((m) => m.AuditLogsComponent) },
       { path: 'cms', title: 'CMS Management | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/cms-management/cms-management.component').then((m) => m.CmsManagementComponent) },
       { path: 'careers', title: 'Careers Management | Admin Console | TransportSeva', loadComponent: () => import('./features/admin/careers-management/careers-management.component').then((m) => m.CareersManagementComponent) },
@@ -145,11 +165,17 @@ export const routes: Routes = [
       { path: 'bookings', title: 'Bookings | Shipper Portal | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
       { path: 'reviews', title: 'Review TransportSeva | Shipper Portal', loadComponent: () => import('./features/reviews/my-review/my-review.component').then((m) => m.MyReviewComponent) },
       { path: 'kyc', title: 'Business KYC Verification | Shipper Portal | TransportSeva', loadComponent: () => import('./features/kyc/my-kyc/my-kyc.component').then((m) => m.MyKycComponent) },
-      { path: 'tracking', title: 'Live Tracking | Shipper Portal | TransportSeva', loadComponent: () => import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
-      { path: 'geofences', title: 'Geofence Management | Shipper Portal | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      { path: 'tracking', title: 'Live Tracking | Shipper Portal | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/gps/live-tracking/booking-tracking.component').then(m => m.BookingTrackingComponent)
+        : import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'geofences', title: 'Geofence Management | Shipper Portal | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ]),
       { path: 'trips', title: 'Trip History | Shipper Portal | TransportSeva', loadComponent: () => import('./features/shipper/trips/shipper-trip-list.component').then((m) => m.ShipperTripListComponent) },
       { path: 'trips/:id', title: 'Trip Details | Shipper Portal | TransportSeva', loadComponent: () => import('./features/shipper/trips/shipper-trip-details.component').then((m) => m.ShipperTripDetailsComponent) },
-      { path: 'financials', title: 'Payment Ledger | Shipper Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'financials', title: 'Payment Ledger | Shipper Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ]),
       { path: 'extra-receipt-reviews', title: 'Extra-charge Receipt Reviews | TransportSeva', loadComponent: () => import('./features/extra-charges/extra-receipt-review.component').then(m => m.ExtraReceiptReviewComponent) },
       { path: 'compensation', title: 'Compensation Settlements | TransportSeva', loadComponent: () => import('./features/compensation/compensation.component').then(m => m.CompensationComponent) },
       ...participantPaymentRoutes(),
@@ -185,13 +211,21 @@ export const routes: Routes = [
       { path: 'fleet/drivers', title: 'Fleet & Drivers | Transporter Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-list/driver-list.component').then((m) => m.DriverListComponent) },
       { path: 'fleet/drivers/:id', title: 'Driver Profile | Transporter Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-details/driver-details.component').then((m) => m.DriverDetailsComponent) },
       { path: 'fleet/:id', title: 'Vehicle Details | Transporter Portal | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-details/vehicle-details.component').then((m) => m.VehicleDetailsComponent) },
-      { path: 'devices', title: 'Device Inventory | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/device-inventory/device-inventory.component').then((m) => m.DeviceInventoryComponent) },
-      { path: 'devices/:id', title: 'Device Details | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/device-details/device-details.component').then((m) => m.DeviceDetailsComponent) },
-      { path: 'tracking', title: 'Live Tracking | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
-      { path: 'geofences', title: 'Geofence Management | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'devices', title: 'Device Inventory | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/device-inventory/device-inventory.component').then((m) => m.DeviceInventoryComponent) },
+        { path: 'devices/:id', title: 'Device Details | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/device-details/device-details.component').then((m) => m.DeviceDetailsComponent) },
+      ]),
+      { path: 'tracking', title: 'Live Tracking | Transporter Portal | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/gps/live-tracking/booking-tracking.component').then(m => m.BookingTrackingComponent)
+        : import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'geofences', title: 'Geofence Management | Transporter Portal | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ]),
       { path: 'trips', title: 'Trips | Transporter Portal | TransportSeva', data: { tripPortal: 'transporter' }, providers: [{ provide: ApiShipperTripService, useClass: ApiTransporterTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-list.component').then((m) => m.ShipperTripListComponent) },
       { path: 'trips/:id', title: 'Trip Details | Transporter Portal | TransportSeva', data: { tripPortal: 'transporter' }, providers: [{ provide: ApiShipperTripService, useClass: ApiTransporterTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-details.component').then((m) => m.ShipperTripDetailsComponent) },
-      { path: 'financials', title: 'Payment Ledger | Transporter Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'financials', title: 'Payment Ledger | Transporter Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ]),
       { path: 'extra-receipt-reviews', title: 'Extra-charge Receipt Reviews | TransportSeva', loadComponent: () => import('./features/extra-charges/extra-receipt-review.component').then(m => m.ExtraReceiptReviewComponent) },
       { path: 'compensation', title: 'Compensation Settlements | TransportSeva', loadComponent: () => import('./features/compensation/compensation.component').then(m => m.CompensationComponent) },
       ...participantPaymentRoutes(),
@@ -225,13 +259,21 @@ export const routes: Routes = [
       { path: 'vehicles/:id', title: 'Vehicle Details | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-details/vehicle-details.component').then((m) => m.VehicleDetailsComponent) },
       { path: 'drivers', title: 'My Drivers | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-list/driver-list.component').then((m) => m.DriverListComponent) },
       { path: 'drivers/:id', title: 'Driver Profile | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-details/driver-details.component').then((m) => m.DriverDetailsComponent) },
-      { path: 'devices', title: 'Device Inventory | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/device-inventory/device-inventory.component').then((m) => m.DeviceInventoryComponent) },
-      { path: 'devices/:id', title: 'Device Details | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/device-details/device-details.component').then((m) => m.DeviceDetailsComponent) },
-      { path: 'tracking', title: 'Live Tracking | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
-      { path: 'geofences', title: 'Geofence Management | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'devices', title: 'Device Inventory | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/device-inventory/device-inventory.component').then((m) => m.DeviceInventoryComponent) },
+        { path: 'devices/:id', title: 'Device Details | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/device-details/device-details.component').then((m) => m.DeviceDetailsComponent) },
+      ]),
+      { path: 'tracking', title: 'Live Tracking | Truck Owner Portal | TransportSeva', loadComponent: () => API_CONFIG.useBackend
+        ? import('./features/gps/live-tracking/booking-tracking.component').then(m => m.BookingTrackingComponent)
+        : import('./features/gps/live-tracking/live-tracking.component').then((m) => m.LiveTrackingComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'geofences', title: 'Geofence Management | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/gps/geofence-management/geofence-management.component').then((m) => m.GeofenceManagementComponent) },
+      ]),
       { path: 'trips', title: 'Trips | Truck Owner Portal | TransportSeva', data: { tripPortal: 'truck-owner' }, providers: [{ provide: ApiShipperTripService, useClass: ApiTruckOwnerTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-list.component').then((m) => m.ShipperTripListComponent) },
       { path: 'trips/:id', title: 'Trip Details | Truck Owner Portal | TransportSeva', data: { tripPortal: 'truck-owner' }, providers: [{ provide: ApiShipperTripService, useClass: ApiTruckOwnerTripService }], loadComponent: () => import('./features/shipper/trips/shipper-trip-details.component').then((m) => m.ShipperTripDetailsComponent) },
-      { path: 'financials', title: 'Payment Ledger | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'financials', title: 'Payment Ledger | Truck Owner Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ]),
       { path: 'extra-receipt-reviews', title: 'Extra-charge Receipt Reviews | TransportSeva', loadComponent: () => import('./features/extra-charges/extra-receipt-review.component').then(m => m.ExtraReceiptReviewComponent) },
       { path: 'compensation', title: 'Compensation Settlements | TransportSeva', loadComponent: () => import('./features/compensation/compensation.component').then(m => m.CompensationComponent) },
       ...participantPaymentRoutes(),
@@ -258,37 +300,43 @@ export const routes: Routes = [
       { path: 'trip-history', title: 'Trip History | Driver Portal | TransportSeva', data:{tripPortal:'driver',driverTripView:'history',defaultStage:'delivered'}, providers:[{provide:ApiShipperTripService,useClass:ApiDriverTripService}], loadComponent:()=>import('./features/shipper/trips/shipper-trip-list.component').then(m=>m.ShipperTripListComponent) },
       { path: 'trips/:id', title: 'Trip Details | Driver Portal | TransportSeva', data:{tripPortal:'driver',driverTripView:'assigned'}, providers:[{provide:ApiShipperTripService,useClass:ApiDriverTripService}], loadComponent:()=>import('./features/shipper/trips/shipper-trip-details.component').then(m=>m.ShipperTripDetailsComponent) },
       { path: 'pod', title: 'Digital POD | Driver Portal | TransportSeva', data:{tripPortal:'driver',driverTripView:'pod',defaultStage:'delivered'}, providers:[{provide:ApiShipperTripService,useClass:ApiDriverTripService}], loadComponent:()=>import('./features/shipper/trips/shipper-trip-list.component').then(m=>m.ShipperTripListComponent) },
-      { path: 'financials', title: 'Payment Ledger | Driver Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ...(API_CONFIG.useBackend ? [] : [
+        { path: 'financials', title: 'Payment Ledger | Driver Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+      ]),
       { path: 'documents', title: 'My Records | Driver Portal | TransportSeva', loadComponent: () => import('./features/driver/documents/driver-documents.component').then((m) => m.DriverDocumentsComponent) },
       { path: 'notifications', title: 'Notifications | Driver Portal | TransportSeva', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
       { path: 'support', title: 'Support | Driver Portal | TransportSeva', loadComponent: () => import('./features/support/support.component').then((m) => m.SupportComponent) },
       { path: '**', title: 'Driver Portal | TransportSeva', component: ComingSoonComponent },
     ],
   },
-  {
-    path: 'company',
-    loadComponent: () => import('./shared/layouts/admin-shell/shell.component').then((m) => m.ShellComponent),
-    canActivate: [setPortalRole('company')],
-    canActivateChild: [setPortalRole('company')],
-    children: [
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', title: 'Dashboard | Company Portal | TransportSeva', loadComponent: () => import('./features/company/dashboard/company-dashboard.component').then((m) => m.CompanyDashboardComponent) },
-      { path: 'staff', title: 'Staff Management | Company Portal | TransportSeva', data: { defaultTab: 'users' }, loadComponent: () => import('./features/business-settings/business-settings.component').then((m) => m.BusinessSettingsComponent) },
-      { path: 'bookings', title: 'Bookings | Company Portal | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
-      { path: 'fleet', title: 'Fleet & Drivers | Company Portal | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-list/vehicle-list.component').then((m) => m.VehicleListComponent) },
-      { path: 'fleet/drivers', title: 'Fleet & Drivers | Company Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-list/driver-list.component').then((m) => m.DriverListComponent) },
-      { path: 'fleet/drivers/:id', title: 'Driver Profile | Company Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-details/driver-details.component').then((m) => m.DriverDetailsComponent) },
-      { path: 'fleet/:id', title: 'Vehicle Details | Company Portal | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-details/vehicle-details.component').then((m) => m.VehicleDetailsComponent) },
-      { path: 'trips', title: 'Trips | Company Portal | TransportSeva', loadComponent: () => import('./features/trips/trip-list/trip-list.component').then((m) => m.TripListComponent) },
-      { path: 'trips/:id', title: 'Trip Details | Company Portal | TransportSeva', loadComponent: () => import('./features/trips/trip-details/trip-details.component').then((m) => m.TripDetailsComponent) },
-      { path: 'financials', title: 'Payment Ledger | Company Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
-      { path: 'payments', title: 'Payments | Company Portal | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
-      { path: 'reports', title: 'Reports & Analytics | Company Portal | TransportSeva', loadComponent: () => import('./features/reports/reports.component').then((m) => m.ReportsComponent) },
-      { path: 'documents', title: 'Documents | Company Portal | TransportSeva', loadComponent: () => import('./features/documents/documents.component').then((m) => m.DocumentsComponent) },
-      { path: 'notifications', title: 'Notifications | Company Portal | TransportSeva', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
-      { path: 'support', title: 'Support | Company Portal | TransportSeva', loadComponent: () => import('./features/support/support.component').then((m) => m.SupportComponent) },
-      { path: 'profile', title: 'Business Settings | Company Portal | TransportSeva', loadComponent: () => import('./features/business-settings/business-settings.component').then((m) => m.BusinessSettingsComponent) },
-      { path: '**', title: 'Company Portal | TransportSeva', component: ComingSoonComponent },
-    ],
-  },
+  ...(API_CONFIG.useBackend ? [
+    { path: 'company', children: [{ path: '**', redirectTo: redirectWorkspace }] },
+  ] : [
+    {
+      path: 'company',
+      loadComponent: () => import('./shared/layouts/admin-shell/shell.component').then((m) => m.ShellComponent),
+      canActivate: [setPortalRole('company')],
+      canActivateChild: [setPortalRole('company')],
+      children: [
+        { path: '', redirectTo: 'dashboard', pathMatch: 'full' as const },
+        { path: 'dashboard', title: 'Dashboard | Company Portal | TransportSeva', loadComponent: () => import('./features/company/dashboard/company-dashboard.component').then((m) => m.CompanyDashboardComponent) },
+        { path: 'staff', title: 'Staff Management | Company Portal | TransportSeva', data: { defaultTab: 'users' }, loadComponent: () => import('./features/business-settings/business-settings.component').then((m) => m.BusinessSettingsComponent) },
+        { path: 'bookings', title: 'Bookings | Company Portal | TransportSeva', loadComponent: () => import('./features/marketplace/bookings/bookings.component').then((m) => m.BookingsComponent) },
+        { path: 'fleet', title: 'Fleet & Drivers | Company Portal | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-list/vehicle-list.component').then((m) => m.VehicleListComponent) },
+        { path: 'fleet/drivers', title: 'Fleet & Drivers | Company Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-list/driver-list.component').then((m) => m.DriverListComponent) },
+        { path: 'fleet/drivers/:id', title: 'Driver Profile | Company Portal | TransportSeva', loadComponent: () => import('./features/drivers/driver-details/driver-details.component').then((m) => m.DriverDetailsComponent) },
+        { path: 'fleet/:id', title: 'Vehicle Details | Company Portal | TransportSeva', loadComponent: () => import('./features/fleet/vehicle-details/vehicle-details.component').then((m) => m.VehicleDetailsComponent) },
+        { path: 'trips', title: 'Trips | Company Portal | TransportSeva', loadComponent: () => import('./features/trips/trip-list/trip-list.component').then((m) => m.TripListComponent) },
+        { path: 'trips/:id', title: 'Trip Details | Company Portal | TransportSeva', loadComponent: () => import('./features/trips/trip-details/trip-details.component').then((m) => m.TripDetailsComponent) },
+        { path: 'financials', title: 'Payment Ledger | Company Portal | TransportSeva', loadComponent: () => import('./features/wallet/wallet.component').then((m) => m.WalletComponent) },
+        { path: 'payments', title: 'Payments | Company Portal | TransportSeva', loadComponent: () => import('./features/payments/payments.component').then((m) => m.PaymentsComponent) },
+        { path: 'reports', title: 'Reports & Analytics | Company Portal | TransportSeva', loadComponent: () => import('./features/reports/reports.component').then((m) => m.ReportsComponent) },
+        { path: 'documents', title: 'Documents | Company Portal | TransportSeva', loadComponent: () => import('./features/documents/documents.component').then((m) => m.DocumentsComponent) },
+        { path: 'notifications', title: 'Notifications | Company Portal | TransportSeva', loadComponent: () => import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent) },
+        { path: 'support', title: 'Support | Company Portal | TransportSeva', loadComponent: () => import('./features/support/support.component').then((m) => m.SupportComponent) },
+        { path: 'profile', title: 'Business Settings | Company Portal | TransportSeva', loadComponent: () => import('./features/business-settings/business-settings.component').then((m) => m.BusinessSettingsComponent) },
+        { path: '**', title: 'Company Portal | TransportSeva', component: ComingSoonComponent },
+      ],
+    },
+  ]),
 ];

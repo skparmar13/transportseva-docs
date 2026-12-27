@@ -12,6 +12,34 @@ describe('ShellComponent shared controls', () => {
     }).compileComponents();
   });
 
+  it('updates staff home, visible links and search when Support access changes to Finance', () => {
+    const session = TestBed.inject(SessionService);
+    session.setRole('admin');
+    const access = { enforced: true, ready: true, role_code: 'SUPPORT_AGENT', role_name: 'Support Agent',
+      routes: ['access', 'notifications', 'audit', 'support', 'contact-inquiries'],
+      permissions: ['admin.audit.view', 'support.tickets.view', 'contact.inquiries.view'], blocked_reason: null };
+    session.setBackendUser({ role: 'admin', staff_access: access });
+    const fixture = TestBed.createComponent(ShellComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const home = () => root.querySelector('.side-logo')?.getAttribute('href');
+    const links = () => Array.from(root.querySelectorAll('.side-link'), link => link.getAttribute('href')).sort();
+    expect(home()).toBe('/admin/support');
+    expect(links()).toEqual(access.routes.map(path => '/admin/' + path).sort());
+    const search = root.querySelector<HTMLInputElement>('.topbar-search input')!;
+    search.value = 'support';
+    search.dispatchEvent(new Event('input'));
+    search.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(root.querySelector('.topbar-search-results button')).toBeTruthy();
+    session.setBackendUser({ role: 'admin', staff_access: { ...access, role_code: 'FINANCE_MANAGER',
+      role_name: 'Finance Manager', routes: ['access', 'notifications', 'audit'], permissions: ['admin.audit.view'] } });
+    fixture.detectChanges();
+    expect(home()).toBe('/admin/audit');
+    expect(links()).toEqual(['/admin/access', '/admin/audit', '/admin/notifications']);
+    expect(root.querySelector('.topbar-search-results button')).toBeNull();
+  });
+
   it('finds current-portal navigation from global search and opens it', async () => {
     const fixture = TestBed.createComponent(ShellComponent);
     const router = TestBed.inject(Router);

@@ -88,7 +88,8 @@ export class MyLoadsComponent {
   }
 
   protected completeProfile(): void {
-    this.router.navigateByUrl('/auth/profile-setup');
+    if (this.backend) this.router.navigate([this.session.portal().basePath, 'profile']);
+    else this.router.navigateByUrl('/auth/profile-setup');
   }
 
   private mapLoad(load: ApiLoad): Load {

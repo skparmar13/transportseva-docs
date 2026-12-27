@@ -146,9 +146,9 @@ describe('HomeComponent current load preview', () => {
     expect(section.querySelectorAll('tbody tr').length).toBe(20);
     expect(api.listRecentLoads).toHaveBeenCalledTimes(1);
   });
-  it('translates loading, failure and empty states into Hindi', () => {
+  it('translates loading, failure and empty states into Hindi', async () => {
     const pending = new Subject<ApiLoad[]>(); api.listRecentLoads.and.returnValues(pending, of([]));
-    const { fixture, section } = create(); TestBed.inject(LanguageService).setLang('hi'); fixture.detectChanges();
+    const { fixture, section } = create(); await TestBed.inject(LanguageService).setLang('hi'); fixture.detectChanges();
     expect(section.textContent).toContain('वर्तमान लोड लोड हो रहे हैं');
     pending.error(new Error('Unavailable')); fixture.detectChanges();
     expect(section.querySelector('[role=alert]')?.textContent).toContain('फिर से प्रयास करें');

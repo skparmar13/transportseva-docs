@@ -15,9 +15,10 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="lang-switch" type="button" aria-label="Change language" (click)="language.toggle()">
+        <button class="lang-switch" type="button" aria-label="Change language" [disabled]="language.loading()" [attr.aria-busy]="language.loading()" (click)="language.toggle()">
           <span class="lang-opt" [class.active]="language.lang() === 'en'">EN</span><span class="lang-sep">|</span><span class="lang-opt" [class.active]="language.lang() === 'hi'">हिंदी</span>
         </button>
+        @if (language.loadFailed()) { <span role="alert">Hindi could not load. Please retry.</span> }
         <a routerLink="/auth/login" class="btn btn-outline" (click)="closeMobileMenu()">{{ 'nav.login' | t }}</a>
         <a routerLink="/auth/signup" class="btn btn-primary" (click)="closeMobileMenu()">{{ 'nav.signup' | t }}</a>
         <button type="button" class="menu-toggle" aria-label="Open menu" [attr.aria-expanded]="mobileMenuOpen()" (click)="toggleMobileMenu()">

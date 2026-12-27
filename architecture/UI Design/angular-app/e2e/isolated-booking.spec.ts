@@ -5,17 +5,21 @@ import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
-test('isolated booking from posting through final freight reconciliation', async ({ browser, baseURL }) => {
+for (const scenario of ['cancellation','continue','freight']) {
+const continuing = scenario === 'continue';
+test(continuing ? 'isolated in-transit dispute and continue trip' : scenario === 'cancellation' ? 'isolated cancellation and admin resolution' :
+  'isolated booking from posting through final freight reconciliation', async ({ browser, baseURL }) => {
   test.skip(baseURL !== 'http://localhost:4311', 'Local production build only');
   test.setTimeout(900000);
   const fixture = resolve('e2e/support/isolated-booking.php');
   const password = randomBytes(18).toString('hex');
-  const env = { ...process.env, APP_ENV: 'testing', DB_DATABASE: 'transportseva_employee_test',
+  const env = { ...process.env, APP_ENV: 'testing', DB_DATABASE: process.env.TS_BROWSER_QA === '1'
+    ? 'ts_release_browser_20261227_test' : 'transportseva_employee_test',
     DB_HOST: '127.0.0.1', DB_URL: '',
     CORS_ALLOWED_ORIGINS: baseURL, MAIL_MAILER: 'array', QUEUE_CONNECTION: 'null',
     CACHE_STORE: 'array', SESSION_DRIVER: 'array', TS_PAYMENT_PROVIDER: 'mock',
     TS_DIRECT_FREIGHT_ALLOCATION: 'gross' };
-  const {run, registration, driverId} = JSON.parse(execFileSync('php', [fixture], {env, input: password, encoding:'utf8'}));
+  const {run, registration, driverId, booking: seeded} = JSON.parse(execFileSync('php', [fixture,scenario], {env, input: password, encoding:'utf8'}));
   const api = 'http://127.0.0.1:8097/api';
   const phpOptions = execFileSync('php',['-m'],{encoding:'utf8'}).includes('Zend OPcache')
     ? [] : ['-d','zend_extension=php_opcache.dll'];
@@ -30,10 +34,11 @@ test('isolated booking from posting through final freight reconciliation', async
         body: 'window.TRANSPORTSEVA_CONFIG=' + JSON.stringify({apiBaseUrl:api,useBackend:true,paymentProvider:'mock'})}));
       await page.route('**/api/**', route => server.exitCode === null && route.request().url().startsWith(api + '/')
         ? route.continue() : route.abort());
-      await page.goto('/auth/login');
-      await page.locator('[name=identifier]').fill(role+'-'+run+'@example.test');
+      const staff = role === 'admin';
+      await page.goto(staff ? '/auth/staff/login' : '/auth/login');
+      await page.locator(staff ? 'input[name=email]' : '[name=identifier]').fill(role+'-'+run+'@example.test');
       await page.locator('[name=password]').fill(password);
-      await page.getByRole('button',{name:/^log in$/i}).click();
+      await page.getByRole('button',{name:staff ? /sign in to staff console/i : /^log in$/i}).click();
       await expect(page).toHaveURL('/'+(role==='customer'?'shipper':role)+'/dashboard',{timeout:45000});
       return page;
     }
@@ -46,6 +51,65 @@ test('isolated booking from posting through final freight reconciliation', async
     }
     const owner = await login('customer');
     const carrier = await login('truck-owner');
+    if (scenario !== 'freight') {
+      const bookingPath = '/bookings?booking='+seeded.uuid;
+      const base = '/marketplace-bookings/'+seeded.uuid;
+      const reason = continuing ? 'QA road closure requires a revised route.' : 'QA delivery appointment moved to next month.';
+      const openCard = async (page: Page, portal: string) => {
+        await page.goto('/'+portal+bookingPath);
+        const card = page.locator('.card-body').filter({hasText:seeded.booking_reference}).first();
+        await expect(card).toBeVisible({timeout:60000});
+        return card;
+      };
+      const original = await openCard(owner,'shipper');
+      const cancellation = original.getByRole('button',{name:'Request cancellation',exact:true});
+      if (continuing) {
+        await expect(original.locator('[data-life-group=trip]')).toContainText('In transit');
+        await expect(cancellation).toHaveCount(0);
+      }
+      const request = continuing ? original.getByRole('button',{name:'Raise a dispute'}) : cancellation;
+      await request.click();
+      const send = owner.getByRole('dialog').getByRole('button',{name:continuing ? 'Submit to support' : 'Send to TransportSeva'});
+      const input = owner.locator(continuing ? '#dispute-reason' : '#cancellation-reason');
+      await input.fill('Short');
+      await expect(send).toBeDisabled();
+      await owner.getByRole('dialog').getByRole('button',{name:continuing ? 'Cancel' : 'Keep booking',exact:true}).click();
+      await request.click();
+      await input.fill(reason);
+      const path = base+'/disputes'+(continuing ? '' : '/cancellation-request');
+      const [dispute] = await Promise.all([submission(owner,path,201),send.click()]);
+      expect(dispute.status).toBe('open');
+      const pending = await openCard(carrier,'truck-owner');
+      await expect(pending).toContainText(reason,{timeout:60000});
+      await expect(pending.getByRole('button',{name:'Request cancellation'})).toHaveCount(0);
+      const admin = await login('admin');
+      const review = await openCard(admin,'admin');
+      await review.getByRole('button',{name:/record decision after call/i}).click();
+      const dialog = admin.getByRole('dialog');
+      await dialog.locator('#decision-booking').selectOption(continuing ? 'continue' : 'cancel');
+      await dialog.locator('#decision-owner-token').selectOption(continuing ? 'no_action' : 'refund');
+      await dialog.locator('#decision-provider-token').selectOption(continuing ? 'no_action' : 'retain');
+      await dialog.locator('#decision-commission').selectOption(continuing ? 'no_action' : 'waive');
+      await dialog.locator('#decision-summary').fill(continuing ? 'QA alternate route agreed. Continue the original trip.' : 'Synthetic QA review of the changed delivery appointment.');
+      const [resolved] = await Promise.all([submission(admin,'/marketplace-disputes/'+dispute.uuid+'/resolve',200),
+        dialog.getByRole('button',{name:/record decision after call/i}).click()]);
+      expect(resolved.status).toBe('resolved');
+      for (const [page,portal,decision] of [[owner,'shipper','Refund'],[carrier,'truck-owner','Retain']] as const) {
+        const card = await openCard(page,portal);
+        await expect(card.locator('[data-life-group=trip]')).toContainText(continuing ? 'In transit' : 'Cancelled',{timeout:60000});
+        if (continuing) {
+          await card.locator('[data-booking-trip-link]').click();
+          await expect(page).toHaveURL('/'+portal+'/trips/'+seeded.uuid,{timeout:60000});
+          await expect(page.locator('[data-trip-booking-link]')).toHaveAttribute('href','/'+portal+bookingPath,{timeout:60000});
+        }
+        await page.goto('/'+portal+'/payments/tokens');
+        const token = page.locator('[data-token-order]').filter({hasText:seeded.booking_reference});
+        await expect(token.locator('[data-token-decision]')).toContainText(continuing ? 'No action' : decision,{timeout:60000});
+        await expect(token.locator('.status-pill')).toHaveText('Paid');
+        await expect(token.locator('[data-refund]')).toHaveCount(0);
+      }
+      return;
+    }
     await owner.goto('/shipper/post-load');
     const submit = owner.locator('form button[type=submit]');
     await owner.locator('input#pickup-city').fill('Noida');
@@ -257,6 +321,23 @@ test('isolated booking from posting through final freight reconciliation', async
       await ledger(page,19000);
       const finalCard = await open(page);
       await expect(finalCard.locator('[data-life-group=trip]')).toContainText('Delivered');
+      const portal = page === owner ? 'shipper' : 'truck-owner';
+      const side = page === owner ? 'owner' : 'provider';
+      await page.goto('/'+portal+'/payments');
+      const feeRow = page.locator('[data-fee-row="'+booking.uuid+'-'+side+'"]');
+      await expect(feeRow).toContainText(booking.booking_reference,{timeout:60000});
+      await expect(feeRow).toContainText('Statement not created');
+      await expect(page.locator('[data-fee-row]').filter({hasText:booking.booking_reference})).toHaveCount(1);
+      await page.locator('[data-token-history]').click();
+      const token = page.locator('[data-token-order]').filter({hasText:booking.booking_reference});
+      await expect(token).toHaveCount(1,{timeout:60000});
+      await expect(token).toContainText(page === owner ? 'Load poster' : 'Carrier');
+      await expect(token.locator('.status-pill')).toHaveText('Paid');
+      await expect(token.locator('a')).toHaveAttribute('href','/'+portal+'/bookings?booking='+booking.uuid);
     }
-  } finally { server.kill(); }
+  } finally {
+    server.kill();
+    if (scenario !== 'freight') execFileSync('php',[fixture,'release-reviewer',run],{env,input:password});
+  }
 });
+}

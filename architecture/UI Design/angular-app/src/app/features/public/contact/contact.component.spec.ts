@@ -43,7 +43,7 @@ describe('Real Contact Us submissions', () => {
   it('fails honestly when backend mode is disabled', () => {
     config.useBackend = false; const f = create(); const c = f.componentInstance as any; valid(c); c.submit(); f.detectChanges(); expect(api.submit).not.toHaveBeenCalled(); expect(f.nativeElement.textContent).toContain('Nothing has been submitted');
   });
-  it('uses stable subject codes with Hindi labels rather than translated payload values', () => {
-    TestBed.inject(LanguageService).setLang('hi'); const f = create(); expect(f.nativeElement.textContent).toContain('पूछताछ भेजें'); expect(f.nativeElement.querySelector('option').value).toBe('general');
+  it('uses stable subject codes with Hindi labels rather than translated payload values', async () => {
+    await TestBed.inject(LanguageService).setLang('hi'); const f = create(); expect(f.nativeElement.textContent).toContain('पूछताछ भेजें'); expect(f.nativeElement.querySelector('option').value).toBe('general');
   });
 });

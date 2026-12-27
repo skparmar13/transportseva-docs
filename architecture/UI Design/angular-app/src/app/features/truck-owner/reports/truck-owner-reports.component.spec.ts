@@ -53,10 +53,10 @@ describe('Real Truck Owner Reports', () => {
     expect((clicked.calls.mostRecent().object as HTMLAnchorElement).download).toBe('transportseva-truck-owner-applications-report.csv');
     expect(c.exporting()).toBeFalse();
   });
-  it('blocks reversed dates, allows correction and supports provider-specific Hindi copy', () => {
+  it('blocks reversed dates, allows correction and supports provider-specific Hindi copy', async () => {
     const f = create(); const c = f.componentInstance as any; c.from.set('2026-11-04'); c.to.set('2026-11-01'); c.load(); f.detectChanges();
     expect(api.list).toHaveBeenCalledTimes(1); expect(f.nativeElement.textContent).toContain('From must not be after');
     c.to.set('2026-11-04'); c.load(); expect(api.list.calls.mostRecent().args[0].from).toBe('2026-11-04');
-    TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('भेजे गए आवेदन');
+    await TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('भेजे गए आवेदन');
   });
 });

@@ -60,8 +60,8 @@ describe('Shared trip pages in the guarded transporter portal', () => {
     expect(f.nativeElement.textContent).toContain('Review the provider');
     expect(f.nativeElement.querySelector('[data-trip-booking-link]').getAttribute('href')).toContain('/transporter/requests?booking=');
   });
-  it('supports Hindi and offers only the linked booking workflow for POD changes', () => {
-    TestBed.inject(LanguageService).setLang('hi');
+  it('supports Hindi and offers only the linked booking workflow for POD changes', async () => {
+    await TestBed.inject(LanguageService).setLang('hi');
     const f = TestBed.createComponent(ShipperTripDetailsComponent); f.detectChanges();
     (f.componentInstance as any).tab.set('podLabel'); f.detectChanges();
     expect(f.nativeElement.textContent).toContain('लोड स्वामी इसकी समीक्षा करता है');

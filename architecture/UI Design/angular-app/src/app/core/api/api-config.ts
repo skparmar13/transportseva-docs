@@ -1,3 +1,6 @@
+// Only the server branch reads this variable. Browser tests omit Node globals.
+declare const process: { env: { TS_PUBLIC_API_BASE_URL?: string } };
+
 interface TransportSevaRuntimeConfig {
   apiBaseUrl?: string;
   useBackend?: boolean;

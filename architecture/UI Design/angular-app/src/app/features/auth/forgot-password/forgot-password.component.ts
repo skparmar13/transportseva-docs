@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, QueryList, 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, finalize, interval, timeout } from 'rxjs';
+import { Observable, TimeoutError, finalize, interval, timeout } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthShellComponent } from '../../../shared/layouts/auth-shell/auth-shell.component';
 import { IconComponent } from '../../../shared/components/icon/icon.component';
@@ -29,6 +29,7 @@ export class ForgotPasswordComponent {
   private challenge = '';
   private proof = '';
   private resendAt = 0;
+  private expiresAt = 0;
 
   @ViewChildren('otpInput') private otpInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
@@ -44,8 +45,17 @@ export class ForgotPasswordComponent {
   protected readonly debugOtp = signal('');
 
   constructor() {
-    interval(1000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() =>
-      this.cooldown.set(Math.max(0, Math.ceil((this.resendAt - Date.now()) / 1000))));
+    interval(1000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.cooldown.set(Math.max(0, Math.ceil((this.resendAt - Date.now()) / 1000)));
+      if (!this.busy()) this.clearIfExpired();
+    });
+  }
+
+  private clearIfExpired(): boolean {
+    if (!this.expiresAt || Date.now() < this.expiresAt) return false;
+    this.restart();
+    this.error.set(this.language.translate('forgotPassword.expired'));
+    return true;
   }
 
   protected onDigitInput(index: number, value: string): void {
@@ -80,6 +90,7 @@ export class ForgotPasswordComponent {
     if (!API_CONFIG.useBackend) { this.error.set(this.language.translate('forgotPassword.backendRequired')); return; }
     this.perform(this.auth.requestPasswordRecovery(identifier), (data) => {
       this.challenge = data.challenge_id; this.proof = '';
+      this.expiresAt = Date.now() + data.expires_in * 1000;
       this.debugOtp.set(data.debug_otp ?? '');
       this.digits.set(['', '', '', '', '', '']);
       this.resendAt = Date.now() + data.resend_after * 1000;
@@ -88,13 +99,16 @@ export class ForgotPasswordComponent {
   }
 
   protected verifyOtp(): void {
-    if (this.busy()) return;
+    if (this.busy() || this.step() !== 2 || this.clearIfExpired()) return;
     this.error.set(''); this.fields.set({});
     const code = this.digits().join('');
     if (!/^\d{6}$/.test(code)) { this.fields.set({ otp: this.language.translate('forgotPassword.invalidOtp') }); return; }
     this.perform(this.auth.verifyPasswordRecovery(this.challenge, code), (data) => {
-      this.proof = data.reset_token; this.debugOtp.set(''); this.step.set(3);
-    });
+      this.proof = data.reset_token;
+      this.expiresAt = Math.min(this.expiresAt, Date.now() + data.expires_in * 1000);
+      this.digits.set(['', '', '', '', '', '']);
+      this.debugOtp.set(''); this.step.set(3);
+    }, true);
   }
 
   protected resend(): void {
@@ -104,12 +118,14 @@ export class ForgotPasswordComponent {
   protected restart(): void {
     if (this.busy()) return;
     this.challenge = ''; this.proof = ''; this.debugOtp.set('');
+    this.expiresAt = 0;
+    this.digits.set(['', '', '', '', '', '']);
     this.newPassword.set(''); this.confirmPassword.set('');
     this.fields.set({}); this.error.set(''); this.step.set(1);
   }
 
   protected resetPassword(): void {
-    if (this.busy()) return;
+    if (this.busy() || this.step() !== 3 || this.clearIfExpired()) return;
     this.error.set(''); this.fields.set({});
     const password = this.newPassword();
     const fields: Record<string, string> = {};
@@ -119,16 +135,24 @@ export class ForgotPasswordComponent {
     if (Object.keys(fields).length) { this.fields.set(fields); return; }
     this.perform(this.auth.resetPassword(this.challenge, this.proof, password, this.confirmPassword()), () => {
       this.auth.clearTokens(); this.session.clearBackendUser(); this.session.clearPlatformStaff();
+      this.expiresAt = 0;
       this.proof = ''; this.challenge = ''; this.newPassword.set(''); this.confirmPassword.set('');
       this.step.set(4);
     });
   }
 
-  private perform<T>(operation: Observable<T>, success: (value: T) => void): void {
+  private perform<T>(operation: Observable<T>, success: (value: T) => void, verifyingCode = false): void {
     this.busy.set(true);
     operation.pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false))).subscribe({
       next: success,
       error: (error: unknown) => {
+        if (verifyingCode && (error instanceof TimeoutError ||
+            (error instanceof HttpErrorResponse && error.status === 0))) {
+          this.digits.set(['', '', '', '', '', '']);
+          this.debugOtp.set('');
+          this.error.set(this.language.translate('forgotPassword.verificationInterrupted'));
+          return;
+        }
         this.fields.set(apiFieldErrors(error));
         this.error.set(error instanceof HttpErrorResponse && error.status === 429
           ? this.language.translate('forgotPassword.rateLimit')

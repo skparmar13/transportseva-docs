@@ -55,6 +55,7 @@ export class ShellComponent {
   }
 
   protected readonly portal = computed(() => this.sessionSvc.portal());
+  protected readonly homePath = computed(() => this.sessionSvc.homePath());
   protected readonly user = computed(() => this.sessionSvc.user());
 
   protected readonly categoryIcon = CATEGORY_ICON;
@@ -91,7 +92,7 @@ export class ShellComponent {
   protected navigateToSearchResult(item: NavItem): void {
     this.searchOpen.set(false);
     this.searchTerm.set('');
-    this.router.navigate([this.portal().basePath, item.path]);
+    this.router.navigate([this.portal().basePath, ...item.path.split('/')]);
   }
 
   protected handleSearchKeydown(event: KeyboardEvent): void {

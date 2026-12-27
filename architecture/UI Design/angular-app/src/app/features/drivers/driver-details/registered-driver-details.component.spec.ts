@@ -86,14 +86,14 @@ describe('RegisteredDriverDetailsComponent', () => {
     expect(f.nativeElement.textContent).toContain('Availability is locked');
     expect(f.componentInstance.saving()).toBeFalse();
   });
-  it('recovers from failed reads and translates the view', () => {
+  it('recovers from failed reads and translates the view', async () => {
     api.listMarketplaceDrivers.and.returnValues(throwError(() => new HttpErrorResponse({ status: 503 })), of([driver]));
     const f = TestBed.createComponent(RegisteredDriverDetailsComponent); f.detectChanges();
     expect(f.nativeElement.querySelector('[role=alert]')).not.toBeNull();
     const buttons = Array.from(f.nativeElement.querySelectorAll('button')) as HTMLButtonElement[];
     buttons.find(b => b.textContent === 'Retry')!.click(); f.detectChanges();
     expect(f.nativeElement.textContent).toContain(driver.phone);
-    TestBed.inject(LanguageService).setLang('hi'); f.detectChanges();
+    await TestBed.inject(LanguageService).setLang('hi'); f.detectChanges();
     expect(f.nativeElement.textContent).toContain('ड्राइवर प्रोफ़ाइल');
     TestBed.inject(LanguageService).setLang('en');
   });

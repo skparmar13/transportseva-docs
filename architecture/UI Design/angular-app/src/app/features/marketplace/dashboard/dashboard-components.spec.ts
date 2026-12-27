@@ -96,8 +96,8 @@ for (const scenario of [
       expect(api[scenario.method]).not.toHaveBeenCalled(); expect(element.querySelector('[role=alert]')).not.toBeNull();
       expect(element.querySelectorAll('.kpi-value').length).toBe(0);
     });
-    it('uses the Hindi feature copy instead of untranslated keys', () => {
-      TestBed.inject(LanguageService).setLang('hi'); const element: HTMLElement = create().nativeElement;
+    it('uses the Hindi feature copy instead of untranslated keys', async () => {
+      await TestBed.inject(LanguageService).setLang('hi'); const element: HTMLElement = create().nativeElement;
       expect(element.textContent).toContain('लंबित आवेदन'); expect(element.textContent).toContain('डैशबोर्ड रीफ़्रेश करें');
       expect(element.textContent).not.toContain('shipperDashboard.'); expect(element.textContent).not.toContain('truckOwnerDashboard.');
     });

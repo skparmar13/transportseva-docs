@@ -1,6 +1,5 @@
 import { Injectable, signal } from '@angular/core';
 import { EN } from './translations.en';
-import { HI } from './translations.hi';
 
 /** Supported languages today. New Indian languages can be added by pushing
  * a code here and providing a matching `translations.<code>.ts` dictionary. */
@@ -12,11 +11,6 @@ export interface LanguageOption {
 }
 
 const STORAGE_KEY = 'ts_lang';
-
-const DICTIONARIES: Record<LanguageCode, Record<string, string>> = {
-  en: EN,
-  hi: HI,
-};
 
 /**
  * Central i18n service for the whole app (public site, auth flows and the
@@ -33,14 +27,32 @@ export class LanguageService {
     { code: 'hi', label: 'हिंदी' },
   ];
 
-  readonly lang = signal<LanguageCode>(this.readInitialLang());
+  readonly lang = signal<LanguageCode>('en');
+  readonly loading = signal(false);
+  readonly loadFailed = signal(false);
+  private hindi?: Record<string, string>;
+  private requested: LanguageCode = 'en';
 
-  constructor() {
-    this.applyDocumentLang(this.lang());
+  initialize(): Promise<void> {
+    return this.setLang(this.readInitialLang());
   }
 
-  setLang(code: LanguageCode): void {
-    if (!DICTIONARIES[code] || this.lang() === code) return;
+  async setLang(code: LanguageCode): Promise<void> {
+    this.requested = code;
+    this.loadFailed.set(false);
+    if (code === 'hi' && !this.hindi) {
+      this.loading.set(true);
+      try {
+        this.hindi = (await import('./translations.hi')).HI;
+      } catch {
+        // Keep English usable if the optional chunk is unavailable.
+        if (this.requested === 'hi') this.loadFailed.set(true);
+        return;
+      } finally {
+        this.loading.set(false);
+      }
+      if (this.requested !== code) return;
+    }
     this.lang.set(code);
     this.applyDocumentLang(code);
     try {
@@ -52,15 +64,15 @@ export class LanguageService {
     }
   }
 
-  toggle(): void {
-    this.setLang(this.lang() === 'en' ? 'hi' : 'en');
+  toggle(): Promise<void> {
+    return this.setLang(this.lang() === 'en' ? 'hi' : 'en');
   }
 
   /** Translate a key for the currently active language, falling back to
    * English and finally the raw key so missing translations never render
    * blank. Supports simple `{placeholder}` interpolation. */
   translate(key: string, params?: Record<string, string | number>): string {
-    const dict = DICTIONARIES[this.lang()];
+    const dict = this.lang() === 'hi' && this.hindi ? this.hindi : EN;
     let value = dict[key] ?? EN[key] ?? key;
     if (params) {
       for (const [name, val] of Object.entries(params)) {

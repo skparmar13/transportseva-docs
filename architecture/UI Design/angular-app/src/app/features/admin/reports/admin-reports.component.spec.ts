@@ -39,8 +39,8 @@ describe('Admin operational reports',()=>{
     const read=new Subject<AdminReportPage>();api.list.and.returnValue(read);const{f,c}=create();tick(30_001);expect(read.observed).toBeFalse();expect(c.error()).toBe('failed');
     api.list.and.returnValue(of(report));c.retry();const download=new Subject<Blob>();api.export.and.returnValue(download);c.export();tick(60_001);expect(download.observed).toBeFalse();expect(c.exportError()).toBeTrue();c.export();f.destroy();expect(download.observed).toBeFalse();
   }));
-  it('renders translated zero and empty-group states without samples',()=>{
-    api.list.and.returnValue(of({...report,summary:{total:0,statuses:Object.fromEntries(ADMIN_REPORT_STATES.loads.map(s=>[s,0]))},rows:[],matching:0}));const{f}=create();TestBed.inject(LanguageService).setLang('hi');f.detectChanges();expect(f.nativeElement.textContent).toContain('मेल खाने वाले समूह नहीं मिले');expect(f.nativeElement.querySelector('[data-report-total]').textContent).toBe('0');
+  it('renders translated zero and empty-group states without samples', async () => {
+    api.list.and.returnValue(of({...report,summary:{total:0,statuses:Object.fromEntries(ADMIN_REPORT_STATES.loads.map(s=>[s,0]))},rows:[],matching:0}));const{f}=create();await TestBed.inject(LanguageService).setLang('hi');f.detectChanges();expect(f.nativeElement.textContent).toContain('मेल खाने वाले समूह नहीं मिले');expect(f.nativeElement.querySelector('[data-report-total]').textContent).toBe('0');
   });
   it('fails closed in backend-off mode without exporting local prototype data',()=>{
     config.useBackend=false;const{c}=create();c.export();expect(api.list).not.toHaveBeenCalled();expect(api.export).not.toHaveBeenCalled();expect(c.error()).toBe('denied');

@@ -96,7 +96,7 @@ describe('Real private Shipper Reports', () => {
     const f = create(); const pending = new Subject<typeof reportFixture>(); api.list.and.returnValue(pending); (f.componentInstance as any).load(2);
     expect(api.list.calls.mostRecent().args[1]).toBe(2); expect(pending.observed).toBeTrue(); f.destroy(); expect(pending.observed).toBeFalse();
   });
-  it('updates the feature copy in Hindi', () => {
-    const f = create(); TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('रिपोर्ट और विश्लेषण'); expect(f.nativeElement.textContent).toContain('पोस्ट किए लोड');
+  it('updates the feature copy in Hindi', async () => {
+    const f = create(); await TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('रिपोर्ट और विश्लेषण'); expect(f.nativeElement.textContent).toContain('पोस्ट किए लोड');
   });
 });

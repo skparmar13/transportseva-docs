@@ -18,7 +18,7 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $db = $app['db']->connection();
 if (!$app->environment('testing') || config('transportseva.payment_provider') !== 'mock'
     || $db->getConfig('host') !== '127.0.0.1'
-    || $db->selectOne('select database() as db')->db !== 'transportseva_employee_test') {
+    || $db->selectOne('select database() as db')->db !== $expectedDatabase) {
     throw new RuntimeException('Expected local QA database');
 }
 config(['filesystems.disks.local.root' => storage_path('framework/testing/booking-browser')]);
@@ -28,6 +28,12 @@ if (PHP_SAPI === 'cli-server') {
 }
 $password = trim(stream_get_contents(STDIN));
 if (strlen($password) < 20) throw new RuntimeException('Missing fixture password');
+if (($argv[1] ?? '') === 'release-reviewer') {
+    $reviewer = User::where('email', 'admin-'.$argv[2].'@example.test')->where('user_type','admin')->sole();
+    if (!password_verify($password, $reviewer->password)) throw new RuntimeException('Wrong QA reviewer');
+    $reviewer->roles()->detach();
+    return;
+}
 if (($argv[1] ?? '') === 'review') {
     $booking = MarketplaceBooking::where('uuid', $argv[2])->sole();
     $owner = User::where('uuid', $booking->provider_uuid)->sole();
@@ -45,7 +51,9 @@ if (($argv[1] ?? '') === 'review') {
     return;
 }
 $run = strtolower(Str::random(12));
-foreach (['customer', 'truck-owner'] as $role) {
+$inTransit = ($argv[1] ?? '') === 'continue';
+$needsReviewer = $inTransit || ($argv[1] ?? '') === 'cancellation';
+foreach ($needsReviewer ? ['admin','customer','truck-owner'] : ['customer','truck-owner'] as $role) {
     $user = new User();
     $user->forceFill([
         'uuid' => (string) Str::uuid(), 'email' => "$role-$run@example.test",
@@ -54,6 +62,47 @@ foreach (['customer', 'truck-owner'] as $role) {
         'password' => $password, 'status' => 'active', 'is_verified' => true,
         'profile_completed_at' => now(), 'email_verified_at' => now(),
     ])->save();
+    $actors[$role] = $user;
+}
+if ($needsReviewer) {
+    $owner = $actors['customer'];
+    $load = \Modules\Booking\Models\Load::create([
+        'uuid'=>(string)Str::uuid(),'load_reference'=>'QA-L-'.$run,'posted_by_uuid'=>$owner->uuid,
+        'posted_by_role'=>'shipper','posted_by_name'=>'QA Owner','pickup_city'=>'Noida','drop_city'=>'Jaipur',
+        'material'=>'Steel coils','weight_tons'=>10,'vehicle_type'=>'Open Body Truck','budget'=>20000,'status'=>'booked',
+    ]);
+    $application = \Modules\Booking\Models\LoadApplication::create([
+        'uuid'=>(string)Str::uuid(),'application_reference'=>'QA-A-'.$run,'load_uuid'=>$load->uuid,
+        'applicant_uuid'=>$user->uuid,'applicant_role'=>'truck-owner','applicant_name'=>'QA Carrier',
+        'vehicle_reg_number'=>'QA'.strtoupper($run),'vehicle_type'=>'Open Body Truck','availability'=>'Today',
+        'quoted_amount'=>19000,'status'=>'accepted',
+    ]);
+    $booking = MarketplaceBooking::create([
+        'uuid'=>(string)Str::uuid(),'booking_reference'=>'QA-C-'.$run,'load_uuid'=>$load->uuid,
+        'application_uuid'=>$application->uuid,'owner_uuid'=>$owner->uuid,'provider_uuid'=>$user->uuid,
+        'gross_freight'=>19000,'shipper_fee'=>1003,'provider_fee'=>1003,
+        'status'=>$inTransit ? 'in_transit' : 'confirmed',
+        'workflow'=>$inTransit ? [
+            'vehicle_assignment'=>['mode'=>'Own Fleet','vehicle_reg_number'=>$application->vehicle_reg_number],
+            'driver_assignment'=>['driver_name'=>'QA Dispatch Driver'],
+            'loading_completed_at'=>now()->subMinutes(25)->toIso8601String(),
+            'loading_confirmed_at'=>now()->subMinutes(20)->toIso8601String(),
+            'trip_started_at'=>now()->subMinutes(15)->toIso8601String(),
+        ] : [],
+    ]);
+    foreach (['owner'=>$owner,'provider'=>$user] as $side=>$party) {
+        \Modules\Booking\Models\BookingTokenOrder::create([
+            'uuid'=>(string)Str::uuid(),'booking_uuid'=>$booking->uuid,'party_uuid'=>$party->uuid,
+            'party_role'=>$side,'amount'=>1000,'currency'=>'INR','status'=>'paid',
+        ]);
+    }
+    if ($releaseBrowser && ! $db->table('roles')->where('name','Admin')->exists()) {
+        $db->table('roles')->insert(['uuid'=>(string)Str::uuid(), 'name'=>'Admin', 'status'=>true]);
+    }
+    $role = \Modules\Role\Models\Role::where('name','Admin')->where('status',true)->sole();
+    $actors['admin']->roles()->attach($role->uuid);
+    echo json_encode(['run'=>$run, 'booking'=>$booking->only(['uuid','booking_reference'])]);
+    return;
 }
 // Synthetic recipient for the isolated reporting flow. No bank provider is involved.
 \App\Models\RecipientBankAccount::create([

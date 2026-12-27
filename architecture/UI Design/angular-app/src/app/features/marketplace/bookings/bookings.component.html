@@ -513,12 +513,16 @@
   <app-modal [title]="'bookings.dispute.title' | t" (close)="disputingBooking.set(null)">
     <div class="field">
       <label for="dispute-reason">{{ 'bookings.dispute.reason' | t }}</label>
-      <textarea id="dispute-reason" class="input" rows="4" [ngModel]="disputeReason()" (ngModelChange)="disputeReason.set($event)" name="disputeReason"></textarea>
+      <textarea id="dispute-reason" class="input" rows="4" required minlength="10" maxlength="2000" aria-describedby="dispute-length" [ngModel]="disputeReason()" (ngModelChange)="disputeReason.set($event)" name="disputeReason"></textarea>
+      <small id="dispute-length">{{ 'bookings.dispute.length' | t }}</small>
+      @if (workflowActionErrorFor(disputingBooking()!, 'submit-dispute'); as error) {
+        <div role="alert" class="workflow-action-error">{{ error }}</div>
+      }
     </div>
     <div modal-footer style="display:flex;gap:10px;justify-content:flex-end;width:100%;">
       <button type="button" class="btn btn-outline" (click)="disputingBooking.set(null)">{{ 'common.cancel' | t }}</button>
       @if (disputingBooking(); as disputeBookingId) {
-        <button type="button" class="btn btn-primary workflow-action-button" [disabled]="isWorkflowActionPending(disputeBookingId, 'submit-dispute') || !disputeReason().trim()" [attr.aria-busy]="isWorkflowActionPending(disputeBookingId, 'submit-dispute')" (click)="submitDispute()">
+        <button type="button" class="btn btn-primary workflow-action-button" [disabled]="isWorkflowActionPending(disputeBookingId, 'submit-dispute') || disputeReason().trim().length < 10" [attr.aria-busy]="isWorkflowActionPending(disputeBookingId, 'submit-dispute')" (click)="submitDispute()">
           @if (isWorkflowActionPending(disputeBookingId, 'submit-dispute')) { <span class="button-loader" aria-hidden="true"></span><span>Submitting…</span> } @else { <span>{{ 'bookings.dispute.submit' | t }}</span> }
         </button>
       }

@@ -56,8 +56,8 @@ describe('Real Admin Dashboard', () => {
     const pending = new Subject<AdminDashboard>(); api.get.and.returnValue(pending); const { f, c } = create(); tick(30_001); f.detectChanges();
     expect(pending.observed).toBeFalse(); expect(c.error()).toBe('failed'); c.load(); expect(pending.observed).toBeTrue(); f.destroy(); expect(pending.observed).toBeFalse();
   }));
-  it('hides unauthorized sections and offers an honest empty activity state in Hindi', () => {
-    api.get.and.returnValue(of({ ...state, sections: ['audit'], totals: {}, recent_activity: [] })); const { f } = create(); TestBed.inject(LanguageService).setLang('hi'); f.detectChanges();
+  it('hides unauthorized sections and offers an honest empty activity state in Hindi', async () => {
+    api.get.and.returnValue(of({ ...state, sections: ['audit'], totals: {}, recent_activity: [] })); const { f } = create(); await TestBed.inject(LanguageService).setLang('hi'); f.detectChanges();
     expect(f.nativeElement.textContent).toContain('अभी कोई प्रशासनिक गतिविधि दर्ज नहीं है');
     expect(f.nativeElement.querySelector('.kpi-grid')).toBeNull(); expect(f.nativeElement.querySelector('[data-metric=pending_kyc]')).toBeNull();
   });

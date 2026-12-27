@@ -48,7 +48,10 @@ export class LoginComponent {
 
   protected retrySession(): void {
     const target = this.route.snapshot.queryParamMap.get('returnUrl') ?? '';
-    if (/^\/(admin|shipper|transporter|truck-owner|driver|company)(\/|$)/.test(target)) this.router.navigateByUrl(target);
+    if (/^\/(admin|shipper|transporter|truck-owner|driver)(\/|$)/.test(target)
+      || /^\/auth\/(workspace-selection|business-registration|profile-setup)$/.test(target)) {
+      this.router.navigateByUrl(target);
+    }
   }
 
   protected togglePassword(): void {
@@ -73,7 +76,7 @@ export class LoginComponent {
           const role = this.backendRole(user.role ?? user.roles?.[0] ?? '');
           this.session.setBackendUser(user);
           this.session.setRole(role);
-          this.router.navigate([this.session.portal().basePath, user.profile_completion_required || user.email_verification_required || user.portal_access_ready === false ? 'profile' : 'dashboard']);
+          this.router.navigate([this.session.portal().basePath, this.session.homePath()]);
         },
         error: (error) => {
           this.submitting.set(false);

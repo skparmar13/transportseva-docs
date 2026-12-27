@@ -64,7 +64,7 @@ export class StaffLoginComponent {
           this.session.clearPlatformStaff();
           this.session.setBackendUser(user);
           this.session.setRole('admin');
-          this.router.navigateByUrl('/admin/dashboard');
+          this.router.navigateByUrl('/admin/' + this.session.homePath());
         },
         error: (error) => { this.submitting.set(false); this.error.set(apiErrorMessage(error, 'Staff sign-in could not be completed. Please retry.')); },
       });

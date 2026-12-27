@@ -6,6 +6,57 @@ import { fileURLToPath } from 'node:url';
 const workspace = fileURLToPath(new URL('../', import.meta.url));
 import { collectInventory } from './screen-source-audit.mjs';
 
+test('backend routes and navigation exclude financial prototypes while retaining participant histories', () => {
+  const { records, navigation } = collectInventory();
+  for (const role of ['admin', 'company', 'driver', 'shipper', 'transporter', 'truck-owner']) {
+    const participant = ['shipper', 'transporter', 'truck-owner'].includes(role);
+    for (const path of ['financials', 'invoices', 'payments', 'payments/freight', 'payments/tokens']) {
+      const route = '/' + role + '/' + path;
+      const enabled = participant && path.startsWith('payments');
+      assert.equal(navigation.some(item => item.route === route), enabled, route);
+      const screen = records.find(item => item.route === route);
+      if (enabled) assert.equal(screen?.status, 'api_connected', route);
+      else assert.equal(screen, undefined, route);
+    }
+  }
+});
+test('backend GPS navigation and routes only expose booking tracking', () => {
+  const { records, navigation } = collectInventory();
+  const prototypes = /\/(devices|geofences)(\/|$)/;
+  for (const item of [...records, ...navigation]) assert.doesNotMatch(item.route, prototypes);
+  for (const role of ['admin', 'shipper', 'transporter', 'truck-owner']) {
+    const route = '/' + role + '/tracking';
+    assert.match(records.find(item => item.route === route).component, /booking-tracking\.component/);
+    assert.ok(navigation.some(item => item.route === route));
+  }
+});
+test('backend onboarding aliases exclude the demo forms and retain real profile screens', () => {
+  const { records, inactiveImplementations } = collectInventory();
+  for (const path of ['workspace-selection', 'business-registration', 'profile-setup']) {
+    assert.ok(!records.some(item => item.route === '/auth/' + path));
+    assert.ok(inactiveImplementations.some(file => file.includes('/auth/' + path + '/')));
+  }
+  for (const role of ['shipper', 'transporter', 'truck-owner', 'driver']) {
+    const profile = records.find(item => item.route === '/' + role + '/profile');
+    assert.equal(profile?.status, 'api_connected', role);
+  }
+});
+test('admin company and settings prototypes stay out of backend screens and navigation', () => {
+  const { records, navigation, inactiveImplementations } = collectInventory();
+  for (const route of ['/admin/companies', '/admin/settings']) {
+    assert.ok(!records.some(item => item.route === route));
+    assert.ok(!navigation.some(item => item.route === route));
+  }
+  assert.ok(inactiveImplementations.some(file => file.includes('/admin/company-management/')));
+  assert.equal(records.find(item => item.route === '/admin/access')?.status, 'api_connected');
+});
+test('backend has no Company workspace navigation or registered screens', () => {
+  const { records, navigation } = collectInventory();
+  for (const item of [...records, ...navigation]) assert.doesNotMatch(item.route, /^\/company(?:\/|$)/);
+  for (const portal of ['admin', 'shipper', 'truck-owner']) {
+    assert.equal(records.find(item => item.route === '/' + portal + '/bookings')?.status, 'api_connected');
+  }
+});
 test('every active backend route has a reviewed assessment and a current source anchor', () => {
   const audit = collectInventory();
   assert.ok(audit.screenRoutes > 100);
@@ -21,10 +72,10 @@ test('backend-dependent users route selects real staff access, not prototype use
   assert.match(route.component, /staff-access/);
   assert.ok(audit.inactiveImplementations.some((item) => item.includes('user-management')));
 });
-test('all six portal route families, public pages and auth pages are included', () => {
+test('all five backend portal route families, public pages and auth pages are included', () => {
   const audit = collectInventory();
-  assert.deepEqual(Object.keys(audit.counts).sort(), ['admin', 'auth', 'company', 'driver', 'public', 'shipper', 'transporter', 'truck-owner'].sort());
-  assert.equal(audit.records.filter((row) => row.kind === 'wildcard').length, 6);
+  assert.deepEqual(Object.keys(audit.counts).sort(), ['admin', 'auth', 'driver', 'public', 'shipper', 'transporter', 'truck-owner'].sort());
+  assert.equal(audit.records.filter((row) => row.kind === 'wildcard').length, 5);
 });
 test('sidebar links without a concrete route are explicitly marked planned', () => {
   const audit = collectInventory();
@@ -33,9 +84,16 @@ test('sidebar links without a concrete route are explicitly marked planned', () 
 });
 test('lazy private layouts do not double-count portal screens or hide guarded children', () => {
   const audit = collectInventory();
-  assert.equal(audit.counts.shipper.total, 21);
+  assert.equal(audit.counts.shipper.total, 25);
+  assert.equal(audit.records.filter(r => r.kind === 'wildcard').length, 5);
+  for (const role of ['shipper', 'transporter', 'truck-owner']) {
+    for (const child of ['payments/tokens', 'payments/freight', 'safety-reports']) {
+      const route = '/' + role + '/' + child;
+      assert.equal(audit.records.find(r => r.route === route)?.status, 'api_connected', route);
+    }
+  }
   assert.ok(!audit.records.some((r) => r.kind === 'screen' && r.component.includes('admin-shell')));
-  for (const role of ['admin','shipper','transporter','truck-owner','driver','company'])
+  for (const role of ['admin','shipper','transporter','truck-owner','driver'])
     assert.ok(audit.records.some((r) => r.route === '/' + role + '/notifications'));
 });
 
@@ -120,11 +178,18 @@ test('backend admin dashboard selects the real permission-scoped operational ove
 test('backend admin reports selects real aggregate reports while Company stays separate', () => {
   const records=collectInventory().records; const admin=records.find(item=>item.route==='/admin/reports');
   assert.ok(admin);assert.equal(admin.status,'api_connected');assert.match(admin.component,/admin\/reports\/admin-reports/);
-  const company=records.find(item=>item.route==='/company/reports');assert.equal(company.status,'prototype');
+  assert.ok(!records.some(item => item.role === 'company'));
 });
 
 test('admin trips select the real operational projection and scoped API',()=>{const routes=fs.readFileSync(path.join(workspace,'src/app/app.routes.ts'),'utf8');assert.match(routes,/tripPortal: 'admin'/);assert.match(routes,/useClass: ApiAdminTripService/);const source=fs.readFileSync(path.join(workspace,'src/app/core/api/api-admin-trip.service.ts'),'utf8');assert.match(source,/admin\/trips/);});
 
 test('driver trip and carrier link routes select verified assignment APIs',()=>{const records=collectInventory().records;for(const route of ['/driver/trips','/driver/trips/:id','/driver/trip-history','/driver/pod','/driver/carrier-links']){const row=records.find(r=>r.route===route);assert.ok(row,route);assert.equal(row.status,'api_connected');}const routes=fs.readFileSync(path.join(workspace,'src/app/app.routes.ts'),'utf8');assert.match(routes,/useClass:ApiDriverTripService/);});
 
-test('admin documents select the real scoped hub while legacy company/driver remain separate',()=>{const records=collectInventory().records;const admin=records.find(r=>r.route==='/admin/documents');assert.ok(admin);assert.equal(admin.status,'api_connected');assert.match(admin.component,/admin\/documents\/admin-documents/);assert.equal(records.find(r=>r.route==='/company/documents').status,'prototype');assert.equal(records.find(r=>r.route==='/driver/documents').status,'prototype');});
+test('admin and driver documents use API screens without exposing company documents', () => {
+  const { records } = collectInventory();
+  const documents = role => records.find(r => r.route === '/' + role + '/documents');
+  assert.equal(documents('admin').status, 'api_connected');
+  assert.match(documents('admin').component, /admin\/documents\/admin-documents/);
+  assert.equal(documents('driver').status, 'api_connected');
+  assert.equal(documents('company'), undefined);
+});

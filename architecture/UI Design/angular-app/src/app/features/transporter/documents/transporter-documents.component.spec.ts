@@ -50,9 +50,9 @@ describe('Shared Documents in the guarded transporter portal', () => {
     expect(f.nativeElement.querySelector('[data-file-unavailable]')).not.toBeNull();
     expect(f.nativeElement.querySelector('[data-document-row] button')).toBeNull();
   });
-  it('supports Hindi and cancels an unfinished provider read on page destruction', () => {
+  it('supports Hindi and cancels an unfinished provider read on page destruction', async () => {
     const pending = new Subject<typeof documentFixture>(); api.list.and.returnValue(pending);
-    TestBed.inject(LanguageService).setLang('hi');
+    await TestBed.inject(LanguageService).setLang('hi');
     const f = TestBed.createComponent(ShipperDocumentsComponent); f.detectChanges();
     expect(f.nativeElement.textContent).toContain('दस्तावेज़');
     expect(f.nativeElement.textContent).toContain('जुड़ी बुकिंग में POD अपलोड');

@@ -73,6 +73,51 @@ describe('Backend password recovery', () => {
     expect(localStorage.getItem('transportseva.reset_token')).toBeNull();
   });
 
+  it('clears the code and prevents a second verification after success', () => {
+    screen.identifier.set('qa@example.test'); screen.sendOtp();
+    screen.digits.set(challenge.debug_otp!.split('')); screen.verifyOtp(); screen.verifyOtp();
+    expect(api.verifyPasswordRecovery).toHaveBeenCalledTimes(1);
+    expect(screen.digits().join('')).toBe('');
+  });
+
+  it('rejects expired codes and clears recovery data even after a suspended tab', () => {
+    const clock = spyOn(Date, 'now').and.returnValue(1000);
+    screen.identifier.set('qa@example.test'); screen.sendOtp();
+    screen.digits.set(challenge.debug_otp!.split(''));
+    clock.and.returnValue(601000);
+    screen.verifyOtp();
+    expect(api.verifyPasswordRecovery).not.toHaveBeenCalled();
+    expect(screen.step()).toBe(1);
+    expect(screen.debugOtp()).toBe('');
+    expect(screen.digits().join('')).toBe('');
+    expect(screen.error()).toContain('expired');
+  });
+
+  it('discards the password and proof at the earlier verification deadline', () => {
+    const clock = spyOn(Date, 'now').and.returnValue(1000);
+    screen.identifier.set('qa@example.test'); screen.sendOtp();
+    screen.digits.set(challenge.debug_otp!.split('')); screen.verifyOtp();
+    screen.newPassword.set('NewPassword@123'); screen.confirmPassword.set('NewPassword@123');
+    clock.and.returnValue(301000);
+    screen.resetPassword();
+    expect(api.resetPassword).not.toHaveBeenCalled();
+    expect(screen.step()).toBe(1);
+    expect(screen.proof).toBe('');
+    expect(screen.newPassword()).toBe('');
+    expect(screen.confirmPassword()).toBe('');
+  });
+
+  it('explains how to recover after a lost verification response', () => {
+    screen.identifier.set('qa@example.test'); screen.sendOtp();
+    screen.digits.set(challenge.debug_otp!.split(''));
+    api.verifyPasswordRecovery.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    screen.verifyOtp();
+    expect(screen.error()).toContain('Request a new code');
+    expect(screen.step()).toBe(2);
+    expect(screen.debugOtp()).toBe('');
+    expect(screen.digits().join('')).toBe('');
+  });
+
   it('keeps verification available after an invalid code response', () => {
     screen.identifier.set('qa@example.test'); screen.sendOtp(); screen.digits.set(['0','0','0','0','0','0']);
     api.verifyPasswordRecovery.and.returnValue(throwError(() => new HttpErrorResponse({ status: 422, error: { message: 'Invalid or expired code.' } })));

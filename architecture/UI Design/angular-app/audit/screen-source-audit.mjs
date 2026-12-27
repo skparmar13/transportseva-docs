@@ -31,6 +31,7 @@ export function collectInventory({ backendEnabled = true } = {}) {
     return object.properties.find((item) => item.name && (ts.isIdentifier(item.name) ? item.name.text : item.name.text) === name)?.initializer;
   }
   function selectBackendBranch(node) {
+    if (ts.isParenthesizedExpression(node)) return selectBackendBranch(node.expression);
     if (ts.isConditionalExpression(node) && node.condition.getText(source) === 'API_CONFIG.useBackend') {
       const inactive = backendEnabled ? node.whenFalse : node.whenTrue;
       scanImports(inactive).forEach((file) => inactiveImplementations.push(file));
@@ -52,6 +53,18 @@ export function collectInventory({ backendEnabled = true } = {}) {
   }
   function walk(array, prefix = '') {
     for (const object of array.elements) {
+      if (ts.isSpreadElement(object)) {
+        let expression = object.expression;
+        if (ts.isCallExpression(expression) && !expression.arguments.length) {
+          const helper = routeHelpers.get(expression.expression.getText(source));
+          if (!helper) throw new Error('Unknown route helper: ' + expression.getText(source));
+          expression = helper;
+        }
+        const routes = selectBackendBranch(expression);
+        if (!ts.isArrayLiteralExpression(routes)) throw new Error('Unsupported route spread: ' + object.getText(source));
+        walk(routes, prefix);
+        continue;
+      }
       if (!ts.isObjectLiteralExpression(object)) throw new Error('Route spread/dynamic declaration requires review.');
       const segment = property(object, 'path');
       if (!segment || !ts.isStringLiteral(segment)) throw new Error('Non-literal route path requires review.');
@@ -61,6 +74,10 @@ export function collectInventory({ backendEnabled = true } = {}) {
       if (property(object, 'redirectTo')) continue;
       const load = property(object, 'loadComponent');
       if (!load) {
+        if (!children && segment.text !== '**') {
+          if (property(object,'component')?.getText(source) !== 'ComingSoonComponent') throw new Error('Unreviewed inline route: '+full);
+          records.push({route:full,role:full.split('/')[1],kind:'placeholder',sourceLine:lineAt(source,object.getStart(source))});
+        }
         if (segment.text === '**') records.push({ route: full, role: full.split('/')[1], kind: 'wildcard', sourceLine: lineAt(source, object.getStart(source)) });
         continue;
       }
@@ -87,6 +104,15 @@ export function collectInventory({ backendEnabled = true } = {}) {
     }
   }
   let root;
+  const routeHelpers = new Map();
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      const fn = declaration.initializer;
+      if (fn && ts.isArrowFunction(fn) && !fn.parameters.length && fn.type?.getText(source) === 'Routes')
+        routeHelpers.set(declaration.name.getText(source), fn.body);
+    }
+  }
   function find(node) { if (ts.isVariableDeclaration(node) && node.name.getText(source) === 'routes') root = node.initializer; ts.forEachChild(node, find); }
   find(source);
   if (!root || !ts.isArrayLiteralExpression(root)) throw new Error('Routes declaration not found.');
@@ -95,7 +121,9 @@ export function collectInventory({ backendEnabled = true } = {}) {
   const navFile = 'src/app/core/data/nav-config.ts';
   const navSource = ts.createSourceFile(navFile, read(navFile), ts.ScriptTarget.Latest, true);
   let navRoot;
+  const navArrays = new Map();
   function findNav(node) {
+    if (ts.isVariableDeclaration(node)) navArrays.set(node.name.getText(navSource), node.initializer);
     if (ts.isVariableDeclaration(node) && node.name.getText(navSource) === 'PORTAL_CONFIGS') navRoot = node.initializer;
     ts.forEachChild(node, findNav);
   }
@@ -104,14 +132,28 @@ export function collectInventory({ backendEnabled = true } = {}) {
   const navigation = [];
   for (const portal of navRoot.properties) {
     if (!portal.name || !portal.initializer || !ts.isObjectLiteralExpression(portal.initializer)) continue;
-    const role = portal.name.text; const sections = property(portal.initializer, 'nav');
+    const role = portal.name.text;
+    let sections = property(portal.initializer, 'nav');
+    if (sections && ts.isConditionalExpression(sections) && sections.condition.getText(navSource) === 'API_CONFIG.useBackend')
+      sections = backendEnabled ? sections.whenTrue : sections.whenFalse;
     if (!sections || !ts.isArrayLiteralExpression(sections)) throw new Error('Dynamic portal navigation requires review.');
     for (const section of sections.elements) {
       const items = property(section, 'items');
       if (!items || !ts.isArrayLiteralExpression(items)) continue;
-      for (const item of items.elements) {
+      const entries = [...items.elements].flatMap(item => {
+        if (!ts.isSpreadElement(item)) return [item];
+        const expression = ts.isIdentifier(item.expression) ? navArrays.get(item.expression.text) : item.expression;
+        const branch = expression && ts.isParenthesizedExpression(expression) ? expression.expression : expression;
+        if (!branch || !ts.isConditionalExpression(branch) || branch.condition.getText(navSource) !== 'API_CONFIG.useBackend')
+          throw new Error('Review navigation spread: '+item.getText(navSource));
+        const selected = backendEnabled ? branch.whenTrue : branch.whenFalse;
+        if (!ts.isArrayLiteralExpression(selected)) throw new Error('Expected navigation array.');
+        return [...selected.elements];
+      });
+      for (const item of entries) {
         const route = '/' + role + '/' + property(item, 'path')?.text;
-        navigation.push({ role, route, planned: property(item, 'planned')?.kind === ts.SyntaxKind.TrueKeyword,
+        const planned = property(item,'planned')?.getText(navSource);
+        navigation.push({ role, route, planned: planned === 'true' || (planned === '!API_CONFIG.useBackend' && !backendEnabled),
           hasConcreteRoute: records.some((record) => record.kind === 'screen' && record.route === route),
           sourceLine: lineAt(navSource, item.getStart(navSource)) });
       }
@@ -132,6 +174,15 @@ export function collectInventory({ backendEnabled = true } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const result = collectInventory();
+  if (process.argv.includes('--snapshot')) {
+    const date = result.reviewDate.split('/').reverse().join('-');
+    const classificationTotals = {};
+    for (const { kind, status } of result.records) {
+      if (kind === 'screen') classificationTotals[status] = (classificationTotals[status] ?? 0) + 1;
+    }
+    fs.writeFileSync(path.join(workspace, 'audit', 'progress-route-inventory-' + date + '.json'),
+      JSON.stringify({ classificationTotals, ...result }, null, 2) + '\n');
+  }
   if (process.argv.includes('--emit')) {
     // Generated audit artifacts only; never writes application/backend source.
     const output = path.join(workspace, 'test-results', 'screen-audit-2026-10-31');

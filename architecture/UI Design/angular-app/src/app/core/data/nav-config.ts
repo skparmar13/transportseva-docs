@@ -1,6 +1,21 @@
 import { PortalConfig, PortalRole } from '../models/nav.model';
 import { API_CONFIG } from '../api/api-config';
 
+const demoDevices = API_CONFIG.useBackend ? [] : [
+  { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },
+];
+
+const demoGeofences = API_CONFIG.useBackend ? [] : [
+  { label: 'Geofences', labelKey: 'nav.geofences', icon: 'i-target', path: 'geofences' },
+];
+
+const participantHistory = API_CONFIG.useBackend ? [
+  { label: 'Freight ledger', labelKey: 'nav.freightLedger', icon: 'i-invoice', path: 'payments/freight' },
+  { label: 'Booking tokens', labelKey: 'nav.bookingTokens', icon: 'i-invoice', path: 'payments/tokens' },
+] : [
+  { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+];
+
 const vehicleBoard = API_CONFIG.useBackend ? [
   { label: 'Available vehicles', labelKey: 'nav.availableVehicles', icon: 'i-truck', path: 'available-vehicles' },
   { label: 'My safety reports', labelKey: 'nav.mySafetyReports', icon: 'i-info', path: 'safety-reports' },
@@ -26,7 +41,6 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         { label: 'Extra-charge receipt reviews', labelKey: 'nav.extraReceiptReviews', icon: 'i-shield', path: 'extra-receipt-reviews' },
           { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
         { label: 'Platform Fee Reconciliation', labelKey: 'nav.feeBilling', icon: 'i-invoice', path: 'fee-billing' },
-        { label: 'Disputed Receipt Reviews', labelKey: 'nav.receiptReviews', icon: 'i-shield', path: 'receipt-reviews' },
         { label: 'Recipient Bank Reviews', labelKey: 'nav.bankReviews', icon: 'i-shield', path: 'bank-reviews' },
         { label: 'Dashboard', labelKey: 'nav.dashboard', icon: 'i-grid', path: 'dashboard' },
       ] },
@@ -34,7 +48,9 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Company Management',
         titleKey: 'nav.companyManagement',
         items: [
-          { label: 'Company Management', labelKey: 'nav.companyManagement', icon: 'i-building', path: 'companies' },
+          ...(API_CONFIG.useBackend ? [] : [
+            { label: 'Company Management', labelKey: 'nav.companyManagement', icon: 'i-building', path: 'companies' },
+          ]),
         ],
       },
       {
@@ -47,7 +63,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
           { label: 'Transporter Management', labelKey: 'nav.transporterManagement', icon: 'i-building', path: 'transporters', planned: !API_CONFIG.useBackend },
           { label: 'Driver Management', labelKey: 'nav.driverManagement', icon: 'i-truck', path: 'drivers', planned: !API_CONFIG.useBackend },
           { label: 'Vehicle & Fleet Management', labelKey: 'nav.vehicleFleetManagement', icon: 'i-car', path: 'vehicles' },
-          { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },
+          ...demoDevices,
         ],
       },
       {
@@ -60,16 +76,19 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
           { label: 'Route Management', labelKey: 'nav.routeManagement', icon: 'i-route', path: 'routes', planned: !API_CONFIG.useBackend },
           { label: 'Trip Management', labelKey: 'nav.tripManagement', icon: 'i-truck', path: 'trips' },
           { label: 'Live Tracking', labelKey: 'nav.liveTracking', icon: 'i-map', path: 'tracking' },
-          { label: 'Geofences', labelKey: 'nav.geofences', icon: 'i-target', path: 'geofences' },
+          ...demoGeofences,
         ],
       },
       {
         title: 'Finance',
         titleKey: 'nav.finance',
         items: [
-          { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
-          { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
-          { label: 'Invoice & Tax', labelKey: 'nav.invoiceTax', icon: 'i-invoice', path: 'invoices' },
+          { label: 'Disputed Receipt Reviews', labelKey: 'nav.receiptReviews', icon: 'i-shield', path: 'receipt-reviews' },
+          ...(API_CONFIG.useBackend ? [] : [
+            { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+            { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
+            { label: 'Invoice & Tax', labelKey: 'nav.invoiceTax', icon: 'i-invoice', path: 'invoices' },
+          ]),
         ],
       },
       {
@@ -93,7 +112,9 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
           { label: 'Reports & Analytics', labelKey: 'nav.reportsAnalytics', icon: 'i-chart', path: 'reports' },
           { label: 'Audit Logs', labelKey: 'nav.auditLogs', icon: 'i-audit', path: 'audit' },
           { label: 'API Management', labelKey: 'nav.apiManagement', icon: 'i-api', path: 'api', planned: !API_CONFIG.useBackend },
-          { label: 'System Settings', labelKey: 'nav.systemSettings', icon: 'i-settings', path: 'settings', planned: true },
+          ...(API_CONFIG.useBackend ? [] : [
+            { label: 'System Settings', labelKey: 'nav.systemSettings', icon: 'i-settings', path: 'settings', planned: true },
+          ]),
         ],
       },
     ],
@@ -123,7 +144,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         titleKey: 'nav.shipments',
         items: [
           { label: 'Live Tracking', labelKey: 'nav.liveTracking', icon: 'i-map', path: 'tracking' },
-          { label: 'Geofences', labelKey: 'nav.geofences', icon: 'i-target', path: 'geofences' },
+          ...demoGeofences,
           { label: 'Trip History', labelKey: 'nav.tripHistory', icon: 'i-clock', path: 'trips' },
           { label: 'Reports & Analytics', labelKey: 'nav.reportsAnalytics', icon: 'i-chart', path: 'reports' },
         ],
@@ -132,7 +153,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Account',
         titleKey: 'nav.account',
         items: [
-          { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+          ...participantHistory,
           { label: 'Extra-charge receipt reviews', labelKey: 'nav.extraReceiptReviews', icon: 'i-shield', path: 'extra-receipt-reviews' },
           { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
           { label: 'Platform fees', labelKey: 'nav.platformFees', icon: 'i-invoice', path: 'payments' },
@@ -171,9 +192,9 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         items: [
           ...(API_CONFIG.useBackend ? [{ label: 'Fleet Readiness', labelKey: 'nav.fleetReadiness', icon: 'i-shield', path: 'fleet-readiness' }] : []),
           { label: 'Fleet & Drivers', labelKey: 'nav.fleetDrivers', icon: 'i-car', path: 'fleet' },
-          { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },
+          ...demoDevices,
           { label: 'Live Tracking', labelKey: 'nav.liveTracking', icon: 'i-map', path: 'tracking' },
-          { label: 'Geofences', labelKey: 'nav.geofences', icon: 'i-target', path: 'geofences' },
+          ...demoGeofences,
         ],
       },
       {
@@ -195,7 +216,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Account',
         titleKey: 'nav.account',
         items: [
-          { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+          ...participantHistory,
           { label: 'Extra-charge receipt reviews', labelKey: 'nav.extraReceiptReviews', icon: 'i-shield', path: 'extra-receipt-reviews' },
           { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
           { label: 'Platform fees', labelKey: 'nav.platformFees', icon: 'i-invoice', path: 'payments' },
@@ -234,9 +255,9 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
           ...(API_CONFIG.useBackend ? [{ label: 'Fleet Readiness', labelKey: 'nav.fleetReadiness', icon: 'i-shield', path: 'fleet-readiness' }] : []),
           { label: 'My Vehicles', labelKey: 'nav.myVehicles', icon: 'i-car', path: 'vehicles' },
           { label: 'My Drivers', labelKey: 'nav.myDrivers', icon: 'i-truck', path: 'drivers' },
-          { label: 'Device Inventory', labelKey: 'nav.deviceInventory', icon: 'i-api', path: 'devices' },
+          ...demoDevices,
           { label: 'Live Tracking', labelKey: 'nav.liveTracking', icon: 'i-map', path: 'tracking' },
-          { label: 'Geofences', labelKey: 'nav.geofences', icon: 'i-target', path: 'geofences' },
+          ...demoGeofences,
         ],
       },
       {
@@ -253,7 +274,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Account',
         titleKey: 'nav.account',
         items: [
-          { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+          ...participantHistory,
           { label: 'Extra-charge receipt reviews', labelKey: 'nav.extraReceiptReviews', icon: 'i-shield', path: 'extra-receipt-reviews' },
           { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
           { label: 'Platform fees', labelKey: 'nav.platformFees', icon: 'i-invoice', path: 'payments' },
@@ -272,7 +293,7 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
     roleTag: 'Company Portal',
     roleTagKey: 'nav.roleTag.company',
     basePath: '/company',
-    nav: [
+    nav: API_CONFIG.useBackend ? [] : [
       { items: [{ label: 'Dashboard', labelKey: 'nav.dashboard', icon: 'i-grid', path: 'dashboard' }] },
       {
         title: 'Organization',
@@ -293,8 +314,10 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Account',
         titleKey: 'nav.account',
         items: [
-          { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
-          { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
+          ...(API_CONFIG.useBackend ? [] : [
+            { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+            { label: 'Payments', labelKey: 'nav.payments', icon: 'i-invoice', path: 'payments' },
+          ]),
           { label: 'Documents', labelKey: 'nav.documents', icon: 'i-doc', path: 'documents' },
           { label: 'Notifications', labelKey: 'nav.notifications', icon: 'i-bell', path: 'notifications' },
           { label: 'Support Tickets', labelKey: 'nav.supportTickets', icon: 'i-headset', path: 'support' },
@@ -324,7 +347,9 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         title: 'Account',
         titleKey: 'nav.account',
         items: [
-          { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+          ...(API_CONFIG.useBackend ? [] : [
+            { label: 'Payment Ledger', labelKey: 'nav.paymentLedger', icon: 'i-invoice', path: 'financials' },
+          ]),
           { label: 'Documents', labelKey: 'nav.documents', icon: 'i-doc', path: 'documents' },
           { label: 'Notifications', labelKey: 'nav.notifications', icon: 'i-bell', path: 'notifications' },
           { label: 'Support', labelKey: 'nav.support', icon: 'i-headset', path: 'support' },

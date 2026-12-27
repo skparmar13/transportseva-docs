@@ -1,6 +1,6 @@
 # TransportSeva V1 backend development plan
 
-Current progress and next-context handoff (16/12/2026):
+Current progress and next-context handoff (26/12/2026)
 [PROGRESS_AND_NEXT_STEPS.md](PROGRESS_AND_NEXT_STEPS.md). This contains the ordered
 remaining backlog, latest evidence, data-preservation notes and restart instructions.
 
@@ -679,7 +679,39 @@ Phase 10.3 connected contact content and customer stories to the public CMS
 feed and updated help and policy fallback behaviour. Next, review remaining
 public content before final production acceptance. The About page now uses
 published company content and a bilingual fallback. All 13 public routes
-passed local Chrome smoke tests. Production acceptance checks are next.
+passed local Chrome smoke tests. Local production-build checks progressed
+through booking, dispatch, delivery, freight reconciliation, token history and
+the cancellation decision UI. Fee collection was verified separately in Laravel.
+The in-transit dispute and continue-trip forms passed in Chrome on 26 December.
+Both portals reopened the original trip. The [26 December screen audit](PROGRESS_AND_NEXT_STEPS.md#screen-inventory-26-december-2026)
+found 149 API-connected routes among 180 screens, including seven shared Company
+routes pending authorization review. Backend mode subsequently excluded nine
+sample financial routes and ten GPS prototypes. The [27 December inventory](audit/progress-route-inventory-2026-12-27.json)
+counts 143 screens after onboarding, Admin and Company redirects. Backend mode omits
+Company Management and System Settings from navigation and routes both bookmarks
+to guarded Staff Access. Booking tracking remains available without the demo GPS
+service. Company bookmarks resolve to the verified personal or staff portal.
+Company tenancy remains deferred. Finance and Support passed isolated sidebar,
+route guard and Laravel permission checks on 27 December. Finance has audit
+screen access but no approved event categories. No grants were expanded.
+On 27 December the private KYC and POD download review closed gaps between
+marketplace and document hub URLs. Both require matching storage folders and
+current staff permissions. Staff reads are audited. Local tests cover revocation
+without a new login, cross-account and cross-booking isolation, and original bytes.
+Password recovery now consumes each OTP once and issues a single-use reset
+token. Local release-mode checks covered expiry, throttling, session revocation
+and sandbox isolation. Live delivery and queue workers still need staging
+acceptance. The 27 December production build passed after deferring the Hindi
+dictionary. Initial size fell from 1,002.67 to 654.19 kB at the existing 1 MB
+limit. The 500 kB warning remains. The [production browser check](audit/production-language-smoke.mjs)
+verified language loading, saved preferences and fallback. The [staging runbook](deployment/STAGING_AND_RESTORE_PLAN.md)
+now covers environment checks, private storage, auth/notifications/default
+workers, scheduler monitoring, backups and rollback. Local configuration checks
+were tested on 27 December. The local environment fails staging gates as expected.
+Next, run the checks on approved staging infrastructure and record worker,
+monitoring, restore and rollback evidence. No deployment has been made.
+The [current backlog](PROGRESS_AND_NEXT_STEPS.md#current-status-and-remaining-work)
+tracks release checks and deferred integrations.
 
 ## Earlier phased architecture plan
 

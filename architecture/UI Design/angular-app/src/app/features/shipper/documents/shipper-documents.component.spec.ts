@@ -99,9 +99,9 @@ describe('Private Shipper Documents', () => {
   it('does not issue a download when the API says the original is unavailable', () => {
     const f = create(); (f.componentInstance as any).download('pod', documentUuid, 'missing.pdf', false); expect(api.download).not.toHaveBeenCalled();
   });
-  it('shows Hindi copy and cancels outstanding requests when destroyed', () => {
+  it('shows Hindi copy and cancels outstanding requests when destroyed', async () => {
     const pending = new Subject<typeof documentFixture>(); api.list.and.returnValue(pending); const f = create();
-    TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('दस्तावेज़');
+    await TestBed.inject(LanguageService).setLang('hi'); f.detectChanges(); expect(f.nativeElement.textContent).toContain('दस्तावेज़');
     expect(pending.observed).toBeTrue(); f.destroy(); expect(pending.observed).toBeFalse();
   });
 });

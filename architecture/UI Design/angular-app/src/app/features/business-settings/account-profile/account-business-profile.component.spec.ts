@@ -111,8 +111,8 @@ describe('AccountBusinessProfileComponent', () => {
     expect(api.get).not.toHaveBeenCalled(); expect(element.textContent).toContain('not available for this account type');
     expect(element.textContent).not.toContain('Yadav');
   });
-  it('renders translated Hindi profile labels', () => {
-    TestBed.inject(LanguageService).setLang('hi'); const element: HTMLElement = create().nativeElement;
+  it('renders translated Hindi profile labels', async () => {
+    await TestBed.inject(LanguageService).setLang('hi'); const element: HTMLElement = create().nativeElement;
     expect(element.textContent).toContain('व्यवसाय प्रोफ़ाइल'); expect(element.textContent).toContain('व्यावसायिक संपर्क ईमेल');
   });
 });

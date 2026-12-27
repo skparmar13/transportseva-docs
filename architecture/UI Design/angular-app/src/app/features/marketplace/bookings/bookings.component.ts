@@ -948,7 +948,7 @@ export class BookingsComponent {
 
   protected submitDispute(): void {
     const bookingId = this.disputingBooking();
-    if (!bookingId || !this.disputeReason().trim()) return;
+    if (!bookingId || this.disputeReason().trim().length < 10 || this.disputeReason().length > 2000) return;
     const actionKey = this.workflowActionKey(bookingId, 'submit-dispute');
     if (!this.beginWorkflowAction(actionKey)) return;
     if (API_CONFIG.useBackend) {

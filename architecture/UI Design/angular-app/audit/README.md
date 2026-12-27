@@ -6,9 +6,11 @@ Application behavior and backend permissions are not changed by these tools.
 Run from the Angular workspace:
 
     node audit/screen-source-audit.test.mjs
+    node audit/screen-source-audit.mjs --snapshot
     node audit/screen-source-audit.mjs --emit
 
-The four in-process Node checks avoid the extra subprocess required by node
+The snapshot command writes or replaces the inventory for the assessment review date in this directory.
+The in-process Node checks avoid the extra subprocess required by node
 --test on restricted Windows sessions. No extra package is installed.
 
 The source audit parses Angular routes using the installed TypeScript compiler,

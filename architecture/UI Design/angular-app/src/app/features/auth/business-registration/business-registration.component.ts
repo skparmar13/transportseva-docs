@@ -8,7 +8,6 @@ import { TranslatePipe } from '../../../core/i18n';
 import { LocationPickerComponent } from '../../../shared/components/location-picker/location-picker.component';
 import { GeoLocation } from '../../../core/models/location.model';
 import { API_CONFIG } from '../../../core/api/api-config';
-import { ApiCompanyService } from '../../../core/api/api-company.service';
 
 @Component({
   selector: 'app-business-registration',
@@ -21,7 +20,6 @@ import { ApiCompanyService } from '../../../core/api/api-company.service';
 export class BusinessRegistrationComponent {
   private readonly auth = inject(AuthMockService);
   private readonly router = inject(Router);
-  private readonly apiCompany = inject(ApiCompanyService);
   private readonly signupRole = signal<'shipper' | 'transporter' | 'truck-owner'>(
     (sessionStorage.getItem('transportseva.pending_signup_role') as 'shipper' | 'transporter' | 'truck-owner') || this.auth.pendingRole(),
   );
@@ -48,6 +46,7 @@ export class BusinessRegistrationComponent {
   }
 
   protected submit(form: NgForm): void {
+    if (API_CONFIG.useBackend) return;
     this.validationError.set('');
     if (form.invalid) {
       form.form.markAllAsTouched();
@@ -74,41 +73,9 @@ export class BusinessRegistrationComponent {
         pincode: this.pincode(),
       };
 
-    if (!API_CONFIG.useBackend) {
-      this.auth.completeBusinessRegistration(payload).subscribe(() => {
-        this.submitting.set(false);
-        this.router.navigate(['/auth/profile-setup']);
-      });
-      return;
-    }
-
-    const pending = JSON.parse(sessionStorage.getItem('transportseva.pending_signup') ?? '{}') as {
-      fullName?: string; mobile?: string; email?: string;
-    };
-    const registrationNumber = this.gstNumber().trim() || this.panNumber().trim() || `TS-${Date.now()}`;
-    this.apiCompany.create({
-      registration_number: registrationNumber,
-      name: this.companyName().trim(),
-      gst_number: this.gstNumber().trim() || undefined,
-      pan_number: this.panNumber().trim() || undefined,
-      phone: pending.mobile ? `+91${pending.mobile.replace(/\D/g, '').slice(-10)}` : '',
-      email: pending.email?.trim() ?? '',
-      contact_person_name: pending.fullName?.trim(),
-      address: this.address().trim(),
-      city: this.city().trim(),
-      state: this.state().trim(),
-      postal_code: this.pincode().trim(),
-      country: 'India',
-      status: 'active',
-    }).subscribe({
-      next: () => {
-        this.submitting.set(false);
-        this.router.navigate(['/auth/profile-setup']);
-      },
-      error: () => {
-        this.submitting.set(false);
-        this.validationError.set('businessReg.validation.saveFailed');
-      },
+    this.auth.completeBusinessRegistration(payload).subscribe(() => {
+      this.submitting.set(false);
+      this.router.navigate(['/auth/profile-setup']);
     });
   }
 }

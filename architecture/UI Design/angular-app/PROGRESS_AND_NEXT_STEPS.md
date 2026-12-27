@@ -1,10 +1,177 @@
 # TransportSeva progress and continuation plan
 
-Updated: **22/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated **27/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
-## Latest completed task
+## Current status and remaining work
+
+**Latest change, 27 December 2026.** The [staging and restore runbook](deployment/STAGING_AND_RESTORE_PLAN.md)
+now includes the infrastructure checklist, browser and SSR configuration,
+private storage, three worker queues, scheduler, monitoring, backup and rollback.
+Laravel `staging:check` and the [browser configuration check](deployment/check-staging.mjs)
+rejected the local development configuration as expected. No approved
+staging target was available. No live deployment or restore was performed.
+
+Four Laravel preflight tests (29 assertions), three Node configuration tests
+and 15 SQL restore guard cases passed. Aggregate monitoring queries ran on the
+isolated test database. The read-only local inventory found 164 tables.
+The local scheduler lists load expiry and fleet reminders. Worker health,
+actual delivery, off-host backups and recovery times remain unverified.
+
+**Production build, 27 December 2026.** Production build passed after loading
+the Hindi dictionary on demand. A saved Hindi preference loads the dictionary
+before rendering. If the download fails, English remains available and the
+saved preference is retained. The initial bundle excludes the 349.59 kB Hindi
+chunk, which Hindi users still download.
+
+| Production browser build | Before | After |
+| --- | ---: | ---: |
+| Initial size | 1,002.67 kB | 654.19 kB |
+| Estimated transfer | 194.95 kB | 165.02 kB |
+| Unchanged 1 MB limit | Failed | Passed |
+
+The initial bundle shrank by 348.48 kB (34.8%). The 500 kB warning remains.
+The earlier 999.44 kB measurement predates this comparison. The focused Chrome
+suite passed 202 tests and the source audit passed 26. Reproduce with
+`npm run build -- --configuration production --stats-json` followed by
+`node audit/production-language-smoke.mjs` in the Angular workspace with Chrome.
+The built login page passed English startup, Hindi loading and reuse, preference
+restoration, a blocked dictionary request and recovery after reload.
+
+**Account recovery, 27 December 2026.** Password recovery codes and reset tokens
+are each single-use. A lost verification response requires a new code after
+the cooldown. Codes expire after ten minutes. Reset tokens expire after five
+minutes or at the original code deadline, whichever comes first. Recovery
+responses containing credentials use private, no-store caching. The browser
+clears expired credentials and explains interrupted verification in English
+and Hindi.
+
+Local verification passed 25 Laravel tests (258 assertions), 60 focused
+Chrome tests and 26 screen audit checks. Coverage includes cooldowns, attempt
+limits, shared throttling, revocation of access and refresh tokens, sandbox
+rejection and production-mode queued email with fake delivery. Live SMS,
+SMTP and queue worker acceptance remain pending.
+
+**Private documents, 27 December 2026.** Private KYC and proof-of-delivery (POD)
+downloads now check the account or booking storage folder and return private,
+no-store attachments with content sniffing disabled. The older marketplace
+URLs use the same staff authorization and audit checks as the document hub.
+Staff need current KYC download authority or independent POD review authority
+with a recorded dispute, even when general staff enforcement is disabled.
+
+Authorized participants keep access to their own originals. Structured delivery
+receipts still require a matching acknowledged file hash. Files stored outside
+the expected folder return unavailable and require separate data review.
+No files were migrated. Local tests used synthetic files, transaction-isolated
+Laravel records and simulated Angular responses.
+
+Verification passed 99 focused Chrome tests and an initial 78 Laravel tests
+(782 assertions). After consolidating the file checks, overlapping Laravel
+runs passed 18 tests (184 assertions) and 15 tests (174 assertions).
+
+**Finance and Support, 27 December 2026.** Finance and Support permission checks passed
+locally with staff enforcement enabled. Staff sign-in, workspace redirects and
+the portal logo now use an allowed destination. The Admin guard consults the
+same route policy as the sidebar, including dedicated restrictions that apply
+even with general enforcement off.
+
+| Role | Home under enforcement | Other allowed screens |
+| --- | --- | --- |
+| Finance Manager | Audit Logs | Staff Access, Notifications |
+| Support Agent | Support Tickets (assigned only) | Contact Enquiries, Audit Logs, Staff Access, Notifications |
+
+Finance has no approved audit event categories in the current Laravel filter.
+Its audit list is therefore empty under enforcement. Both roles remain blocked
+from fee reconciliation, unrestricted bookings, staff roles and ticket assignment.
+No permission grants or deployment settings changed.
+
+Verification used transaction-isolated Laravel test users (49 tests, 619 assertions),
+simulated Angular identities (52 backend-mode and 44 demo-mode Chrome tests)
+and 26 source checks.
+This does not verify deployment configuration or a live sign-in across both systems.
+
+**Company isolation, 27 December 2026.** Backend mode now routes Company bookmarks
+through a verified session to the user's own dashboard or required profile.
+Missing and unsupported identities go to login. Laravel has Company records,
+but its UserType enum has no Company identity. The Company shell, menu and
+screens remain available in demo mode only. Multi-user tenancy is deferred.
+
+The [27 December inventory](audit/progress-route-inventory-2026-12-27.json)
+counts 143 screens across 72 components. There are 142 API-connected screens
+and one static page. The 14 excluded Company routes comprised seven shared
+API screens, five prototypes and two mixed screens. This measures route wiring.
+Server authorization and production readiness require separate verification.
+
+Company isolation passed 26 source checks and focused Chrome suites
+(47 backend, 38 demo). Router tests used simulated identity responses and
+isolated destinations. No Laravel permissions or Company records changed.
+
+**Admin, 27 December 2026.** Backend mode hides Company Management
+and System Settings from Admin navigation and search. Both bookmarks redirect
+to guarded Staff Access. Even Super Admin grants cannot enable the demo screens.
+Real company administration and editable platform settings remain separate work.
+
+All 25 source checks and focused Chrome tests passed (40 backend, 37 demo).
+Bookmark tests used real portal guards with simulated identity responses and
+an isolated destination component. No live staff accounts were changed.
+
+The intermediate Admin inventory counted 157 screens across 78 components. Settings was
+already excluded from the count as a placeholder.
+
+**Onboarding, 27 December 2026.** Backend mode resolves workspace selection,
+business registration and profile setup bookmarks through a server session check.
+Personal accounts reach their own profile or, for a ready workspace, dashboard.
+Staff go through the Admin dashboard guard. Missing or unsupported identities
+return to login. The demo registration form no longer submits company records
+to the API. My Loads opens the current portal profile directly.
+
+The intermediate onboarding inventory counted 158 screens across 79 components.
+
+Onboarding verification passed 24 source checks and focused Chrome suites
+(52 backend, 49 demo). Redirect tests used simulated identity responses
+and isolated destination routes. Portal guards were tested separately.
+
+**GPS, 27 December 2026.** Backend mode excludes ten sample GPS
+routes and seven menu links. Admin, Transporter and Truck Owner no longer expose
+device lists or details. These three portals and Shipper no longer expose
+geofences. Direct visits use the portal's Coming Soon page. Tracking loads
+the booking tracker directly without initializing the demo GPS service.
+Hardware integration remains deferred.
+
+The intermediate GPS inventory counted 161 screens across 82 components.
+
+GPS verification passed all 23 source checks and focused Chrome suites
+(35 backend, 32 demo). The router harness checked portal child URLs separately
+from role guards. Booking tracker tests used isolated test data.
+
+**Finance, 26 December 2026.** Backend mode excludes nine sample finance
+routes and their menu items. The six portal ledgers, Admin payments and invoices,
+and Company payments now use the existing Coming Soon fallback on direct visits.
+Shippers, transporters and truck owners have direct freight and token history
+links alongside platform fees. Demo mode retains the prototype routes.
+The [pre-change inventory](#screen-inventory-26-december-2026) remains a baseline.
+The intermediate finance audit counted 171 screens across 85 components.
+
+Verification recorded 27 December. All 22 source checks passed. Focused Chrome
+tests passed in backend mode (34 with `--configuration=backend`) and demo mode
+(31). The router harness exercised portal child URLs separately from the role
+guard tests. No signed-in Laravel sessions or live payments were used.
+
+| Order | Work | Current state |
+| --- | --- | --- |
+| 1 | Screen inventory, legacy finance and GPS access | Backend mode excludes 19 prototype routes. |
+| 2 | Release screen and access review | Onboarding, Admin and Company redirects complete. No active screens classified as mixed or prototype. |
+| 3 | Staff and security acceptance | Finance, Support, private KYC/POD downloads and account recovery checked locally. Repeat with deployed services in staging. |
+| 4 | Performance and production build | Passed at 654.19 kB. The existing 500 kB warning remains. |
+| 5 | Staging and operations | Local readiness checks complete. Deployment blocked pending approved target, service credentials, staff mappings and recovery owners. Next, validate the staging environment and rehearse restore and rollback. |
+| Separate scope | Financial accounting, tax invoices and live integrations | Journal posting remains open. Tax invoices require approval. SMS/email, live payment execution and GPS are deferred. |
+
+See [local acceptance evidence](#start-the-next-context-here) and the
+[staging plan](deployment/STAGING_AND_RESTORE_PLAN.md). Update this summary
+and the handoff together after each verified milestone.
+
+## Earlier safety reporting milestone
 
 **Marketplace Phase 6.2 (22/12/2026).** Report concern is available on
 other participants' visible loads, applications received on owned loads,
@@ -399,9 +566,11 @@ full commercial marketplace lifecycle.
    with a simulated public feed on a fresh local build.
    All 13 public routes passed local Chrome smoke tests for direct entry,
    visible headings and navigation after fixes to policy table hydration and
-   blog links without an article ID. **Next** Run production acceptance checks.
+   blog links without an article ID. Local production-build results appear below.
 
-## Earlier release checklist (reference order)
+## Historical release checklist (17 December 2026)
+
+Later Phase 7 and Phase 10 entries above supersede the Admin and CMS rows.
 
 | Order | Work | Current state | Completion requirement |
 | --- | --- | --- | --- |
@@ -425,9 +594,37 @@ Those features have dated reports in the development plan. A dedicated Driver
 dashboard would be an additional feature decision; the current real Trips
 landing route is intentional.
 
-## Current source inventory
+## Screen inventory (26 December 2026)
 
-The fresh source audit contains **162 routed screen entries**: **113 classified
+The [route snapshot](audit/progress-route-inventory-2026-12-26.json) covers backend-enabled
+source selections. The 82.8% API connection rate measures route wiring only.
+Shared components count once per route. Six wildcards and the Admin settings
+placeholder are excluded. The planned Transporter customers link has no concrete route.
+
+| Portal | Routes | API | Mixed | Prototype | Deferred prototype | Static |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Public | 13 | 12 | 0 | 0 | 0 | 1 |
+| Auth | 9 | 6 | 2 | 1 | 0 | 0 |
+| Admin | 39 | 32 | 0 | 1 | 6 | 0 |
+| Shipper | 27 | 25 | 0 | 0 | 2 | 0 |
+| Transporter | 35 | 31 | 0 | 0 | 4 | 0 |
+| Truck owner | 31 | 27 | 0 | 0 | 4 | 0 |
+| Driver | 10 | 9 | 0 | 0 | 1 | 0 |
+| Company | 16 | 7 | 2 | 5 | 2 | 0 |
+| Total | 180 | 149 | 4 | 7 | 19 | 1 |
+
+- Verify direct URL access and sample data exposure for deferred financials,
+  payments, invoices, devices and geofences. A planned menu label alone cannot enforce access.
+- Review workspace selection, Admin companies and Company dashboard, trip list,
+  trip detail, reports and documents. These seven routes select prototypes.
+  The seven API-connected Company routes share screens and still need workspace authorization checks.
+- Check mixed data sources in business registration, profile setup, Company staff and
+  Company profile. A mock service import can represent a fallback. Verify runtime behavior.
+- Public pricing is static content.
+
+## Historical source inventory (16 December 2026)
+
+The 16 December audit recorded **162 routed screen entries**: **113 classified
 as API-connected** and **49 in other categories**. The other categories include
 19 deferred prototypes, restricted prototypes, browser-local/static content and
 compatibility/mixed screens. Counts include shared components and Company routes;
@@ -482,7 +679,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 > BACKEND_DEVELOPMENT_PLAN.md. The production artifact passed local build
 > and all 13 public-route checks with SSR enabled. Composer validation,
 > production platform requirements and 15 restore SQL guard fixtures passed.
-> Initial browser bundle measured 999.44 kB against a 1 MB error limit.
+> Initial browser bundle measured 654.19 kB after optimization against a 1 MB error limit.
 > Authenticated booking navigation passed in Chrome against the production
 > artifact for the shipper, truck owner and both transporter roles. The test
 > used existing synthetic accounts in the shared local database and allowed
@@ -508,8 +705,33 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 > POD approval passed in 3.9 minutes. Both portals showed Delivered. The test
 > database recorded 10 received coils, delivered_clean, approved POD and a
 > completed booking. All 47 Laravel delivery and consignment tests passed
-> with 339 assertions. Next, verify final freight reconciliation and outstanding
-> balances. Staging acceptance and restore rehearsal remain open.
+> with 339 assertions. Final freight reconciliation passed in Chrome using
+> synthetic gross freight and a reviewed test bank fixture. A ₹7,000 recipient
+> confirmation left ₹12,000 outstanding. The second confirmation cleared the
+> balance on both portals. Reports reserved amounts until confirmed. Laravel
+> passed 88 payment, adjudication and correction tests with 1,097 assertions.
+> On 26 December 2026 the isolated Chrome journey passed in 14.8 minutes.
+> Both portals showed their own unissued fee statement and paid booking token
+> after freight reconciliation. Laravel separately verified two fee collections,
+> zero remaining fees, unchanged paid tokens and rejected completed-booking
+> refunds. The focused suite passed 74 tests with 508 assertions.
+> Cancellation and dispute decisions passed two Laravel tests (63 assertions).
+> Authenticated checks covered pre-trip cancellation, in-transit continuation,
+> repeat requests, authorization and blocked refunds. Two Chrome tests using
+> simulated responses verified the paid status alongside Refund and Retain.
+> On 26 December the isolated Chrome cancellation journey passed in 2.9 minutes.
+> The shipper requested cancellation, the carrier saw the pending reason and the
+> QA reviewer recorded cancellation, refund for the shipper, retain for the
+> carrier and fee waiver. Both portals showed Cancelled and both tokens stayed
+> paid without a refund ID. The browser used the test database's Admin role
+> with default testing policy settings. Laravel tests cover enforced permissions.
+> The in-transit dispute UI passed in Chrome with an isolated active booking.
+> The shipper submitted a dispute, the carrier saw the reason, and the reviewer
+> chose Continue. Both portals reopened the original trip with matching return
+> links. Both tokens remained paid. The first navigation check exceeded 12s,
+> then passed with the trip suite's 60s timeout. Pre-trip cancellation also passed.
+> Next, validate the approved staging host, origins, isolated database and persistent volume. Run the staging checks, verify supervised workers and alerts, then rehearse a full restore and rollback. Keep secrets in the deployment secret store.
+> Staging acceptance and restore rehearsal remain open.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

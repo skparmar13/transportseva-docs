@@ -1,0 +1,3463 @@
+{
+  "classificationTotals": {
+    "api_connected": 142,
+    "static_content": 1
+  },
+  "reviewDate": "27/12/2026",
+  "mode": "Backend-enabled local application; source wiring assessment, not production sign-off",
+  "backendEnabled": true,
+  "screenRoutes": 143,
+  "uniqueComponents": 72,
+  "inactiveImplementations": [
+    "src/app/features/auth/business-registration/business-registration.component.ts",
+    "src/app/features/auth/workspace-selection/workspace-selection.component.ts",
+    "src/app/features/auth/profile-setup/profile-setup.component.ts",
+    "src/app/features/dashboard/dashboard.component.ts",
+    "src/app/features/admin/company-management/company-management.component.ts",
+    "src/app/features/admin/user-management/user-management.component.ts",
+    "src/app/features/gps/device-inventory/device-inventory.component.ts",
+    "src/app/features/gps/device-details/device-details.component.ts",
+    "src/app/features/gps/live-tracking/live-tracking.component.ts",
+    "src/app/features/gps/geofence-management/geofence-management.component.ts",
+    "src/app/features/wallet/wallet.component.ts",
+    "src/app/features/payments/payments.component.ts",
+    "src/app/features/reports/reports.component.ts",
+    "src/app/features/business-settings/business-settings.component.ts",
+    "src/app/shared/layouts/admin-shell/shell.component.ts",
+    "src/app/features/company/dashboard/company-dashboard.component.ts",
+    "src/app/features/marketplace/bookings/bookings.component.ts",
+    "src/app/features/fleet/vehicle-list/vehicle-list.component.ts",
+    "src/app/features/drivers/driver-list/driver-list.component.ts",
+    "src/app/features/drivers/driver-details/driver-details.component.ts",
+    "src/app/features/fleet/vehicle-details/vehicle-details.component.ts",
+    "src/app/features/trips/trip-list/trip-list.component.ts",
+    "src/app/features/trips/trip-details/trip-details.component.ts",
+    "src/app/features/documents/documents.component.ts",
+    "src/app/features/notifications/notifications.component.ts",
+    "src/app/features/support/support.component.ts"
+  ],
+  "counts": {
+    "public": {
+      "total": 13,
+      "api_connected": 12,
+      "static_content": 1
+    },
+    "auth": {
+      "total": 6,
+      "api_connected": 6
+    },
+    "admin": {
+      "total": 32,
+      "api_connected": 32
+    },
+    "shipper": {
+      "total": 25,
+      "api_connected": 25
+    },
+    "transporter": {
+      "total": 31,
+      "api_connected": 31
+    },
+    "truck-owner": {
+      "total": 27,
+      "api_connected": 27
+    },
+    "driver": {
+      "total": 9,
+      "api_connected": 9
+    }
+  },
+  "records": [
+    {
+      "route": "/",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/home/home.component.ts",
+      "sourceSha256": "1cfd7e6295d419ae2f6d1436514aaf5c2c4f475a3d1e854b2ad30576955e211c",
+      "services": [
+        "PublicCmsService",
+        "MarketplaceMockService",
+        "ApiMarketplaceService",
+        "ApiReviewService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Public loads, moderated reviews and published stories use API services in backend mode.",
+      "anchor": "ApiReviewService",
+      "sourceLine": 35,
+      "evidenceLine": 14,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/about",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/about/about.component.ts",
+      "sourceSha256": "c3f9d4d58f9ae01bc587a03c72889d43ef8e80b849df5b737b2390bc3750b887",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 36,
+      "evidenceLine": 6,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/pricing",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/pricing/pricing.component.ts",
+      "sourceSha256": "7bd117baa6041953bfe0d32557b5f13972191ebe71b2d14227d0ed36aaaf197c",
+      "services": [],
+      "status": "static_content",
+      "priority": "P2",
+      "note": "Static pricing explanation for separate booking fees.",
+      "anchor": "Marketplace Fees",
+      "sourceLine": 37,
+      "evidenceLine": 20,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/contact",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/contact/contact.component.ts",
+      "sourceSha256": "9a2775189ead75ef0c4a175099629eba58f70eead91091a88b956e89d2eed703",
+      "services": [
+        "PublicCmsService",
+        "ApiContactInquiryService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Contact enquiries persist through a bounded anonymous API with validation, honeypot, rate limits and idempotent receipts. Success requires confirmed storage; failures retain drafts. Sample phone/address/map removed. No email delivery claim. See CONTACT_INQUIRIES_2026-10-31.md.",
+      "anchor": "ApiContactInquiryService",
+      "sourceLine": 38,
+      "evidenceLine": 6,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/blog",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/blog/blog.component.ts",
+      "sourceSha256": "a9124faace0620acd5a665a9d93fb91766e55ffd8361cd800f55c5400048d0a0",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 39,
+      "evidenceLine": 6,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/blog-post",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/blog-post/blog-post.component.ts",
+      "sourceSha256": "98aedbb050bcb65211f7999f98a05d399254568df5321e88bd55d348af85dd5e",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 40,
+      "evidenceLine": 8,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/careers",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/careers/careers.component.ts",
+      "sourceSha256": "cfd8f8ab2783a7e86a300d15f89317c615488bf9fde8fb49b60e0d72d3178076",
+      "services": [
+        "ApiCareersService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published openings from the careers API.",
+      "anchor": "ApiCareersService",
+      "sourceLine": 41,
+      "evidenceLine": 7,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/help-center",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/help-center/help-center.component.ts",
+      "sourceSha256": "a85e388f65bb0da2b4c75a5d19b4dc256265c19fa61cb805073b87369a4682ec",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 42,
+      "evidenceLine": 7,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/privacy-policy",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/privacy-policy/privacy-policy.component.ts",
+      "sourceSha256": "350987c3fcdf20307e69f190c23c83dcc601e03d78c27f0816d20a6b5b37801d",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 43,
+      "evidenceLine": 6,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/terms-conditions",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/terms-conditions/terms-conditions.component.ts",
+      "sourceSha256": "b494101e639196205417c37cb4296eea6baa0fb6caea71f8b32f55038eaafc15",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 44,
+      "evidenceLine": 6,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/refund-policy",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/refund-policy/refund-policy.component.ts",
+      "sourceSha256": "fffafdd02542ba6df940854c149659d6bc3316ef7d45cb7703382814df703988",
+      "services": [
+        "PublicCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages.",
+      "anchor": "PublicCmsService",
+      "sourceLine": 45,
+      "evidenceLine": 6,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/newsletter/confirm",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/newsletter/newsletter-action.component.ts",
+      "sourceSha256": "91f32a21615bd01561766e17323ae977957d30e0a5a63721cebd4b1273691488",
+      "services": [
+        "ApiNewsletterService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "17/11 public newsletter requests persist explicit pending consent with encrypted email, idempotent receipts and throttling. Confirmation/unsubscribe require private capabilities in POST bodies and explicit clicks; old confirmation links cannot restore withdrawn consent. Footer is deferred and has truthful delivery/sandbox/error states. 18/11 subscriber administration is a separately authorized, read-only consent queue. See NEWSLETTER_CONSENT_2026-11-17.md and NEWSLETTER_ADMIN_2026-11-18.md.",
+      "anchor": "ApiNewsletterService",
+      "sourceLine": 46,
+      "evidenceLine": 8,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/newsletter/unsubscribe",
+      "role": "public",
+      "kind": "screen",
+      "component": "src/app/features/public/newsletter/newsletter-action.component.ts",
+      "sourceSha256": "91f32a21615bd01561766e17323ae977957d30e0a5a63721cebd4b1273691488",
+      "services": [
+        "ApiNewsletterService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "17/11 public newsletter requests persist explicit pending consent with encrypted email, idempotent receipts and throttling. Confirmation/unsubscribe require private capabilities in POST bodies and explicit clicks; old confirmation links cannot restore withdrawn consent. Footer is deferred and has truthful delivery/sandbox/error states. 18/11 subscriber administration is a separately authorized, read-only consent queue. See NEWSLETTER_CONSENT_2026-11-17.md and NEWSLETTER_ADMIN_2026-11-18.md.",
+      "anchor": "ApiNewsletterService",
+      "sourceLine": 47,
+      "evidenceLine": 8,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/auth/login",
+      "role": "auth",
+      "kind": "screen",
+      "component": "src/app/features/auth/login/login.component.ts",
+      "sourceSha256": "5f57e53237eba043f836da95917e1ac8ea5245a7f8bed8f5dfd12f7533abad25",
+      "services": [
+        "AuthMockService",
+        "SessionService",
+        "ApiAuthService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Backend authentication/recovery branch present and previously verified. Real OTP/email delivery remains deferred; developer sandbox is not delivery evidence.",
+      "anchor": "ApiAuthService",
+      "sourceLine": 54,
+      "evidenceLine": 10,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/auth/staff/login",
+      "role": "auth",
+      "kind": "screen",
+      "component": "src/app/features/auth/staff-login/staff-login.component.ts",
+      "sourceSha256": "899f53bd98a88669f5de77bd90aa15e291edb6089d0eb587cd447d29ffdb3699",
+      "services": [
+        "AuthMockService",
+        "SessionService",
+        "ApiAuthService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Backend authentication/recovery branch present and previously verified. Real OTP/email delivery remains deferred; developer sandbox is not delivery evidence.",
+      "anchor": "ApiAuthService",
+      "sourceLine": 55,
+      "evidenceLine": 10,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/auth/driver-signup",
+      "role": "auth",
+      "kind": "screen",
+      "component": "src/app/features/auth/signup/signup.component.ts",
+      "sourceSha256": "9072a98d0b8e5428a503f1999cb31f256b4b4b9bfe4591d78a48986b8254a114",
+      "services": [
+        "AuthMockService",
+        "ApiAuthService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Backend authentication/recovery branch present and previously verified. Real OTP/email delivery remains deferred; developer sandbox is not delivery evidence.",
+      "anchor": "ApiAuthService",
+      "sourceLine": 56,
+      "evidenceLine": 13,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/auth/signup",
+      "role": "auth",
+      "kind": "screen",
+      "component": "src/app/features/auth/signup/signup.component.ts",
+      "sourceSha256": "9072a98d0b8e5428a503f1999cb31f256b4b4b9bfe4591d78a48986b8254a114",
+      "services": [
+        "AuthMockService",
+        "ApiAuthService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Backend authentication/recovery branch present and previously verified. Real OTP/email delivery remains deferred; developer sandbox is not delivery evidence.",
+      "anchor": "ApiAuthService",
+      "sourceLine": 57,
+      "evidenceLine": 13,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/auth/otp-verification",
+      "role": "auth",
+      "kind": "screen",
+      "component": "src/app/features/auth/otp-verification/otp-verification.component.ts",
+      "sourceSha256": "c2206a265298f740544c1f0741144e00160f27c4d0be84e34b85d1bc8bde7e16",
+      "services": [
+        "AuthMockService",
+        "ApiAuthService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "15/11 backend OTP verification requires valid signup context; missing/unsupported paths show signup/recovery links and never call prototype verification. Request locking, refresh-persistent phone-scoped resend cooldown, Retry-After, bounded/cancelled reads, action feedback, paste/keyboard support and EN/HI copy are implemented. Verified codes remain verified after navigation failure, with Continue to profile rather than a repeated verification request. Browser OTP responses are explicitly controlled; real server retry/expiry/replacement/role behavior is covered transactionally. See SIGNUP_OTP_FLOW_2026-11-15.md.",
+      "anchor": "validFlow",
+      "sourceLine": 58,
+      "evidenceLine": 43,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/auth/forgot-password",
+      "role": "auth",
+      "kind": "screen",
+      "component": "src/app/features/auth/forgot-password/forgot-password.component.ts",
+      "sourceSha256": "3b5075614901d370fcd5b3295c0e67ce6bfcb65759cf331a2d76737add655ff5",
+      "services": [
+        "ApiAuthService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Backend authentication/recovery branch present and previously verified. Real OTP/email delivery remains deferred; developer sandbox is not delivery evidence.",
+      "anchor": "ApiAuthService",
+      "sourceLine": 59,
+      "evidenceLine": 10,
+      "access": "Public/context-dependent"
+    },
+    {
+      "route": "/admin/access",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/staff-access/staff-access.component.ts",
+      "sourceSha256": "a91ddf7b6f419a5205b29e751d5fc42a1d664bbcba3f1f2e2d37cece0a4bde59",
+      "services": [
+        "ApiAdminAccessService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real read-only access/role/activity APIs. Staff/role editing deliberately disabled; role-specific route ceiling applies. /admin/users redirects under local strict mode.",
+      "anchor": "ApiAdminAccessService",
+      "sourceLine": 77,
+      "evidenceLine": 5,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/safety-reports",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/safety/safety-reports.component.ts",
+      "sourceSha256": "831a3ce09223f41d95ac652acc2416714f747631322c3d7797acdb70539f5ee8",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant safety reports and staff review.",
+      "anchor": "ApiClientService",
+      "sourceLine": 21,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/contact-inquiries",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/contact-inquiries/contact-inquiries.component.ts",
+      "sourceSha256": "79364094b75ca413a9cd521a0716bb59dd292e06f08961ba0da3f51a5b95844a",
+      "services": [
+        "ApiContactInquiryService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Private Contact Enquiries queue for explicitly granted Super Admin/Support roles only, distinct from legacy Support Tickets. Real pagination/filter/detail, versioned follow-up history, safe audit, linked bells and action feedback. Real email delivery remains deferred. See CONTACT_INQUIRIES_2026-10-31.md.",
+      "anchor": "ApiContactInquiryService",
+      "sourceLine": 79,
+      "evidenceLine": 7,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/dashboard",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/dashboard/admin-dashboard.component.ts",
+      "sourceSha256": "b543f961816bda906cf619cefecb0773d8089ab462def60fbe45ad1a5e262d6e",
+      "services": [
+        "ApiAdminDashboardService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "19/11 real global operational totals and bounded recent admin activity require an explicit active Super Admin dashboard grant. Each domain additionally requires its current capability; omitted sections never become zero counts. No participant booking visibility is widened. Refresh/loading/timeout/error/denial, EN/HI, safe exact audit links and authorized queue routes replace the backend prototype. Local activation is separately backed up and audited. See ADMIN_DASHBOARD_2026-11-19.md.",
+      "anchor": "ApiAdminDashboardService",
+      "sourceLine": 81,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/cargo-award-reversals",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/cargo-claims/cargo-award-reversal-queue.component.ts",
+      "sourceSha256": "943903dcf45ec60ab8728220d40a4e9c659c9dd251d43c8aca2f63e4b863c002",
+      "services": [
+        "ApiCargoAwardReversalService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "14/12 private two-admin cargo award reversal queue; pending/resolved paging/search and exact booking/claim/request navigation verified. Offset and unpaid compensation effects preserve originals and block dependent records. See CARGO_AWARD_REVERSALS_RUN_2026-12-14.json.",
+      "anchor": "ApiCargoAwardReversalService",
+      "sourceLine": 84,
+      "evidenceLine": 1,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/extra-receipt-reviews",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/extra-charges/extra-receipt-review.component.ts",
+      "sourceSha256": "ee64e398863734c96be59178b1ebf37ee21e53bc53d52268b97e977a54d17c5b",
+      "services": [
+        "ApiExtraReceiptReviewService",
+        "ApiExtraChargeService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "06/12 party proof and independent full/partial/no receipt findings preserve approved extra charges and original disputes. Effective balance reconciliation and capped linked corrections retain transfer identities, bank-version checks and booking holds. See EXTRA_RECEIPT_REVIEW_RUN_2026-12-06.json.",
+      "anchor": "ApiExtraReceiptReviewService",
+      "sourceLine": 85,
+      "evidenceLine": 3,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/compensation",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/compensation/compensation.component.ts",
+      "sourceSha256": "1c8d5edec760792883dfd62b812e4c73e2fc5f9b2cf7ca567d3f313890aa0709",
+      "services": [
+        "ApiCompensationSettlementService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "09/12 separate compensation settlements now retain immutable original findings, two-admin corrections, encrypted before-state snapshots and private evidence. Effective amounts and capped linked reports remain separate from freight, fees and tokens. Later reports/links block approval; pending queue and exact report bells passed. See COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiCompensationSettlementService",
+      "sourceLine": 86,
+      "evidenceLine": 3,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/fee-billing",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/platform-fees/platform-fees.component.ts",
+      "sourceSha256": "339ee6a3fc1e3e23412603125ca940e038e6049530e40096c548169e61f0e364",
+      "services": [
+        "ApiPlatformFeeService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "07/12 party-scoped non-tax fee statements and evidence reconciliation now require retained requests plus a different authorised admin for exact credit/collection reversals. Direct one-admin reversals are blocked. Later fee entries block approval; pending reversals appear in the review filter and bells target the exact request. Original records retained; tax invoices disabled. See PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json.",
+      "anchor": "ApiPlatformFeeService",
+      "sourceLine": 87,
+      "evidenceLine": 7,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/receipt-reviews",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/recipient-payments/receipt-review-queue.component.ts",
+      "sourceSha256": "be62df12269ce8d386eb1897285bd0b6fd1428da6e08ff8417ae90cc2ef9ac9c",
+      "services": [
+        "ApiReceiptAdjudicationService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "09/12 direct-freight findings now retain requests, original findings, private proof and independent second-admin decisions. Approved deltas update milestone capacity and advance dispatch checks; later reports, links, departure and settlement dependencies block changes. Pending correction queue and exact receipt bells verified. See FREIGHT_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiReceiptAdjudicationService",
+      "sourceLine": 88,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/bank-reviews",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/recipient-payments/recipient-bank-review.component.ts",
+      "sourceSha256": "882b5a320b5c799549d20a2082c2dd395370400bd9f87cc441ee6c94225a45bf",
+      "services": [
+        "ApiRecipientPaymentService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "21/11 encrypted versioned bank submissions; explicit manual admin review before party-only bank instructions; gross direct freight reports require recipient confirmation, with separate platform fees and reserved disputed amounts. No automatic transfer or independent bank-verification claim.",
+      "anchor": "ApiRecipientPaymentService",
+      "sourceLine": 89,
+      "evidenceLine": 5,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/users",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/staff-access/staff-access.component.ts",
+      "sourceSha256": "a91ddf7b6f419a5205b29e751d5fc42a1d664bbcba3f1f2e2d37cece0a4bde59",
+      "services": [
+        "ApiAdminAccessService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real read-only access/role/activity APIs. Staff/role editing deliberately disabled; role-specific route ceiling applies. /admin/users redirects under local strict mode.",
+      "anchor": "ApiAdminAccessService",
+      "sourceLine": 97,
+      "evidenceLine": 5,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/roles",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/roles-permissions/roles-permissions.component.ts",
+      "sourceSha256": "c3175c77341a5822dde249ac50a0ed0fb637b34e57f9a4a0a481b19e80ac1b57",
+      "services": [
+        "ApiAdminAccessService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real read-only access/role/activity APIs. Staff/role editing deliberately disabled; role-specific route ceiling applies. /admin/users redirects under local strict mode.",
+      "anchor": "ApiAdminAccessService",
+      "sourceLine": 100,
+      "evidenceLine": 4,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/customers",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/customer-management/customer-management.component.ts",
+      "sourceSha256": "ccef0c41de4f406da6707188aade5f895bb7408e2ab5fd4b316a21c8a15ffb7e",
+      "services": [
+        "ApiClientService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Permission-scoped admin directory or management API.",
+      "anchor": "ApiClientService",
+      "sourceLine": 101,
+      "evidenceLine": 5,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/transporters",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/transporter-management/transporter-management.component.ts",
+      "sourceSha256": "c0ee7b680a4e08762d65702561d56dad4fd02ac01275f92d10318f7908f22bd2",
+      "services": [],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Shared customer directory with transporter-only API selection.",
+      "anchor": "TRANSPORTER_DIRECTORY",
+      "sourceLine": 104,
+      "evidenceLine": 2,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/drivers",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/driver-management/driver-management.component.ts",
+      "sourceSha256": "3e0061b308364a40e97e17049f72ac1bce8f3b358697a33fc5967ddbfbd9c54e",
+      "services": [
+        "ApiClientService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Permission-scoped admin directory or management API.",
+      "anchor": "ApiClientService",
+      "sourceLine": 107,
+      "evidenceLine": 5,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/vehicles",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/fleet/vehicle-list/vehicle-list.component.ts",
+      "sourceSha256": "abe529acf5f7bfca95368598b3983190527ec7507b5f90d86919e1dbf963ceff",
+      "services": [
+        "FleetMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Owned vehicle list/add use API. 31/10 repair: View opens the ownership-scoped vehicle detail API. 14/11 acceptance repair: initial reads now show animated loading, bounded requests and retryable errors without a false empty fleet; successful empty results remain distinct. See TRUCK_OWNER_ACCEPTANCE_2026-11-14.md. Detail capabilities remain limited to registered fields and allocation.",
+      "anchor": "viewVehicle",
+      "sourceLine": 110,
+      "evidenceLine": 163,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/bookings",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/bookings/bookings.component.ts",
+      "sourceSha256": "d867dffbd1a007fc118e0b1adce1e1c21ff8ff87a2d12de3a2e2f4ef022ecbe0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "PaymentMockService",
+        "FleetMockService",
+        "DriverMockService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 111,
+      "evidenceLine": 14,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/reviews",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/review-management/review-management.component.ts",
+      "sourceSha256": "f5a657849471860316e2ab241b750bf55ba473c93c3776c15432cb4fff005868",
+      "services": [
+        "ApiReviewService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Actual submission/moderation APIs and database statuses. Homepage publication fallback was removed in the 31/10 repair. 03/11 Shipper acceptance verified pending-only submission, locked/reloaded state and exclusion from public reviews. Failed reads now show Retry rather than a new writable form. Admin publication was not re-executed. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiReviewService",
+      "sourceLine": 112,
+      "evidenceLine": 3,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/kyc",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/kyc-management/kyc-management.component.ts",
+      "sourceSha256": "711a26de699fdc3d8fb697572998d1346415856a3d450b2bc0020f602e30213b",
+      "services": [
+        "ApiMarketplaceService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real private-document KYC APIs and moderation. The original 31/10 source audit was read-only. 03/11 acceptance verified a clearly labelled pending QA upload and original-byte private download; pre-existing approved records and moderation decisions were preserved. Failed reads no longer expose a new submission form. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 113,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/tracking",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/gps/live-tracking/booking-tracking.component.ts",
+      "sourceSha256": "dd6d9cc5188d721e6f8dcc34e684905a8aca2a84c300da196b5553511b109b69",
+      "services": [
+        "ApiBookingTrackingService",
+        "SessionService",
+        "MapProviderService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "26/11 booking-scoped location API and 10-second polling replace the backend empty placeholder. Both participants see assigned-vehicle positions, exact-coordinate map, bounded history, simulation banner and stale/ended/error states. Local/testing-only simulated AIS-140 ingress is off by default and cannot run in production; actual hardware authentication, device-to-vehicle binding and ingestion remain unverified. Prototype device inventory and geofences are separate.",
+      "anchor": "BookingTrackingComponent",
+      "sourceLine": 118,
+      "evidenceLine": 13,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/trips",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 124,
+      "evidenceLine": 7,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/routes",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/route-management/route-management.component.ts",
+      "sourceSha256": "22c17119c3b111a2f25ce81e1875d01b08debe18dae9149025dcc192aef91b90",
+      "services": [
+        "ApiClientService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Permission-scoped admin directory or management API.",
+      "anchor": "ApiClientService",
+      "sourceLine": 125,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/trips/:id",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-details.component.ts",
+      "sourceSha256": "4996ecb821959d7529a4cd6e1cc74a38a39eecd9d33ee8ce242ba763474bd771",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 128,
+      "evidenceLine": 7,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/reports",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/reports/admin-reports.component.ts",
+      "sourceSha256": "3260fb484a38f312dfa0c28e0c0ac289dc6f7917255e02d988c77a876989269d",
+      "services": [
+        "ApiAdminReportService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "19/11 real aggregate Admin Reports requires dedicated Super Admin report and current marketplace view grants. Independent IST creation cohorts for loads/applications/bookings, current statuses, full-period summary, bounded grouped paging and complete matching safe CSV replace samples without broadening participant-record access. Applied filters govern refresh/paging/export; loading, timeout/cancellation, retry, denial and EN/HI states are implemented. See ADMIN_REPORTS_2026-11-19.md.",
+      "anchor": "ApiAdminReportService",
+      "sourceLine": 134,
+      "evidenceLine": 8,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/audit",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/audit-logs/audit-logs.component.ts",
+      "sourceSha256": "e48396ee77f5b07bea12662f85af59f45a26f060d336218071b09f5a645d7131",
+      "services": [
+        "ApiAdminAccessService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real read-only access/role/activity APIs. Staff/role editing deliberately disabled; role-specific route ceiling applies. /admin/users redirects under local strict mode.",
+      "anchor": "ApiAdminAccessService",
+      "sourceLine": 137,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/cms",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/cms-management/cms-management.component.ts",
+      "sourceSha256": "de78254bdc0bcef0af1824521c15b5a9ad9129f6b31689b493819454ee8babd4",
+      "services": [
+        "ApiCmsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Versioned CMS publishing via Laravel.",
+      "anchor": "ApiCmsService",
+      "sourceLine": 138,
+      "evidenceLine": 1,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/careers",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/careers-management/careers-management.component.ts",
+      "sourceSha256": "9ad988dd29617a2e8946794533bde756c7e66713ee1105b7cdb4d16222ec98be",
+      "services": [
+        "ApiCareersService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Versioned careers publishing via Laravel.",
+      "anchor": "ApiCareersService",
+      "sourceLine": 139,
+      "evidenceLine": 4,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/newsletter",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/newsletter-management/newsletter-management.component.ts",
+      "sourceSha256": "1c1e89f7e3ec4a15a51a43ef7a5657acf06eb38ab9f3b65b78c3742717555aff",
+      "services": [
+        "ApiNewsletterAdminService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "18/11 real, read-only consent queue requires an active explicit newsletter.subscribers.view grant on a mapped Super Admin, independently of global enforcement. Global totals, exact encrypted-email digest lookup, server paging, private bounded request history, deep links, EN/HI and loading/error/denial/cancellation states replace browser-local samples and consent toggles. Local grant preparation is additive and audited; other deployments require separate grant review. See NEWSLETTER_ADMIN_2026-11-18.md.",
+      "anchor": "ApiNewsletterAdminService",
+      "sourceLine": 140,
+      "evidenceLine": 8,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/api",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/api-management/api-management.component.ts",
+      "sourceSha256": "9232045482dfeb322061bae2628e03cb872afa11c5d9a74438bc9fdc57439ae1",
+      "services": [
+        "ApiClientService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Permission-scoped admin directory or management API.",
+      "anchor": "ApiClientService",
+      "sourceLine": 141,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/documents",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/admin/documents/admin-documents.component.ts",
+      "sourceSha256": "753915b16aa27ec4ca59b0cd510b22437d045796e51209cf875b1d0d0fa3ffc3",
+      "services": [
+        "ApiAdminDocumentService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Real permission-scoped business KYC and recorded-dispute POD metadata, filters/paging and audited private original downloads. Exact KYC profile review and trip/booking links; no PAN/GST or storage paths in the hub, no duplicate review/upload controls. 15/12 local acceptance passed: 92 backend/834 frontend cases, three visible browser scenarios and 20 source checks; exact KYC/booking/trip links and private byte-matching downloads. See ADMIN_DOCUMENTS_RUN_2026-12-15.json.",
+      "anchor": "ApiAdminDocumentService",
+      "sourceLine": 144,
+      "evidenceLine": 7,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/notifications",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/notifications/notifications.component.ts",
+      "sourceSha256": "881df2755fffd38c6a468cd846ad9ffc6fa8db819b03f83d36ac16a0fb02339c",
+      "services": [
+        "CommunicationMockService",
+        "NotificationNavigationService",
+        "ApiNotificationsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Despite the legacy service name, bell/notifications use real account-specific APIs. 03/11 repairs added server-wide unread totals, independent full-page pagination, saved read acknowledgements and visible errors/retry. Shipper acceptance verified exact-item bell navigation, single read persistence and secondary-QA mark-all/reload. Prototype notices are disabled in backend mode. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "CommunicationMockService",
+      "sourceLine": 145,
+      "evidenceLine": 6,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/support",
+      "role": "admin",
+      "kind": "screen",
+      "component": "src/app/features/support/support.component.ts",
+      "sourceSha256": "80f38381777848bcdca9df9baa6c609798831632e733cd8af0e04d1da45c3fcf",
+      "services": [
+        "ApiSupportTicketService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Account-owned support tickets persist through JWT APIs: owner-only users, explicit Super Admin assignment and current-assignment-only Support access. Replies, status/reopening and immutable history use versions/idempotency; bells open the exact ticket. No sample tickets, calls or email delivery. Legacy company Support module remains disabled and separate; Company tenancy is not implemented. See SUPPORT_TICKETS_2026-11-01.md for scoped test evidence.",
+      "anchor": "ApiSupportTicketService",
+      "sourceLine": 146,
+      "evidenceLine": 9,
+      "access": "Current server staff role allowlist; blocked routes are not implemented features"
+    },
+    {
+      "route": "/admin/**",
+      "role": "admin",
+      "kind": "wildcard",
+      "sourceLine": 147
+    },
+    {
+      "route": "/shipper/dashboard",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/shipper/dashboard/shipper-dashboard.component.ts",
+      "sourceSha256": "72b570d17501ed6283758079ae1f9a5307cf3d2b6f780b63c719b75415dc84a1",
+      "services": [
+        "ApiDashboardService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "31/10 dashboard repair: self-only API totals and owned recent rows, loading/error/retry/refresh and genuine zero states. No sample records/trends/earnings/GPS locations in either backend or backend-off mode. Counts cover all owned records, with recent previews capped at six; canonical load poster and booking owner/provider scope is enforced server-side. Other role dashboards remain prototypes. See MARKETPLACE_DASHBOARDS_2026-10-31.md.",
+      "anchor": "ApiDashboardService",
+      "sourceLine": 157,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/post-load",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/post-load/post-load.component.ts",
+      "sourceSha256": "e699ca40add89f0aca3e77302eff01db15910f7ba64cf76e61279a8d87a54e08",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 158,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/my-loads/:id/edit",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/post-load/post-load.component.ts",
+      "sourceSha256": "e699ca40add89f0aca3e77302eff01db15910f7ba64cf76e61279a8d87a54e08",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 159,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/my-loads/:copyId/copy",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/post-load/post-load.component.ts",
+      "sourceSha256": "e699ca40add89f0aca3e77302eff01db15910f7ba64cf76e61279a8d87a54e08",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 160,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/my-loads",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/my-loads/my-loads.component.ts",
+      "sourceSha256": "61b857d1ef16bee8b5f26a375995fca6631c1d8c3e2c9c00fe705e66f84426c0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 161,
+      "evidenceLine": 11,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/available-vehicles",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/available-vehicles/available-vehicles.component.ts",
+      "sourceSha256": "cd57e6ede28d9debe8fd5bc0080adf7f8a27d46b833383afad4be22d57c0b31d",
+      "services": [
+        "ApiClientService",
+        "ApiMarketplaceService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Marketplace vehicle availability and invitations.",
+      "anchor": "ApiClientService",
+      "sourceLine": 162,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/load-board/:id",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/load-details/load-details.component.ts",
+      "sourceSha256": "0e6c04fd3ccfef026777c948a6a0aa1033707104e4b8bb88f390c01ebfa996fa",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService",
+        "FleetMockService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 163,
+      "evidenceLine": 16,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/applications",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/applications/applications.component.ts",
+      "sourceSha256": "62ef47e5c44eea1e47c0d6806fd5df11da05fd9aedf5a57dd803d69df5876be0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 164,
+      "evidenceLine": 12,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/bookings",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/bookings/bookings.component.ts",
+      "sourceSha256": "d867dffbd1a007fc118e0b1adce1e1c21ff8ff87a2d12de3a2e2f4ef022ecbe0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "PaymentMockService",
+        "FleetMockService",
+        "DriverMockService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 165,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/reviews",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/reviews/my-review/my-review.component.ts",
+      "sourceSha256": "35c521e897734cbc2267e96050d0a03bc7393421d57438061df83c3c0bbfcf44",
+      "services": [
+        "ApiReviewService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Actual submission/moderation APIs and database statuses. Homepage publication fallback was removed in the 31/10 repair. 03/11 Shipper acceptance verified pending-only submission, locked/reloaded state and exclusion from public reviews. Failed reads now show Retry rather than a new writable form. Admin publication was not re-executed. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiReviewService",
+      "sourceLine": 166,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/kyc",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/kyc/my-kyc/my-kyc.component.ts",
+      "sourceSha256": "c50de078c141e35968f1e972e1ccdf8de1547e3fae43de42ba8b73bd743ac4c1",
+      "services": [
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real private-document KYC APIs and moderation. The original 31/10 source audit was read-only. 03/11 acceptance verified a clearly labelled pending QA upload and original-byte private download; pre-existing approved records and moderation decisions were preserved. Failed reads no longer expose a new submission form. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 167,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/tracking",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/gps/live-tracking/booking-tracking.component.ts",
+      "sourceSha256": "dd6d9cc5188d721e6f8dcc34e684905a8aca2a84c300da196b5553511b109b69",
+      "services": [
+        "ApiBookingTrackingService",
+        "SessionService",
+        "MapProviderService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "26/11 booking-scoped location API and 10-second polling replace the backend empty placeholder. Both participants see assigned-vehicle positions, exact-coordinate map, bounded history, simulation banner and stale/ended/error states. Local/testing-only simulated AIS-140 ingress is off by default and cannot run in production; actual hardware authentication, device-to-vehicle binding and ingestion remain unverified. Prototype device inventory and geofences are separate.",
+      "anchor": "BookingTrackingComponent",
+      "sourceLine": 168,
+      "evidenceLine": 13,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/trips",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 174,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/trips/:id",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-details.component.ts",
+      "sourceSha256": "4996ecb821959d7529a4cd6e1cc74a38a39eecd9d33ee8ce242ba763474bd771",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 175,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/extra-receipt-reviews",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/extra-charges/extra-receipt-review.component.ts",
+      "sourceSha256": "ee64e398863734c96be59178b1ebf37ee21e53bc53d52268b97e977a54d17c5b",
+      "services": [
+        "ApiExtraReceiptReviewService",
+        "ApiExtraChargeService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "06/12 party proof and independent full/partial/no receipt findings preserve approved extra charges and original disputes. Effective balance reconciliation and capped linked corrections retain transfer identities, bank-version checks and booking holds. See EXTRA_RECEIPT_REVIEW_RUN_2026-12-06.json.",
+      "anchor": "ApiExtraReceiptReviewService",
+      "sourceLine": 179,
+      "evidenceLine": 3,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/compensation",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/compensation/compensation.component.ts",
+      "sourceSha256": "1c8d5edec760792883dfd62b812e4c73e2fc5f9b2cf7ca567d3f313890aa0709",
+      "services": [
+        "ApiCompensationSettlementService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "09/12 separate compensation settlements now retain immutable original findings, two-admin corrections, encrypted before-state snapshots and private evidence. Effective amounts and capped linked reports remain separate from freight, fees and tokens. Later reports/links block approval; pending queue and exact report bells passed. See COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiCompensationSettlementService",
+      "sourceLine": 180,
+      "evidenceLine": 3,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/safety-reports",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/safety/safety-reports.component.ts",
+      "sourceSha256": "831a3ce09223f41d95ac652acc2416714f747631322c3d7797acdb70539f5ee8",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant safety reports and staff review.",
+      "anchor": "ApiClientService",
+      "sourceLine": 21,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/payments/freight",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/payments/freight-ledger.component.ts",
+      "sourceSha256": "41fa8cf8d633931d9c79dd5f37d942059a7682e638c6fa07604e06bc15d71720",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant freight balances or booking token history.",
+      "anchor": "ApiClientService",
+      "sourceLine": 26,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/payments/tokens",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/payments/token-history.component.ts",
+      "sourceSha256": "8901c6c377d531c05efe03ef229e7f623c6c9b2afa1962fa3d31febbb63215e6",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant freight balances or booking token history.",
+      "anchor": "ApiClientService",
+      "sourceLine": 27,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/payments",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/platform-fees/platform-fees.component.ts",
+      "sourceSha256": "339ee6a3fc1e3e23412603125ca940e038e6049530e40096c548169e61f0e364",
+      "services": [
+        "ApiPlatformFeeService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "07/12 party-scoped non-tax fee statements and evidence reconciliation now require retained requests plus a different authorised admin for exact credit/collection reversals. Direct one-admin reversals are blocked. Later fee entries block approval; pending reversals appear in the review filter and bells target the exact request. Original records retained; tax invoices disabled. See PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json.",
+      "anchor": "ApiPlatformFeeService",
+      "sourceLine": 182,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/reports",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/shipper/reports/shipper-reports.component.ts",
+      "sourceSha256": "45f16743c0e871e51103b8136e1d038377134ef0586ef65708456f84918a838b",
+      "services": [
+        "ApiShipperReportService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "02/11 shipper operational Reports use canonical posted loads, live applications and owned bookings. IST creation-date cohorts, current-state rollups, literal table search/paging, real full-match bounded CSV with formula neutralization, safe links/zero/errors/action feedback. No payment/GPS/revenue/on-time/duration figures. Truck Owner has a separate private operational report; Admin, Transporter and Company legacy reports remain prototypes. See SHIPPER_REPORTS_2026-11-02.md and TRUCK_OWNER_REPORTS_2026-11-04.md.",
+      "anchor": "ApiShipperReportService",
+      "sourceLine": 183,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/documents",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/shipper/documents/shipper-documents.component.ts",
+      "sourceSha256": "3504c2b2a1034942ca0b3fdc5fef663d18de7184c70c87993e369772cb161489",
+      "services": [
+        "ApiShipperDocumentService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared private Documents view: Shipper reads owner PODs; Truck Owner reads provider PODs; Transporter reads canonical owner/provider-party PODs through its own endpoint. KYC is always self-only. Private original downloads, bounded filters/paging, preserved review statuses when files are missing, loading/error/Retry and role-correct booking/trip/KYC links. Damaged relations and unsafe storage paths cannot disclose another record. Existing upload/review workflows remain authoritative. See TRANSPORTER_DOCUMENTS_2026-11-14.md, TRUCK_OWNER_DOCUMENTS_2026-11-04.md and SHIPPER_DOCUMENTS_2026-11-01.md.",
+      "anchor": "ApiShipperDocumentService",
+      "sourceLine": 184,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/notifications",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/notifications/notifications.component.ts",
+      "sourceSha256": "881df2755fffd38c6a468cd846ad9ffc6fa8db819b03f83d36ac16a0fb02339c",
+      "services": [
+        "CommunicationMockService",
+        "NotificationNavigationService",
+        "ApiNotificationsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Despite the legacy service name, bell/notifications use real account-specific APIs. 03/11 repairs added server-wide unread totals, independent full-page pagination, saved read acknowledgements and visible errors/retry. Shipper acceptance verified exact-item bell navigation, single read persistence and secondary-QA mark-all/reload. Prototype notices are disabled in backend mode. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "CommunicationMockService",
+      "sourceLine": 185,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/support",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/support/support.component.ts",
+      "sourceSha256": "80f38381777848bcdca9df9baa6c609798831632e733cd8af0e04d1da45c3fcf",
+      "services": [
+        "ApiSupportTicketService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Account-owned support tickets persist through JWT APIs: owner-only users, explicit Super Admin assignment and current-assignment-only Support access. Replies, status/reopening and immutable history use versions/idempotency; bells open the exact ticket. No sample tickets, calls or email delivery. Legacy company Support module remains disabled and separate; Company tenancy is not implemented. See SUPPORT_TICKETS_2026-11-01.md for scoped test evidence.",
+      "anchor": "ApiSupportTicketService",
+      "sourceLine": 186,
+      "evidenceLine": 9,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/profile",
+      "role": "shipper",
+      "kind": "screen",
+      "component": "src/app/features/business-settings/personal-profile/account-profile-page.component.ts",
+      "sourceSha256": "73d83855beabbd1bbfb9fad62676e07bb7f31b1535aacf6dc1ca4a6e8b31193c",
+      "services": [
+        "ApiAccountProfileService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Mandatory owning-portal Profile page persists required identity, optional designation/address/city/pincode and email/SMS preferences. Server-backed profile plus login-email verification gate applies to existing and new self-service accounts. Explicit loading/errors, stale-version conflicts, busy buttons and retry-safe email verification; real delivery remains unverified/deferred. Company tenancy/staff/billing and platform staff onboarding remain separate. See ACCOUNT_ONBOARDING_2026-10-31.md.",
+      "anchor": "ApiAccountProfileService",
+      "sourceLine": 187,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/shipper/**",
+      "role": "shipper",
+      "kind": "wildcard",
+      "sourceLine": 188
+    },
+    {
+      "route": "/transporter/dashboard",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/transporter/dashboard/transporter-dashboard.component.ts",
+      "sourceSha256": "ae03f6e8306c1260f4d57bad256b1750c9bb8e9af075ef6e00667244f1b0d3db",
+      "services": [
+        "ApiDashboardService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "14/11 real provider-scoped fleet/application totals, capped recent registered vehicles, allocation status, date formatting, refresh/loading/error/retry/zero states and EN/HI labels. Dashboard links use Transporter fleet, sent-applications and requests routes. Sent applications are distinct from applications received on posted loads. See TRANSPORTER_DASHBOARD_2026-11-14.md.",
+      "anchor": "ApiDashboardService",
+      "sourceLine": 198,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/load-board",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/load-board/load-board.component.ts",
+      "sourceSha256": "25820ccfc280b604e07f8e91bbd6396b61da29055b0d1eceee90092bd08883a0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 199,
+      "evidenceLine": 12,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/available-vehicles",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/available-vehicles/available-vehicles.component.ts",
+      "sourceSha256": "cd57e6ede28d9debe8fd5bc0080adf7f8a27d46b833383afad4be22d57c0b31d",
+      "services": [
+        "ApiClientService",
+        "ApiMarketplaceService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Marketplace vehicle availability and invitations.",
+      "anchor": "ApiClientService",
+      "sourceLine": 200,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/load-board/:id",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/load-details/load-details.component.ts",
+      "sourceSha256": "0e6c04fd3ccfef026777c948a6a0aa1033707104e4b8bb88f390c01ebfa996fa",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService",
+        "FleetMockService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 201,
+      "evidenceLine": 16,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/post-load",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/post-load/post-load.component.ts",
+      "sourceSha256": "e699ca40add89f0aca3e77302eff01db15910f7ba64cf76e61279a8d87a54e08",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 202,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/my-loads/:id/edit",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/post-load/post-load.component.ts",
+      "sourceSha256": "e699ca40add89f0aca3e77302eff01db15910f7ba64cf76e61279a8d87a54e08",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 203,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/my-loads/:copyId/copy",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/post-load/post-load.component.ts",
+      "sourceSha256": "e699ca40add89f0aca3e77302eff01db15910f7ba64cf76e61279a8d87a54e08",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 204,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/my-loads",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/my-loads/my-loads.component.ts",
+      "sourceSha256": "61b857d1ef16bee8b5f26a375995fca6631c1d8c3e2c9c00fe705e66f84426c0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 205,
+      "evidenceLine": 11,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/applications",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/applications/applications.component.ts",
+      "sourceSha256": "62ef47e5c44eea1e47c0d6806fd5df11da05fd9aedf5a57dd803d69df5876be0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 206,
+      "evidenceLine": 12,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/sent-applications",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/applications/applications.component.ts",
+      "sourceSha256": "62ef47e5c44eea1e47c0d6806fd5df11da05fd9aedf5a57dd803d69df5876be0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 207,
+      "evidenceLine": 12,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/requests",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/bookings/bookings.component.ts",
+      "sourceSha256": "d867dffbd1a007fc118e0b1adce1e1c21ff8ff87a2d12de3a2e2f4ef022ecbe0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "PaymentMockService",
+        "FleetMockService",
+        "DriverMockService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 208,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/fleet-readiness",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/fleet/readiness/fleet-readiness.component.ts",
+      "sourceSha256": "bd21a5fc055913c1f74a9f13ad6be507a4e0875d7ae6ce8200800b22084f9dbd",
+      "services": [
+        "ApiFleetComplianceService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Fleet document readiness and expiry.",
+      "anchor": "ApiFleetComplianceService",
+      "sourceLine": 209,
+      "evidenceLine": 4,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/fleet",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/fleet/vehicle-list/vehicle-list.component.ts",
+      "sourceSha256": "abe529acf5f7bfca95368598b3983190527ec7507b5f90d86919e1dbf963ceff",
+      "services": [
+        "FleetMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Owned vehicle list/add use API. 31/10 repair: View opens the ownership-scoped vehicle detail API. 14/11 acceptance repair: initial reads now show animated loading, bounded requests and retryable errors without a false empty fleet; successful empty results remain distinct. See TRUCK_OWNER_ACCEPTANCE_2026-11-14.md. Detail capabilities remain limited to registered fields and allocation.",
+      "anchor": "viewVehicle",
+      "sourceLine": 210,
+      "evidenceLine": 163,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/fleet/drivers",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/drivers/driver-list/driver-list.component.ts",
+      "sourceSha256": "4801340611c73dc3c4cb00af21f9d5ee61811c34832774947ef7bbbc603a94a0",
+      "services": [
+        "DriverMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real owned directory/add API; detail button is intentionally hidden in backend mode. This is not complete driver profile/document editing.",
+      "anchor": "listMarketplaceDrivers",
+      "sourceLine": 211,
+      "evidenceLine": 50,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/fleet/drivers/:id",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/drivers/driver-details/driver-details.component.ts",
+      "sourceSha256": "679aa09035939d25034f5e5fdba59ab2ae27e74a023809b3978a8cde05cc75dc",
+      "services": [
+        "DriverMockService",
+        "FleetMockService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "14/11 backend mode delegates to the registered-driver view using the employer-scoped marketplace driver directory. Real UUID profile, persisted license/contact/experience/address and active allocation, safe missing/forbidden/error/retry and stale-request cancellation. Directory View is enabled. Assignment is managed through existing Bookings; unsupported sample documents/ratings/timeline are absent. Company access remains denied by the existing provider API. See REGISTERED_DRIVER_DETAILS_2026-11-14.md.",
+      "anchor": "RegisteredDriverDetailsComponent",
+      "sourceLine": 212,
+      "evidenceLine": 13,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/fleet/:id",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/fleet/vehicle-details/vehicle-details.component.ts",
+      "sourceSha256": "bb8fb408391110f957cb8ab287a94df22697f527cc28b21540d95d46fb41f921",
+      "services": [
+        "FleetMockService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "31/10 repair: backend mode delegates to registered-vehicle-details.component.ts for persisted owned overview/allocation, loading/error/retry and safe 403/404. No sample related records or browser-only save actions appear in backend mode. Documents/maintenance/fuel/device integration remains deferred, not implemented by this read-only overview repair. Prototype tabs remain only in backend-off mode.",
+      "anchor": "RegisteredVehicleDetailsComponent",
+      "sourceLine": 213,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/tracking",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/gps/live-tracking/booking-tracking.component.ts",
+      "sourceSha256": "dd6d9cc5188d721e6f8dcc34e684905a8aca2a84c300da196b5553511b109b69",
+      "services": [
+        "ApiBookingTrackingService",
+        "SessionService",
+        "MapProviderService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "26/11 booking-scoped location API and 10-second polling replace the backend empty placeholder. Both participants see assigned-vehicle positions, exact-coordinate map, bounded history, simulation banner and stale/ended/error states. Local/testing-only simulated AIS-140 ingress is off by default and cannot run in production; actual hardware authentication, device-to-vehicle binding and ingestion remain unverified. Prototype device inventory and geofences are separate.",
+      "anchor": "BookingTrackingComponent",
+      "sourceLine": 218,
+      "evidenceLine": 13,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/trips",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 224,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/trips/:id",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-details.component.ts",
+      "sourceSha256": "4996ecb821959d7529a4cd6e1cc74a38a39eecd9d33ee8ce242ba763474bd771",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 225,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/extra-receipt-reviews",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/extra-charges/extra-receipt-review.component.ts",
+      "sourceSha256": "ee64e398863734c96be59178b1ebf37ee21e53bc53d52268b97e977a54d17c5b",
+      "services": [
+        "ApiExtraReceiptReviewService",
+        "ApiExtraChargeService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "06/12 party proof and independent full/partial/no receipt findings preserve approved extra charges and original disputes. Effective balance reconciliation and capped linked corrections retain transfer identities, bank-version checks and booking holds. See EXTRA_RECEIPT_REVIEW_RUN_2026-12-06.json.",
+      "anchor": "ApiExtraReceiptReviewService",
+      "sourceLine": 229,
+      "evidenceLine": 3,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/compensation",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/compensation/compensation.component.ts",
+      "sourceSha256": "1c8d5edec760792883dfd62b812e4c73e2fc5f9b2cf7ca567d3f313890aa0709",
+      "services": [
+        "ApiCompensationSettlementService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "09/12 separate compensation settlements now retain immutable original findings, two-admin corrections, encrypted before-state snapshots and private evidence. Effective amounts and capped linked reports remain separate from freight, fees and tokens. Later reports/links block approval; pending queue and exact report bells passed. See COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiCompensationSettlementService",
+      "sourceLine": 230,
+      "evidenceLine": 3,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/safety-reports",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/safety/safety-reports.component.ts",
+      "sourceSha256": "831a3ce09223f41d95ac652acc2416714f747631322c3d7797acdb70539f5ee8",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant safety reports and staff review.",
+      "anchor": "ApiClientService",
+      "sourceLine": 21,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/payments/freight",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/payments/freight-ledger.component.ts",
+      "sourceSha256": "41fa8cf8d633931d9c79dd5f37d942059a7682e638c6fa07604e06bc15d71720",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant freight balances or booking token history.",
+      "anchor": "ApiClientService",
+      "sourceLine": 26,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/payments/tokens",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/payments/token-history.component.ts",
+      "sourceSha256": "8901c6c377d531c05efe03ef229e7f623c6c9b2afa1962fa3d31febbb63215e6",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant freight balances or booking token history.",
+      "anchor": "ApiClientService",
+      "sourceLine": 27,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/payments",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/platform-fees/platform-fees.component.ts",
+      "sourceSha256": "339ee6a3fc1e3e23412603125ca940e038e6049530e40096c548169e61f0e364",
+      "services": [
+        "ApiPlatformFeeService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "07/12 party-scoped non-tax fee statements and evidence reconciliation now require retained requests plus a different authorised admin for exact credit/collection reversals. Direct one-admin reversals are blocked. Later fee entries block approval; pending reversals appear in the review filter and bells target the exact request. Original records retained; tax invoices disabled. See PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json.",
+      "anchor": "ApiPlatformFeeService",
+      "sourceLine": 232,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/reports",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/transporter/reports/transporter-reports.component.ts",
+      "sourceSha256": "3f393e54df15d63b4aeb95a134fd756c23851533c4adf80101e016d77dc58b1c",
+      "services": [
+        "ApiTransporterReportService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "15/11 real posted-load/received-count, sent-application and owner/provider booking reports. Separate strict scope adapters preserve existing Shipper/Truck Owner authorization. Independent IST creation cohorts, current states, literal search/paging, canonical linked bookings and full matching bounded CSV with formula neutralization. Transporter load/requests/trip links and applied-filter action feedback. See TRANSPORTER_REPORTS_2026-11-15.md.",
+      "anchor": "ApiTransporterReportService",
+      "sourceLine": 233,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/documents",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/shipper/documents/shipper-documents.component.ts",
+      "sourceSha256": "3504c2b2a1034942ca0b3fdc5fef663d18de7184c70c87993e369772cb161489",
+      "services": [
+        "ApiShipperDocumentService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared private Documents view: Shipper reads owner PODs; Truck Owner reads provider PODs; Transporter reads canonical owner/provider-party PODs through its own endpoint. KYC is always self-only. Private original downloads, bounded filters/paging, preserved review statuses when files are missing, loading/error/Retry and role-correct booking/trip/KYC links. Damaged relations and unsafe storage paths cannot disclose another record. Existing upload/review workflows remain authoritative. See TRANSPORTER_DOCUMENTS_2026-11-14.md, TRUCK_OWNER_DOCUMENTS_2026-11-04.md and SHIPPER_DOCUMENTS_2026-11-01.md.",
+      "anchor": "ApiShipperDocumentService",
+      "sourceLine": 234,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/kyc",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/kyc/my-kyc/my-kyc.component.ts",
+      "sourceSha256": "c50de078c141e35968f1e972e1ccdf8de1547e3fae43de42ba8b73bd743ac4c1",
+      "services": [
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real private-document KYC APIs and moderation. The original 31/10 source audit was read-only. 03/11 acceptance verified a clearly labelled pending QA upload and original-byte private download; pre-existing approved records and moderation decisions were preserved. Failed reads no longer expose a new submission form. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 235,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/notifications",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/notifications/notifications.component.ts",
+      "sourceSha256": "881df2755fffd38c6a468cd846ad9ffc6fa8db819b03f83d36ac16a0fb02339c",
+      "services": [
+        "CommunicationMockService",
+        "NotificationNavigationService",
+        "ApiNotificationsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Despite the legacy service name, bell/notifications use real account-specific APIs. 03/11 repairs added server-wide unread totals, independent full-page pagination, saved read acknowledgements and visible errors/retry. Shipper acceptance verified exact-item bell navigation, single read persistence and secondary-QA mark-all/reload. Prototype notices are disabled in backend mode. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "CommunicationMockService",
+      "sourceLine": 236,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/support",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/support/support.component.ts",
+      "sourceSha256": "80f38381777848bcdca9df9baa6c609798831632e733cd8af0e04d1da45c3fcf",
+      "services": [
+        "ApiSupportTicketService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Account-owned support tickets persist through JWT APIs: owner-only users, explicit Super Admin assignment and current-assignment-only Support access. Replies, status/reopening and immutable history use versions/idempotency; bells open the exact ticket. No sample tickets, calls or email delivery. Legacy company Support module remains disabled and separate; Company tenancy is not implemented. See SUPPORT_TICKETS_2026-11-01.md for scoped test evidence.",
+      "anchor": "ApiSupportTicketService",
+      "sourceLine": 237,
+      "evidenceLine": 9,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/profile",
+      "role": "transporter",
+      "kind": "screen",
+      "component": "src/app/features/business-settings/personal-profile/account-profile-page.component.ts",
+      "sourceSha256": "73d83855beabbd1bbfb9fad62676e07bb7f31b1535aacf6dc1ca4a6e8b31193c",
+      "services": [
+        "ApiAccountProfileService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Mandatory owning-portal Profile page persists required identity, optional designation/address/city/pincode and email/SMS preferences. Server-backed profile plus login-email verification gate applies to existing and new self-service accounts. Explicit loading/errors, stale-version conflicts, busy buttons and retry-safe email verification; real delivery remains unverified/deferred. Company tenancy/staff/billing and platform staff onboarding remain separate. See ACCOUNT_ONBOARDING_2026-10-31.md.",
+      "anchor": "ApiAccountProfileService",
+      "sourceLine": 238,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/transporter/**",
+      "role": "transporter",
+      "kind": "wildcard",
+      "sourceLine": 239
+    },
+    {
+      "route": "/truck-owner/dashboard",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/truck-owner/dashboard/truck-owner-dashboard.component.ts",
+      "sourceSha256": "295498b9811f4c03980d7f9922a664c0575b5575aff044a084395b0bb7a6636b",
+      "services": [
+        "ApiDashboardService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "31/10 dashboard repair: self-only API totals and owned recent rows, loading/error/retry/refresh and genuine zero states. No sample records/trends/earnings/GPS locations in either backend or backend-off mode. Counts cover all owned records, with recent previews capped at six; canonical load poster and booking owner/provider scope is enforced server-side. Other role dashboards remain prototypes. See MARKETPLACE_DASHBOARDS_2026-10-31.md.",
+      "anchor": "ApiDashboardService",
+      "sourceLine": 249,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/load-board",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/load-board/load-board.component.ts",
+      "sourceSha256": "25820ccfc280b604e07f8e91bbd6396b61da29055b0d1eceee90092bd08883a0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 250,
+      "evidenceLine": 12,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/available-vehicles",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/available-vehicles/available-vehicles.component.ts",
+      "sourceSha256": "cd57e6ede28d9debe8fd5bc0080adf7f8a27d46b833383afad4be22d57c0b31d",
+      "services": [
+        "ApiClientService",
+        "ApiMarketplaceService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Marketplace vehicle availability and invitations.",
+      "anchor": "ApiClientService",
+      "sourceLine": 251,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/load-board/:id",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/load-details/load-details.component.ts",
+      "sourceSha256": "0e6c04fd3ccfef026777c948a6a0aa1033707104e4b8bb88f390c01ebfa996fa",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService",
+        "FleetMockService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 252,
+      "evidenceLine": 16,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/applications",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/applications/applications.component.ts",
+      "sourceSha256": "62ef47e5c44eea1e47c0d6806fd5df11da05fd9aedf5a57dd803d69df5876be0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 253,
+      "evidenceLine": 12,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/bookings",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/bookings/bookings.component.ts",
+      "sourceSha256": "d867dffbd1a007fc118e0b1adce1e1c21ff8ff87a2d12de3a2e2f4ef022ecbe0",
+      "services": [
+        "MarketplaceMockService",
+        "SessionService",
+        "PaymentMockService",
+        "FleetMockService",
+        "DriverMockService",
+        "ApiMarketplaceService",
+        "CashfreeCheckoutService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "API-backed marketplace branch. The original 31/10 audit was read-only. 03/11 Shipper acceptance added real My Loads/Applications Received pagination and honest retriable failures, and verified a labelled new load, registered-fleet application, negotiation, awaiting-token booking and concurrent chat/bell navigation. 15/11 added server paging to Truck Owner/Transporter sent applications and Transporter received applications, removing the 100-row/load fanout. Payment/GPS and staff mutation coverage are separate. See SHIPPER_ACCEPTANCE_2026-11-03.md and APPLICATION_PAGINATION_2026-11-15.md. 09/12 Admin Bookings respects the existing recorded-dispute/evidence boundary, avoids six forbidden operational-panel requests and retains financial receipt reviews. Verified with and without a formal dispute in COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 254,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/reviews",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/reviews/my-review/my-review.component.ts",
+      "sourceSha256": "35c521e897734cbc2267e96050d0a03bc7393421d57438061df83c3c0bbfcf44",
+      "services": [
+        "ApiReviewService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Actual submission/moderation APIs and database statuses. Homepage publication fallback was removed in the 31/10 repair. 03/11 Shipper acceptance verified pending-only submission, locked/reloaded state and exclusion from public reviews. Failed reads now show Retry rather than a new writable form. Admin publication was not re-executed. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiReviewService",
+      "sourceLine": 255,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/kyc",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/kyc/my-kyc/my-kyc.component.ts",
+      "sourceSha256": "c50de078c141e35968f1e972e1ccdf8de1547e3fae43de42ba8b73bd743ac4c1",
+      "services": [
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real private-document KYC APIs and moderation. The original 31/10 source audit was read-only. 03/11 acceptance verified a clearly labelled pending QA upload and original-byte private download; pre-existing approved records and moderation decisions were preserved. Failed reads no longer expose a new submission form. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "ApiMarketplaceService",
+      "sourceLine": 256,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/fleet-readiness",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/fleet/readiness/fleet-readiness.component.ts",
+      "sourceSha256": "bd21a5fc055913c1f74a9f13ad6be507a4e0875d7ae6ce8200800b22084f9dbd",
+      "services": [
+        "ApiFleetComplianceService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Fleet document readiness and expiry.",
+      "anchor": "ApiFleetComplianceService",
+      "sourceLine": 257,
+      "evidenceLine": 4,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/vehicles",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/fleet/vehicle-list/vehicle-list.component.ts",
+      "sourceSha256": "abe529acf5f7bfca95368598b3983190527ec7507b5f90d86919e1dbf963ceff",
+      "services": [
+        "FleetMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Owned vehicle list/add use API. 31/10 repair: View opens the ownership-scoped vehicle detail API. 14/11 acceptance repair: initial reads now show animated loading, bounded requests and retryable errors without a false empty fleet; successful empty results remain distinct. See TRUCK_OWNER_ACCEPTANCE_2026-11-14.md. Detail capabilities remain limited to registered fields and allocation.",
+      "anchor": "viewVehicle",
+      "sourceLine": 258,
+      "evidenceLine": 163,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/vehicles/:id",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/fleet/vehicle-details/vehicle-details.component.ts",
+      "sourceSha256": "bb8fb408391110f957cb8ab287a94df22697f527cc28b21540d95d46fb41f921",
+      "services": [
+        "FleetMockService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "31/10 repair: backend mode delegates to registered-vehicle-details.component.ts for persisted owned overview/allocation, loading/error/retry and safe 403/404. No sample related records or browser-only save actions appear in backend mode. Documents/maintenance/fuel/device integration remains deferred, not implemented by this read-only overview repair. Prototype tabs remain only in backend-off mode.",
+      "anchor": "RegisteredVehicleDetailsComponent",
+      "sourceLine": 259,
+      "evidenceLine": 14,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/drivers",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/drivers/driver-list/driver-list.component.ts",
+      "sourceSha256": "4801340611c73dc3c4cb00af21f9d5ee61811c34832774947ef7bbbc603a94a0",
+      "services": [
+        "DriverMockService",
+        "SessionService",
+        "ApiMarketplaceService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Real owned directory/add API; detail button is intentionally hidden in backend mode. This is not complete driver profile/document editing.",
+      "anchor": "listMarketplaceDrivers",
+      "sourceLine": 260,
+      "evidenceLine": 50,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/drivers/:id",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/drivers/driver-details/driver-details.component.ts",
+      "sourceSha256": "679aa09035939d25034f5e5fdba59ab2ae27e74a023809b3978a8cde05cc75dc",
+      "services": [
+        "DriverMockService",
+        "FleetMockService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "14/11 backend mode delegates to the registered-driver view using the employer-scoped marketplace driver directory. Real UUID profile, persisted license/contact/experience/address and active allocation, safe missing/forbidden/error/retry and stale-request cancellation. Directory View is enabled. Assignment is managed through existing Bookings; unsupported sample documents/ratings/timeline are absent. Company access remains denied by the existing provider API. See REGISTERED_DRIVER_DETAILS_2026-11-14.md.",
+      "anchor": "RegisteredDriverDetailsComponent",
+      "sourceLine": 261,
+      "evidenceLine": 13,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/tracking",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/gps/live-tracking/booking-tracking.component.ts",
+      "sourceSha256": "dd6d9cc5188d721e6f8dcc34e684905a8aca2a84c300da196b5553511b109b69",
+      "services": [
+        "ApiBookingTrackingService",
+        "SessionService",
+        "MapProviderService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "26/11 booking-scoped location API and 10-second polling replace the backend empty placeholder. Both participants see assigned-vehicle positions, exact-coordinate map, bounded history, simulation banner and stale/ended/error states. Local/testing-only simulated AIS-140 ingress is off by default and cannot run in production; actual hardware authentication, device-to-vehicle binding and ingestion remain unverified. Prototype device inventory and geofences are separate.",
+      "anchor": "BookingTrackingComponent",
+      "sourceLine": 266,
+      "evidenceLine": 13,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/trips",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 272,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/trips/:id",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-details.component.ts",
+      "sourceSha256": "4996ecb821959d7529a4cd6e1cc74a38a39eecd9d33ee8ce242ba763474bd771",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 273,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/extra-receipt-reviews",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/extra-charges/extra-receipt-review.component.ts",
+      "sourceSha256": "ee64e398863734c96be59178b1ebf37ee21e53bc53d52268b97e977a54d17c5b",
+      "services": [
+        "ApiExtraReceiptReviewService",
+        "ApiExtraChargeService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "06/12 party proof and independent full/partial/no receipt findings preserve approved extra charges and original disputes. Effective balance reconciliation and capped linked corrections retain transfer identities, bank-version checks and booking holds. See EXTRA_RECEIPT_REVIEW_RUN_2026-12-06.json.",
+      "anchor": "ApiExtraReceiptReviewService",
+      "sourceLine": 277,
+      "evidenceLine": 3,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/compensation",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/compensation/compensation.component.ts",
+      "sourceSha256": "1c8d5edec760792883dfd62b812e4c73e2fc5f9b2cf7ca567d3f313890aa0709",
+      "services": [
+        "ApiCompensationSettlementService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "09/12 separate compensation settlements now retain immutable original findings, two-admin corrections, encrypted before-state snapshots and private evidence. Effective amounts and capped linked reports remain separate from freight, fees and tokens. Later reports/links block approval; pending queue and exact report bells passed. See COMPENSATION_FINDING_CORRECTIONS_RUN_2026-12-09.json.",
+      "anchor": "ApiCompensationSettlementService",
+      "sourceLine": 278,
+      "evidenceLine": 3,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/safety-reports",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/marketplace/safety/safety-reports.component.ts",
+      "sourceSha256": "831a3ce09223f41d95ac652acc2416714f747631322c3d7797acdb70539f5ee8",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant safety reports and staff review.",
+      "anchor": "ApiClientService",
+      "sourceLine": 21,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/payments/freight",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/payments/freight-ledger.component.ts",
+      "sourceSha256": "41fa8cf8d633931d9c79dd5f37d942059a7682e638c6fa07604e06bc15d71720",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant freight balances or booking token history.",
+      "anchor": "ApiClientService",
+      "sourceLine": 26,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/payments/tokens",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/payments/token-history.component.ts",
+      "sourceSha256": "8901c6c377d531c05efe03ef229e7f623c6c9b2afa1962fa3d31febbb63215e6",
+      "services": [
+        "ApiClientService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Participant freight balances or booking token history.",
+      "anchor": "ApiClientService",
+      "sourceLine": 27,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/payments",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/platform-fees/platform-fees.component.ts",
+      "sourceSha256": "339ee6a3fc1e3e23412603125ca940e038e6049530e40096c548169e61f0e364",
+      "services": [
+        "ApiPlatformFeeService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "07/12 party-scoped non-tax fee statements and evidence reconciliation now require retained requests plus a different authorised admin for exact credit/collection reversals. Direct one-admin reversals are blocked. Later fee entries block approval; pending reversals appear in the review filter and bells target the exact request. Original records retained; tax invoices disabled. See PLATFORM_FEE_REVERSALS_RUN_2026-12-07.json.",
+      "anchor": "ApiPlatformFeeService",
+      "sourceLine": 280,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/reports",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/truck-owner/reports/truck-owner-reports.component.ts",
+      "sourceSha256": "874288330ad6a7f010c0c4856be6028657e4c1746a86a56b343bad770ecd48bc",
+      "services": [
+        "ApiTruckOwnerReportService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "04/11 provider-only reports over own sent applications and canonical provider bookings, with independent IST creation cohorts, current statuses, actual assignments/POD states, literal search/paging and full matching bounded private CSV exports. Linked conversion requires matching application/load/provider/shipper and a non-cancelled booking. Shared date/CSV safeguards preserve Shipper behavior; valid booking load metadata is repaired. See TRUCK_OWNER_REPORTS_2026-11-04.md.",
+      "anchor": "ApiTruckOwnerReportService",
+      "sourceLine": 281,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/documents",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/shipper/documents/shipper-documents.component.ts",
+      "sourceSha256": "3504c2b2a1034942ca0b3fdc5fef663d18de7184c70c87993e369772cb161489",
+      "services": [
+        "ApiShipperDocumentService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared private Documents view: Shipper reads owner PODs; Truck Owner reads provider PODs; Transporter reads canonical owner/provider-party PODs through its own endpoint. KYC is always self-only. Private original downloads, bounded filters/paging, preserved review statuses when files are missing, loading/error/Retry and role-correct booking/trip/KYC links. Damaged relations and unsafe storage paths cannot disclose another record. Existing upload/review workflows remain authoritative. See TRANSPORTER_DOCUMENTS_2026-11-14.md, TRUCK_OWNER_DOCUMENTS_2026-11-04.md and SHIPPER_DOCUMENTS_2026-11-01.md.",
+      "anchor": "ApiShipperDocumentService",
+      "sourceLine": 282,
+      "evidenceLine": 8,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/notifications",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/notifications/notifications.component.ts",
+      "sourceSha256": "881df2755fffd38c6a468cd846ad9ffc6fa8db819b03f83d36ac16a0fb02339c",
+      "services": [
+        "CommunicationMockService",
+        "NotificationNavigationService",
+        "ApiNotificationsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Despite the legacy service name, bell/notifications use real account-specific APIs. 03/11 repairs added server-wide unread totals, independent full-page pagination, saved read acknowledgements and visible errors/retry. Shipper acceptance verified exact-item bell navigation, single read persistence and secondary-QA mark-all/reload. Prototype notices are disabled in backend mode. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "CommunicationMockService",
+      "sourceLine": 283,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/support",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/support/support.component.ts",
+      "sourceSha256": "80f38381777848bcdca9df9baa6c609798831632e733cd8af0e04d1da45c3fcf",
+      "services": [
+        "ApiSupportTicketService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Account-owned support tickets persist through JWT APIs: owner-only users, explicit Super Admin assignment and current-assignment-only Support access. Replies, status/reopening and immutable history use versions/idempotency; bells open the exact ticket. No sample tickets, calls or email delivery. Legacy company Support module remains disabled and separate; Company tenancy is not implemented. See SUPPORT_TICKETS_2026-11-01.md for scoped test evidence.",
+      "anchor": "ApiSupportTicketService",
+      "sourceLine": 284,
+      "evidenceLine": 9,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/profile",
+      "role": "truck-owner",
+      "kind": "screen",
+      "component": "src/app/features/business-settings/personal-profile/account-profile-page.component.ts",
+      "sourceSha256": "73d83855beabbd1bbfb9fad62676e07bb7f31b1535aacf6dc1ca4a6e8b31193c",
+      "services": [
+        "ApiAccountProfileService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Mandatory owning-portal Profile page persists required identity, optional designation/address/city/pincode and email/SMS preferences. Server-backed profile plus login-email verification gate applies to existing and new self-service accounts. Explicit loading/errors, stale-version conflicts, busy buttons and retry-safe email verification; real delivery remains unverified/deferred. Company tenancy/staff/billing and platform staff onboarding remain separate. See ACCOUNT_ONBOARDING_2026-10-31.md.",
+      "anchor": "ApiAccountProfileService",
+      "sourceLine": 285,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/truck-owner/**",
+      "role": "truck-owner",
+      "kind": "wildcard",
+      "sourceLine": 286
+    },
+    {
+      "route": "/driver/profile",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/business-settings/personal-profile/account-profile-page.component.ts",
+      "sourceSha256": "73d83855beabbd1bbfb9fad62676e07bb7f31b1535aacf6dc1ca4a6e8b31193c",
+      "services": [
+        "ApiAccountProfileService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Mandatory owning-portal Profile page persists required identity, optional designation/address/city/pincode and email/SMS preferences. Server-backed profile plus login-email verification gate applies to existing and new self-service accounts. Explicit loading/errors, stale-version conflicts, busy buttons and retry-safe email verification; real delivery remains unverified/deferred. Company tenancy/staff/billing and platform staff onboarding remain separate. See ACCOUNT_ONBOARDING_2026-10-31.md.",
+      "anchor": "ApiAccountProfileService",
+      "sourceLine": 297,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/trips",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 298,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/carrier-links",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/driver/carrier-links/driver-carrier-links.component.ts",
+      "sourceSha256": "9128474af7761c19c9580ebfd23d650884c3c0e456ee2176f636782356bf2638",
+      "services": [
+        "ApiDriverLinkService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Carrier invitations require verified phone-bound Driver acceptance, password confirmation and explicit consent. Exact account links scope current assignments; ending access retains physical assignment records. Driver read access is operational only; no freight, financial controls, KYC or original POD downloads.",
+      "anchor": "ApiDriverLinkService",
+      "sourceLine": 299,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/trip-history",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 300,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/trips/:id",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-details.component.ts",
+      "sourceSha256": "4996ecb821959d7529a4cd6e1cc74a38a39eecd9d33ee8ce242ba763474bd771",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 301,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/pod",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/shipper/trips/shipper-trip-list.component.ts",
+      "sourceSha256": "a12d2b16a04edf6fe777e30abe1bb41b489df68d0289db1fb481bd77298bae18",
+      "services": [
+        "ApiShipperTripService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Shared operational trip pages: Shipper reads canonical owner bookings; Truck Owner uses a strictly provider-scoped API; Transporter uses a separate API allowing canonical booking owner or provider parties. Real assignments, recorded timeline, private original POD, paging/search/counts and error/zero/retry states. Transporter links use requests and display counterparty/POD copy for the server-reported side. Damaged loads cannot disclose unrelated details. See TRANSPORTER_TRIPS_2026-11-14.md, TRUCK_OWNER_TRIPS_2026-11-04.md and SHIPPER_TRIPS_2026-11-01.md. Admin now selects these shared pages via ApiAdminTripService, using current mapped Super Admin booking authority and the existing independent dispute/POD boundary. 14/12 local acceptance passed: real totals/search/paging, both parties/assignments/timestamps, strict current staff scope, redacted non-dispute POD and audited private original downloads. See ADMIN_TRIPS_RUN_2026-12-14.json. Driver uses ApiDriverTripService and accepted account links; history and POD aliases select delivered records, and Driver dashboard redirects to real Trips.",
+      "anchor": "ApiShipperTripService",
+      "sourceLine": 302,
+      "evidenceLine": 7,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/documents",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/driver/documents/driver-documents.component.ts",
+      "sourceSha256": "e38ccbfcf508370d36e06ce64efe6c89ad1473a7f3d234a8e91e352cf26f8536",
+      "services": [
+        "ApiDriverDocumentService"
+      ],
+      "status": "api_connected",
+      "priority": "P1",
+      "note": "Linked driver licence metadata only.",
+      "anchor": "ApiDriverDocumentService",
+      "sourceLine": 306,
+      "evidenceLine": 5,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/notifications",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/notifications/notifications.component.ts",
+      "sourceSha256": "881df2755fffd38c6a468cd846ad9ffc6fa8db819b03f83d36ac16a0fb02339c",
+      "services": [
+        "CommunicationMockService",
+        "NotificationNavigationService",
+        "ApiNotificationsService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Despite the legacy service name, bell/notifications use real account-specific APIs. 03/11 repairs added server-wide unread totals, independent full-page pagination, saved read acknowledgements and visible errors/retry. Shipper acceptance verified exact-item bell navigation, single read persistence and secondary-QA mark-all/reload. Prototype notices are disabled in backend mode. See SHIPPER_ACCEPTANCE_2026-11-03.md.",
+      "anchor": "CommunicationMockService",
+      "sourceLine": 307,
+      "evidenceLine": 6,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/support",
+      "role": "driver",
+      "kind": "screen",
+      "component": "src/app/features/support/support.component.ts",
+      "sourceSha256": "80f38381777848bcdca9df9baa6c609798831632e733cd8af0e04d1da45c3fcf",
+      "services": [
+        "ApiSupportTicketService",
+        "SessionService"
+      ],
+      "status": "api_connected",
+      "priority": "P2",
+      "note": "Account-owned support tickets persist through JWT APIs: owner-only users, explicit Super Admin assignment and current-assignment-only Support access. Replies, status/reopening and immutable history use versions/idempotency; bells open the exact ticket. No sample tickets, calls or email delivery. Legacy company Support module remains disabled and separate; Company tenancy is not implemented. See SUPPORT_TICKETS_2026-11-01.md for scoped test evidence.",
+      "anchor": "ApiSupportTicketService",
+      "sourceLine": 308,
+      "evidenceLine": 9,
+      "access": "Server-verified matching identity required"
+    },
+    {
+      "route": "/driver/**",
+      "role": "driver",
+      "kind": "wildcard",
+      "sourceLine": 309
+    }
+  ],
+  "shared": [
+    {
+      "file": "src/app/shared/layouts/admin-shell/shell.component.ts",
+      "anchor": "NotificationNavigationService",
+      "priority": "P2",
+      "note": "Shared lazy private layout, not a leaf screen. Portal guards still apply to its children. Server notification counts, acknowledged read actions, error feedback and relevant-item navigation are checked in the Shipper acceptance suite; other portal features require their own acceptance coverage.",
+      "evidenceLine": 10
+    },
+    {
+      "file": "src/app/shared/layouts/public-shell/public-shell.component.ts",
+      "anchor": "NewsletterSignupComponent",
+      "priority": "P2",
+      "note": "17/11 footer now defers the real pending-consent form. Storage acknowledgement, explicit confirmation, safe unsubscribe, retries and local sandbox disclosure replace browser-local subscription claims. No sample subscriber import or real delivery claim; see NEWSLETTER_CONSENT_2026-11-17.md.",
+      "evidenceLine": 7
+    },
+    {
+      "file": "src/app/core/services/communication-mock.service.ts",
+      "anchor": "this.apiNotifications.page",
+      "priority": "P2",
+      "note": "Real notification polling, global unread totals and acknowledged read actions despite the legacy class name. Failures remain visible and retriable; account changes cancel stale requests. The full page uses its own server pagination. Prototype notices remain confined to backend-disabled mode.",
+      "evidenceLine": 104
+    },
+    {
+      "file": "src/app/core/guards/portal-role.guard.ts",
+      "anchor": "PortalSessionCheckService).verify",
+      "priority": "P2",
+      "note": "Actual server identity and staff route ceiling verified before activating a portal; forged role cache cannot authorize a new role.",
+      "evidenceLine": 25
+    }
+  ],
+  "navigation": [
+    {
+      "role": "admin",
+      "route": "/admin/access",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 39
+    },
+    {
+      "role": "admin",
+      "route": "/admin/cargo-award-reversals",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 40
+    },
+    {
+      "role": "admin",
+      "route": "/admin/extra-receipt-reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 41
+    },
+    {
+      "role": "admin",
+      "route": "/admin/compensation",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 42
+    },
+    {
+      "role": "admin",
+      "route": "/admin/fee-billing",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 43
+    },
+    {
+      "role": "admin",
+      "route": "/admin/bank-reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 44
+    },
+    {
+      "role": "admin",
+      "route": "/admin/dashboard",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 45
+    },
+    {
+      "role": "admin",
+      "route": "/admin/users",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 60
+    },
+    {
+      "role": "admin",
+      "route": "/admin/roles",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 61
+    },
+    {
+      "role": "admin",
+      "route": "/admin/customers",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 62
+    },
+    {
+      "role": "admin",
+      "route": "/admin/transporters",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 63
+    },
+    {
+      "role": "admin",
+      "route": "/admin/drivers",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 64
+    },
+    {
+      "role": "admin",
+      "route": "/admin/vehicles",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 65
+    },
+    {
+      "role": "admin",
+      "route": "/admin/bookings",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 73
+    },
+    {
+      "role": "admin",
+      "route": "/admin/reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 74
+    },
+    {
+      "role": "admin",
+      "route": "/admin/kyc",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 75
+    },
+    {
+      "role": "admin",
+      "route": "/admin/routes",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 76
+    },
+    {
+      "role": "admin",
+      "route": "/admin/trips",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 77
+    },
+    {
+      "role": "admin",
+      "route": "/admin/tracking",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 78
+    },
+    {
+      "role": "admin",
+      "route": "/admin/receipt-reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 86
+    },
+    {
+      "role": "admin",
+      "route": "/admin/notifications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 98
+    },
+    {
+      "role": "admin",
+      "route": "/admin/support",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 99
+    },
+    {
+      "role": "admin",
+      "route": "/admin/safety-reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 100
+    },
+    {
+      "role": "admin",
+      "route": "/admin/contact-inquiries",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 101
+    },
+    {
+      "role": "admin",
+      "route": "/admin/documents",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 102
+    },
+    {
+      "role": "admin",
+      "route": "/admin/cms",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 103
+    },
+    {
+      "role": "admin",
+      "route": "/admin/careers",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 104
+    },
+    {
+      "role": "admin",
+      "route": "/admin/newsletter",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 105
+    },
+    {
+      "role": "admin",
+      "route": "/admin/reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 112
+    },
+    {
+      "role": "admin",
+      "route": "/admin/audit",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 113
+    },
+    {
+      "role": "admin",
+      "route": "/admin/api",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 114
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/dashboard",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 129
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/post-load",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 134
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/my-loads",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 135
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/available-vehicles",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 20
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/safety-reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 21
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/applications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 137
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/bookings",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 138
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 139
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/tracking",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 146
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/trips",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 148
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 149
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/payments/freight",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 13
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/payments/tokens",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 14
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/extra-receipt-reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 157
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/compensation",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 158
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/payments",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 159
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/documents",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 160
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/kyc",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 161
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/support",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 162
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/notifications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 163
+    },
+    {
+      "role": "shipper",
+      "route": "/shipper/profile",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 164
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/dashboard",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 176
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/load-board",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 181
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/available-vehicles",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 20
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/safety-reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 21
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/post-load",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 183
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/sent-applications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 184
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/applications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 185
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/requests",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 186
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/fleet-readiness",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 193
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/fleet",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 194
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/tracking",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 196
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/trips",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 203
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/customers",
+      "planned": true,
+      "hasConcreteRoute": false,
+      "sourceLine": 208
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 213
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/payments/freight",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 13
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/payments/tokens",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 14
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/extra-receipt-reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 220
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/compensation",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 221
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/payments",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 222
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/documents",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 223
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/kyc",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 224
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/notifications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 225
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/support",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 226
+    },
+    {
+      "role": "transporter",
+      "route": "/transporter/profile",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 227
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/dashboard",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 239
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/load-board",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 244
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/available-vehicles",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 20
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/safety-reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 21
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/applications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 246
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/bookings",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 247
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 248
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/fleet-readiness",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 255
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/vehicles",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 256
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/drivers",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 257
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/tracking",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 259
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/trips",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 266
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/reports",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 271
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/payments/freight",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 13
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/payments/tokens",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 14
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/extra-receipt-reviews",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 278
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/compensation",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 279
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/payments",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 280
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/documents",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 281
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/kyc",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 282
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/notifications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 283
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/support",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 284
+    },
+    {
+      "role": "truck-owner",
+      "route": "/truck-owner/profile",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 285
+    },
+    {
+      "role": "driver",
+      "route": "/driver/carrier-links",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 340
+    },
+    {
+      "role": "driver",
+      "route": "/driver/trips",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 341
+    },
+    {
+      "role": "driver",
+      "route": "/driver/trip-history",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 342
+    },
+    {
+      "role": "driver",
+      "route": "/driver/pod",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 343
+    },
+    {
+      "role": "driver",
+      "route": "/driver/documents",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 353
+    },
+    {
+      "role": "driver",
+      "route": "/driver/notifications",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 354
+    },
+    {
+      "role": "driver",
+      "route": "/driver/support",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 355
+    },
+    {
+      "role": "driver",
+      "route": "/driver/profile",
+      "planned": false,
+      "hasConcreteRoute": true,
+      "sourceLine": 356
+    }
+  ],
+  "caveat": "Source wiring classification, not evidence that every action, role or screen was executed successfully. Runtime observations are separate."
+}

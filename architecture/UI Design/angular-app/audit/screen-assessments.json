@@ -1,5 +1,5 @@
 {
-  "reviewDate": "31/10/2026",
+  "reviewDate": "27/12/2026",
   "mode": "Backend-enabled local application; source wiring assessment, not production sign-off",
   "groups": [
     {
@@ -148,10 +148,10 @@
       "files": [
         "public/home/home"
       ],
-      "status": "mixed",
+      "status": "api_connected",
       "priority": "P1",
-      "anchor": "reviewFeed",
-      "note": "31/10 repair: public reviews use only the moderation-filtered API, with loading/empty/error/retry and no sample/CMS fallback even during SSR. 17/11 recent-load preview adds bounded loading with animation, explicit failure/retry, separate successful-empty/filter-miss states, clear filters and accessible translated controls. Filters apply only to the latest 20 public records; backend mode never replaces a failed load read with prototype data. Marketing statistics/partner names remain static and explicit prototype-mode load behavior is unchanged, so the page remains mixed. See REVIEWS_VEHICLE_DETAILS_2026-10-31.md and HOME_LOAD_PREVIEW_2026-11-17.md for scoped evidence."
+      "anchor": "ApiReviewService",
+      "note": "Public loads, moderated reviews and published stories use API services in backend mode."
     },
     {
       "files": [
@@ -163,10 +163,10 @@
         "public/terms-conditions/terms-conditions",
         "public/refund-policy/refund-policy"
       ],
-      "status": "browser_local_content",
+      "status": "api_connected",
       "priority": "P2",
-      "anchor": "CmsMockService",
-      "note": "CMS content is seeded/browser localStorage, not server-managed publishing. Static approved legal/marketing copy can be valid, but local content edits are not shared administration."
+      "anchor": "PublicCmsService",
+      "note": "Published CMS entries by language. Built-in copy remains available on informational pages."
     },
     {
       "files": [
@@ -174,8 +174,8 @@
       ],
       "status": "static_content",
       "priority": "P2",
-      "anchor": "SUBSCRIPTION_PLANS",
-      "note": "Static plan catalogue/marketing. Reconcile with subscriptions disabled in backend configuration before public launch; no real subscription checkout verified."
+      "anchor": "Marketplace Fees",
+      "note": "Static pricing explanation for separate booking fees."
     },
     {
       "files": [
@@ -209,10 +209,10 @@
       "files": [
         "public/careers/careers"
       ],
-      "status": "browser_local_content",
+      "status": "api_connected",
       "priority": "P2",
-      "anchor": "CareersMockService",
-      "note": "Jobs are seeded/localStorage with client-side filters; not a shared server publishing or application-tracking workflow."
+      "anchor": "ApiCareersService",
+      "note": "Published openings from the careers API."
     },
     {
       "files": [
@@ -250,8 +250,8 @@
       ],
       "status": "mixed",
       "priority": "P1",
-      "anchor": "ApiCompanyService",
-      "note": "API company creation caller exists, but route is not the current signup transition and uses pending browser signup fields. Tenant ownership and pending-profile authorization require review; no company creation exercised by this audit."
+      "anchor": "completeBusinessRegistration",
+      "note": "Demo form only. Backend bookmarks resolve to a verified portal destination. The form no longer creates API companies from browser signup data."
     },
     {
       "files": [
@@ -342,12 +342,7 @@
     {
       "files": [
         "admin/company-management/company-management",
-        "admin/user-management/user-management",
-        "admin/customer-management/customer-management",
-        "admin/transporter-management/transporter-management",
-        "admin/driver-management/driver-management",
-        "admin/route-management/route-management",
-        "admin/api-management/api-management"
+        "admin/user-management/user-management"
       ],
       "status": "prototype",
       "priority": "P1",
@@ -449,7 +444,7 @@
       "status": "prototype",
       "priority": "P1",
       "anchor": "FleetMockService",
-      "note": "Company and Driver legacy document screens still use sample data. Admin now selects the private real KYC/POD hub; account portals retain their private document hubs."
+      "note": "Company document prototype. Driver and admin use separate scoped document hubs."
     },
     {
       "files": [
@@ -534,13 +529,12 @@
     },
     {
       "files": [
-        "admin/cms-management/cms-management",
-        "admin/careers-management/careers-management"
+        "admin/cms-management/cms-management"
       ],
-      "status": "browser_local_content",
+      "status": "api_connected",
       "priority": "P2",
-      "anchor": "MockService",
-      "note": "Client localStorage publishing/admin records, not shared server persistence. Blocked by strict local staff policy; require permissions and tenant/content contracts before enabling."
+      "anchor": "ApiCmsService",
+      "note": "Versioned CMS publishing via Laravel."
     },
     {
       "files": [
@@ -574,7 +568,7 @@
     },
     {
       "files": [
-        "gps/live-tracking/live-tracking"
+        "gps/live-tracking/booking-tracking"
       ],
       "status": "api_connected",
       "priority": "P2",
@@ -589,6 +583,91 @@
       "priority": "P1",
       "anchor": "ApiAdminDocumentService",
       "note": "Real permission-scoped business KYC and recorded-dispute POD metadata, filters/paging and audited private original downloads. Exact KYC profile review and trip/booking links; no PAN/GST or storage paths in the hub, no duplicate review/upload controls. 15/12 local acceptance passed: 92 backend/834 frontend cases, three visible browser scenarios and 20 source checks; exact KYC/booking/trip links and private byte-matching downloads. See ADMIN_DOCUMENTS_RUN_2026-12-15.json."
+    },
+    {
+      "files": [
+        "admin/customer-management/customer-management",
+        "admin/driver-management/driver-management",
+        "admin/route-management/route-management",
+        "admin/api-management/api-management"
+      ],
+      "anchor": "ApiClientService",
+      "note": "Permission-scoped admin directory or management API.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "admin/transporter-management/transporter-management"
+      ],
+      "anchor": "TRANSPORTER_DIRECTORY",
+      "note": "Shared customer directory with transporter-only API selection.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "admin/careers-management/careers-management"
+      ],
+      "anchor": "ApiCareersService",
+      "note": "Versioned careers publishing via Laravel.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "payments/freight-ledger",
+        "payments/token-history"
+      ],
+      "anchor": "ApiClientService",
+      "note": "Participant freight balances or booking token history.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "marketplace/safety/safety-reports"
+      ],
+      "anchor": "ApiClientService",
+      "note": "Participant safety reports and staff review.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "marketplace/available-vehicles/available-vehicles"
+      ],
+      "anchor": "ApiClientService",
+      "note": "Marketplace vehicle availability and invitations.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "fleet/readiness/fleet-readiness"
+      ],
+      "anchor": "ApiFleetComplianceService",
+      "note": "Fleet document readiness and expiry.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "driver/documents/driver-documents"
+      ],
+      "anchor": "ApiDriverDocumentService",
+      "note": "Linked driver licence metadata only.",
+      "status": "api_connected",
+      "priority": "P1"
+    },
+    {
+      "files": [
+        "dashboard/dashboard"
+      ],
+      "anchor": "DashboardMockService",
+      "note": "Legacy dashboard branch. Verify selection before release.",
+      "status": "prototype",
+      "priority": "P1"
     }
   ],
   "shared": [

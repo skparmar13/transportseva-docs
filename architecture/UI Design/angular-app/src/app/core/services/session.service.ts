@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { PortalRole } from '../models/nav.model';
 import { PORTAL_CONFIGS } from '../data/nav-config';
 import type { MockPlatformStaff } from './auth-mock.service';
-import { StaffAccess, staffRouteAllowed } from '../models/staff-access.model';
+import { StaffAccess, staffHomePath, staffRouteAllowed } from '../models/staff-access.model';
 
 interface BackendSessionUser { full_name?: string; email?: string; phone?: string; role?: string; roles?: string[]; staff_access?: StaffAccess | null; profile_completion_required?: boolean; email_verification_required?: boolean; portal_access_ready?: boolean; }
 
@@ -80,6 +80,10 @@ export class SessionService {
     }
     return MOCK_USERS[this.activeRole()];
   });
+  readonly homePath = computed(() => this.activeRole() === 'admin'
+    ? staffHomePath(this.activeBackendUser()?.staff_access)
+    : this.onboardingRequired() ? 'profile' : 'dashboard');
+
   readonly portal = computed(() => {
     const portal = PORTAL_CONFIGS[this.activeRole()];
     const backend = this.activeBackendUser();

@@ -75,7 +75,7 @@ describe('Dashboard profile completion', () => {
   it('does not navigate to the dashboard while required checks are missing', () => {
     const go = spyOn(TestBed.inject(Router), 'navigate'); const f = create(); (f.componentInstance as any).continue(); expect(go).not.toHaveBeenCalled();
   });
-  it('provides Hindi profile labels', () => {
-    TestBed.inject(LanguageService).setLang('hi'); const f = create(); expect(f.nativeElement.textContent).toContain('मेरी प्रोफ़ाइल');
+  it('provides Hindi profile labels', async () => {
+    await TestBed.inject(LanguageService).setLang('hi'); const f = create(); expect(f.nativeElement.textContent).toContain('मेरी प्रोफ़ाइल');
   });
 });
