@@ -56,10 +56,22 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
       const base = '/marketplace-bookings/'+seeded.uuid;
       const reason = continuing ? 'QA road closure requires a revised route.' : 'QA delivery appointment moved to next month.';
       const openCard = async (page: Page, portal: string) => {
-        await page.goto('/'+portal+bookingPath);
-        const card = page.locator('.card-body').filter({hasText:seeded.booking_reference}).first();
-        await expect(card).toBeVisible({timeout:60000});
-        return card;
+        const responses: number[] = [];
+        const record = (response: import('@playwright/test').Response) => {
+          if (response.url() === api + base) responses.push(response.status());
+        };
+        page.on('response', record);
+        try {
+          await page.goto('/'+portal+bookingPath);
+          const card = page.locator('.card-body').filter({hasText:seeded.booking_reference}).first();
+          await expect(card).toBeVisible({timeout:60000});
+          return card;
+        } catch (error) {
+          console.error('Booking lookup', portal, responses);
+          throw error;
+        } finally {
+          page.off('response', record);
+        }
       };
       const original = await openCard(owner,'shipper');
       const cancellation = original.getByRole('button',{name:'Request cancellation',exact:true});
@@ -239,7 +251,10 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     expect(lr.status,JSON.stringify(lr.errors)).toBe(201);
     expect(lr.version).toBe(1);
     execFileSync('php',[fixture,'review',booking.uuid],{env,input:password});
+    const reviewed = carrier.waitForResponse(r => r.url() === api+base+'/dispatch-checks' && r.request().method()==='GET',{timeout:60000});
     card = await open(carrier);
+    const dispatch = (await (await reviewed).json()).data;
+    expect(dispatch.ready, JSON.stringify(dispatch.issues)).toBe(true);
     await expect(card.locator('[data-dispatch-ready]')).toBeVisible({timeout:60000});
     await attestDispatch(card);
     const started = await act(carrier,'Start Trip');

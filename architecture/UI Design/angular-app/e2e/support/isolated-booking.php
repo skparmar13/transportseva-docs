@@ -8,6 +8,12 @@ use Modules\Booking\Models\MarketplaceBooking;
 $root = 'C:/laragon/www/ts/transportseva-api';
 chdir($root);
 require __DIR__.'/booking-audit-bootstrap.php';
+if ($releaseBrowser) {
+    // Laravel reads these superglobals before boot. The built-in HTTP server
+    // and CLI do not always expose inherited environment variables identically.
+    $_ENV['LARAVEL_STORAGE_PATH'] = $_SERVER['LARAVEL_STORAGE_PATH'] =
+        $root.'/.phpunit.cache/release-browser-files';
+}
 // The test database persists encrypted bank and receipt fields across runs.
 $testKey = (string) simplexml_load_file($root.'/phpunit.xml')->xpath('//env[@name="APP_KEY"]')[0]['value'];
 if ($testKey === '') throw new RuntimeException('Missing PHPUnit application key');

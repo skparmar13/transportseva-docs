@@ -1,8 +1,8 @@
 # Staging preparation and restore plan
 
-Reviewed locally on 27/12/2026. **Staging deployment remains blocked.** No
-approved staging target is configured in this workspace. The local checks made
-no deployment, database export, restore or external delivery.
+Reviewed locally on 28/12/2026. **Staging deployment remains blocked.** No
+approved staging target is configured in this workspace. The recovery rehearsal
+used synthetic browser QA data only. No remote release or external delivery occurred.
 
 | Check | Local evidence | Required before staging acceptance |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ no deployment, database export, restore or external delivery.
 | Application configuration | Local settings failed the staging checks as expected | Supply approved frontend and API origins, separate DB host/schema, service identities and secrets. Run both checks below. |
 | Private storage | Local private directory readable and writable outside the web root | Persistent staging volume, restricted service identities, protected downloads and backup restore evidence |
 | Jobs | Scheduler lists load expiry and fleet reminders. Auth configuration and table checks passed locally. | Supervised auth, notifications and default workers, one scheduler, queue and delivery alerts |
-| Recovery | 15 SQL guard cases passed. Dry run inventoried 164 local tables. | Restore DB, private files and keys into isolation. Time recovery and rehearse rollback. |
+| Recovery | 17 guard cases, 164 restored tables, 20 private files and 2 protected PODs passed locally. | Restore off-host backups, KYC and keys. Time recovery and rehearse a complete release rollback. |
 
 ## Release configuration checks
 
@@ -158,6 +158,65 @@ operator before opening access.
 6. Repeat the checks, resume workers and scheduling once, confirm queues drain
    and record approval, timestamps, observed recovery time and unresolved issues.
 
+## Synthetic recovery and configuration rehearsal, 28 December 2026
+
+The retained local target `transportseva_restore_verify_20261228_101808`
+matched all source table names, counts and EXTENDED checksums. The source
+was unchanged during the drill. The private 354,129-byte SQL dump is under
+`.local-backups`. The API's ignored `.phpunit.cache` contains the recovered
+files under the target name. Restrict access to both directories and apply
+the local retention policy. These are local copies, not off-host backups.
+
+All 20 files matched SHA-256. Laravel served both final PODs with hashes
+matching their delivery records, allowed the shipper to read each booking
+and denied unrelated accounts both downloads with HTTP 403. The recovery
+probe and four staging configuration tests passed with 49 assertions.
+The monitoring SQL executed against the copy with zero jobs and zero failed
+jobs. No restored workers or schedules were started.
+
+Run from the Angular checkout using the synthetic browser fixtures. Use a
+fresh timestamp for every target. Keep QA writes paused during both copies.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$target = 'transportseva_restore_verify_' + (Get-Date -Format 'yyyyMMdd_HHmmss')
+& .\deployment\restore-sql-guard.tests.ps1
+& .\deployment\restore-drill.ps1 -BrowserQa -TargetDatabase $target
+& .\deployment\restore-drill.ps1 -BrowserQa -TargetDatabase $target -Execute
+& .\deployment\restore-browser-files.ps1 -TargetDatabase $target
+node deployment/check-staging.test.mjs
+node deployment/rehearse-frontend.mjs
+```
+
+Stop on any failure. The browser QA switch selects only
+`ts_release_browser_20261227_test`. Omitting it selects the ordinary developer
+database. For the API probe, keep the same target variable and switch to the
+API checkout in a dedicated shell with no cached configuration or DB URL.
+
+```powershell
+$env:APP_ENV = 'testing'
+$env:DB_CONNECTION = 'mysql'
+$env:DB_HOST = '127.0.0.1'
+$env:DB_DATABASE = $target
+$env:TS_PAYMENT_PROVIDER = 'mock'
+$env:MAIL_MAILER = 'array'
+$env:CACHE_STORE = 'array'
+$env:SESSION_DRIVER = 'array'
+$env:QUEUE_CONNECTION = 'null'
+$env:TS_SMS_SANDBOX = 'true'
+$env:TS_EMAIL_OTP_SANDBOX = 'true'
+$env:LARAVEL_STORAGE_PATH = Join-Path $PWD ".phpunit.cache/$target/storage"
+php vendor/bin/phpunit tests/Support/RestoredBookingProbe.php tests/Feature/StagingCheckTest.php
+```
+
+The frontend drill runs one production build behind a loopback test proxy
+with synthetic HTTPS configuration values. It rejects a mismatched runtime,
+switches configuration and returns to the previous values, checking the
+login shell and hashed bundle at each step. It does not exercise TLS, live
+API routing, two different releases or a service restart. The QA dataset
+contains no KYC files. Recovery of KYC, encryption keys, persistent volumes
+and actual recovery times remains a staging gate.
+
 ## Local non-destructive restore drill
 
 Run deployment/restore-drill.ps1 in a reviewed PowerShell session.
@@ -168,7 +227,7 @@ If Windows blocks unsigned local scripts, an operator may use a process-only
 execution-policy allowance; do not change the machine's permanent policy.
 
 The script uses the local MariaDB developer instance at 127.0.0.1 and its existing
-root login, with no password in command arguments. It exports transportseva fresh
+root login, with no password in command arguments. By default it exports transportseva fresh
 WITHOUT --databases and imports only into a new timestamp-labelled database.
 It rejects existing targets, database-switching/destructive SQL, source-qualified
 references, special SQL objects and non-InnoDB tables that need extra review.

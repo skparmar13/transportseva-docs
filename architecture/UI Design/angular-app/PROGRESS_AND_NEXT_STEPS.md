@@ -1,12 +1,27 @@
 # TransportSeva progress and continuation plan
 
-Updated **27/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated **28/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
 ## Current status and remaining work
 
-**Latest change, 27 December 2026.** The [staging and restore runbook](deployment/STAGING_AND_RESTORE_PLAN.md)
+**28 December 2026. Local deployment rehearsal passed.** The
+[runbook](deployment/STAGING_AND_RESTORE_PLAN.md) records the synthetic
+restore of 164 tables and 20 private files, two authenticated POD downloads
+with matching hashes and unrelated-user denials, monitoring queries and
+frontend configuration rollback. No staging deployment occurred.
+
+**28 December 2026. Legacy compatibility complete.** See the
+[local regression report](audit/RELEASE_ACCEPTANCE_2026-12-28.md).
+All 25 previous Laravel errors passed on the dedicated legacy schema.
+The other 13 cases in the affected batch also passed. Combined with the
+previous runs, all 1,049 distinct Laravel cases and 957 Angular tests have
+passing results. Staging acceptance remains open.
+The final production browser run passed all 16 selected cases, including
+three booking journeys. Monitor the initial truck-owner lookup timeout on staging.
+
+**Staging readiness, 27 December 2026.** The [staging and restore runbook](deployment/STAGING_AND_RESTORE_PLAN.md)
 now includes the infrastructure checklist, browser and SSR configuration,
 private storage, three worker queues, scheduler, monitoring, backup and rollback.
 Laravel `staging:check` and the [browser configuration check](deployment/check-staging.mjs)
@@ -164,7 +179,8 @@ guard tests. No signed-in Laravel sessions or live payments were used.
 | 2 | Release screen and access review | Onboarding, Admin and Company redirects complete. No active screens classified as mixed or prototype. |
 | 3 | Staff and security acceptance | Finance, Support, private KYC/POD downloads and account recovery checked locally. Repeat with deployed services in staging. |
 | 4 | Performance and production build | Passed at 654.19 kB. The existing 500 kB warning remains. |
-| 5 | Staging and operations | Local readiness checks complete. Deployment blocked pending approved target, service credentials, staff mappings and recovery owners. Next, validate the staging environment and rehearse restore and rollback. |
+| 5 | Local regression | Complete across isolated runs. Keep the 25 legacy cases in their dedicated test profile. |
+| 6 | Staging and operations | Local recovery and frontend configuration rehearsal passed. Await approved target, service credentials, staff mappings and recovery owners. Verify TLS, workers, alerts, KYC and key recovery, and full release rollback on staging. |
 | Separate scope | Financial accounting, tax invoices and live integrations | Journal posting remains open. Tax invoices require approval. SMS/email, live payment execution and GPS are deferred. |
 
 See [local acceptance evidence](#start-the-next-context-here) and the
@@ -730,7 +746,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 > chose Continue. Both portals reopened the original trip with matching return
 > links. Both tokens remained paid. The first navigation check exceeded 12s,
 > then passed with the trip suite's 60s timeout. Pre-trip cancellation also passed.
-> Next, validate the approved staging host, origins, isolated database and persistent volume. Run the staging checks, verify supervised workers and alerts, then rehearse a full restore and rollback. Keep secrets in the deployment secret store.
+> Next, validate the approved staging host, origins, isolated database and persistent volume, verify supervised workers and alerts, then rehearse a full restore and rollback. Keep legacy modules disabled in V1.
 > Staging acceptance and restore rehearsal remain open.
 > Preserve existing work and main transportseva records.
 

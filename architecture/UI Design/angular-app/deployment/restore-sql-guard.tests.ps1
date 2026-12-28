@@ -10,6 +10,8 @@ $allowed = @(
     ("CREATE TABLE example (note text);$nl INSERT INTO example VALUES ('quote'' and transportseva.users');$nl-- Dump completed on test")
 )
 $forbidden = @(
+    "INSERT INTO ts_release_browser_20261227_test.users VALUES (1);$nl$base",
+    "INSERT INTO ``ts_release_browser_20261227_test``.``users`` VALUES (1);$nl$base",
     "USE transportseva;$nl$base",
     "CREATE DATABASE transportseva;$nl$base",
     "DROP DATABASE transportseva;$nl$base",

@@ -2,14 +2,15 @@
 param(
     [string]$MysqlBin = 'C:\laragon\bin\mysql\mariadb-10.11.16-winx64\bin',
     [string]$TargetDatabase = ('transportseva_restore_verify_' + (Get-Date -Format 'yyyyMMdd_HHmmss')),
-    [switch]$Execute
+    [switch]$Execute,
+    [switch]$BrowserQa
 )
 
 # Local instance only. Never imports an arbitrary dump or drops existing data.
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'restore-sql-guard.psm1') -Force
-$sourceDatabase = 'transportseva'
+$sourceDatabase = if ($BrowserQa) { 'ts_release_browser_20261227_test' } else { 'transportseva' }
 if ($TargetDatabase -cnotmatch '^transportseva_restore_verify_[0-9]{8}_[0-9]{6}$') {
     throw 'Target must be a new transportseva_restore_verify_YYYYMMDD_HHMMSS database.'
 }

@@ -5,7 +5,7 @@ function Assert-RestoreDumpSafety {
     # Retain executable version comments so USE inside them is also rejected.
     $statements = [regex]::Replace($Sql, "'(?:''|\\.|[^'\\])*'", "''", [System.Text.RegularExpressions.RegexOptions]::Singleline)
     $statements = [regex]::Replace($statements, '"(?:""|\\.|[^"\\])*"', '""', [System.Text.RegularExpressions.RegexOptions]::Singleline)
-    $qualifiedSource = '(?i)(?<![a-zA-Z0-9_])(?:' + [char]96 + 'transportseva' + [char]96 + '|transportseva)\s*\.'
+    $qualifiedSource = '(?i)(?<![a-zA-Z0-9_])`?(?:transportseva|ts_release_browser_20261227_test)`?\s*\.'
     if ($statements -match '(?im)(?:^|;)\s*(?:/\*![0-9]+\s+)?(?:USE\s|(?:CREATE|DROP|ALTER)\s+DATABASE|DROP\s+TABLE|SOURCE\s|\\[!.])' -or $statements -match $qualifiedSource) {
         throw 'Dump contains database switching, destructive SQL or source-qualified references. No import attempted.'
     }

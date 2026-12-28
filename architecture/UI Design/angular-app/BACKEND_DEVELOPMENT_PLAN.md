@@ -1,8 +1,18 @@
 # TransportSeva V1 backend development plan
 
-Current progress and next-context handoff (26/12/2026)
+Current progress and next-context handoff (28/12/2026)
 [PROGRESS_AND_NEXT_STEPS.md](PROGRESS_AND_NEXT_STEPS.md). This contains the ordered
 remaining backlog, latest evidence, data-preservation notes and restart instructions.
+
+[Release regression on 28 December](audit/RELEASE_ACCEPTANCE_2026-12-28.md)
+accounted for 1,049 Laravel cases. All 25 previous errors passed in the
+isolated legacy profile, and the other 13 tests in the affected batch passed
+on the marketplace QA schema. Staging validation remains pending.
+
+The [28 December local rehearsal](deployment/STAGING_AND_RESTORE_PLAN.md)
+verified the isolated browser QA database restore, private evidence hashes,
+booking and POD authorization, monitoring queries and a frontend configuration
+rollback. Full staging recovery and cross-version rollback remain open.
 
 ## Current implementation status
 
