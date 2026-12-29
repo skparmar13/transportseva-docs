@@ -952,6 +952,8 @@ export const HI: Record<string, string> = {
   'nav.extraReceiptReviews': 'अतिरिक्त शुल्क प्राप्ति समीक्षा',
   'nav.compensation': 'मुआवज़ा निपटान',
   'nav.platformFees': 'प्लेटफ़ॉर्म शुल्क',
+  'nav.reconciliation': 'वित्तीय मिलान',
+  'nav.tokenReviews': 'विवादित बुकिंग टोकन',
   'nav.feeBilling': 'प्लेटफ़ॉर्म शुल्क मिलान',
   'nav.receiptReviews': 'विवादित प्राप्ति समीक्षा',
   'nav.bankReviews': 'प्राप्तकर्ता बैंक समीक्षा',

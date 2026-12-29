@@ -1,5 +1,9 @@
 # Driver account invitations and trip access
 
+As of 29 December 2026, clients using the driver-specific API must send
+`driver_invitation_token` with the matching phone on both signup OTP requests
+and verification. See the [acceptance report](../audit/FRESH_ONBOARDING_2026-12-29.md).
+
 Implemented locally on 16/12/2026. This is an operational read flow, not driver
 authority to change a booking, upload POD evidence or receive freight payments.
 

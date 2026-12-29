@@ -37,6 +37,13 @@ for (const account of accounts) {
     expect(self.staff_access.ready).toBe(true);
     expect(self.staff_access.role_code).toBe(account.code);
     const results: Record<string, number> = {};
+    const tokenStatus = account.code === 'FINANCE_MANAGER' ? 200 : 403;
+    await api(page, 'GET', 'admin/token-reviews', tokenStatus);
+    results['admin/token-reviews'] = tokenStatus;
+    await api(page, 'GET', 'admin/reconciliation', tokenStatus);
+    results['admin/reconciliation'] = tokenStatus;
+    await expect(page.locator('.sidebar-nav a[href="/admin/reconciliation"]')).toHaveCount(tokenStatus === 200 ? 1 : 0);
+    await expect(page.locator('.sidebar-nav a[href="/admin/token-reviews"]')).toHaveCount(tokenStatus === 200 ? 1 : 0);
     for (const path of account.allowed) { await api(page, 'GET', path, 200); results[path] = 200; }
     for (const path of account.denied) { await api(page, 'GET', path, 403); results[path] = 403; }
     const events = (await api(page, 'GET', 'admin/audit-events', 200)).data;

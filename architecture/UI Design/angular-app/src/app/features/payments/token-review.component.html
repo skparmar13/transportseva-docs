@@ -1,0 +1,56 @@
+<h1>{{ tr('Disputed booking tokens', 'विवादित बुकिंग टोकन') }}</h1>
+<p>{{ tr('Read only. Each row shows one party’s decision and the current payment state. Approval alone does not move money.',
+  'केवल देखने के लिए। हर पंक्ति में एक पक्ष का निर्णय और वर्तमान भुगतान स्थिति है। स्वीकृति से राशि नहीं भेजी जाती।') }}</p>
+<form (ngSubmit)="apply()">
+  <fieldset [disabled]="busy()">
+    <label>{{ tr('Booking reference', 'बुकिंग संदर्भ') }}
+      <input name="q" type="search" maxlength="80" [(ngModel)]="q">
+    </label>
+    <label>{{ tr('Party', 'पक्ष') }}
+      <select name="party" [(ngModel)]="party">
+        <option value="">{{ tr('Both parties', 'दोनों पक्ष') }}</option>
+        <option value="owner">{{ label('owner') }}</option><option value="provider">{{ label('provider') }}</option>
+      </select>
+    </label>
+    <label>{{ tr('Dispute decision', 'विवाद का निर्णय') }}
+      <select name="decision" [(ngModel)]="decision">
+        @for (key of decisions; track key) { <option [value]="key">{{ label(key) }}</option> }
+      </select>
+    </label>
+    <label>{{ tr('Payment status', 'भुगतान स्थिति') }}
+      <select name="payment" [(ngModel)]="payment">
+        <option value="">{{ tr('All states', 'सभी स्थितियाँ') }}</option>
+        @for (key of payments; track key) { <option [value]="key">{{ label(key) }}</option> }
+      </select>
+    </label>
+    <button type="submit">{{ tr('Search', 'खोजें') }}</button>
+  </fieldset>
+</form>
+@if (busy()) { <p role="status">{{ tr('Loading decisions…', 'निर्णय लोड हो रहे हैं…') }}</p> }
+@if (error()) { <p role="alert">{{ tr('Unable to load token reviews. Check Finance access and search again.', 'समीक्षा लोड नहीं हुई। वित्त अनुमति जाँचें और फिर खोजें।') }}</p> }
+@if (data(); as result) {
+  <p role="status">{{ tr('Matching decisions', 'मिलते निर्णय') }} · {{ result.total }}</p>
+  @for (item of result.items; track item.dispute_uuid + item.party) {
+    <article>
+      <div><strong>{{ item.booking_reference }}</strong> · {{ label(item.party) }}
+        <small>{{ date(item.decided_at) }}</small>
+        <small>{{ tr('Dispute', 'विवाद') }} · {{ item.dispute_uuid }}</small>
+      </div>
+      <div><small>{{ tr('Decision', 'निर्णय') }}</small>{{ label(item.decision) }}</div>
+      <div><small>{{ tr('Payment', 'भुगतान') }}</small>
+        <span [class.warn]="['missing','ambiguous','refund_failed'].includes(item.payment)">{{ label(item.payment) }}</span>
+      </div>
+      <div><small>{{ tr('Token amount', 'टोकन राशि') }}</small>
+        @if (item.amount !== null) { {{ item.currency }} {{ item.amount }} }
+        @else { {{ item.attempts }} {{ tr('matching orders', 'मिलते ऑर्डर') }} }
+      </div>
+    </article>
+  } @empty { <p>{{ tr('No matching decisions. Try changing the filters.', 'कोई निर्णय नहीं मिला। फ़िल्टर बदलें।') }}</p> }
+  @if (result.last_page > 1 || result.page > 1) {
+    <footer>
+      <button type="button" [disabled]="result.page <= 1" (click)="load(result.page - 1)">{{ tr('Previous', 'पिछला') }}</button>
+      {{ result.page }} / {{ result.last_page }}
+      <button type="button" [disabled]="result.page >= result.last_page" (click)="load(result.page + 1)">{{ tr('Next', 'अगला') }}</button>
+    </footer>
+  }
+}

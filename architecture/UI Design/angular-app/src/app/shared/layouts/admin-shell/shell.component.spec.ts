@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
 import { ShellComponent } from './shell.component';
 import { SessionService } from '../../../core/services/session.service';
+import { API_CONFIG } from '../../../core/api/api-config';
 
 describe('ShellComponent shared controls', () => {
   beforeEach(async () => {
@@ -38,6 +39,12 @@ describe('ShellComponent shared controls', () => {
     expect(home()).toBe('/admin/audit');
     expect(links()).toEqual(['/admin/access', '/admin/audit', '/admin/notifications']);
     expect(root.querySelector('.topbar-search-results button')).toBeNull();
+    session.setBackendUser({ role: 'admin', staff_access: { ...access, role_code: 'FINANCE_MANAGER',
+      role_name: 'Finance Manager', routes: ['access', 'notifications', 'audit', 'token-reviews', 'reconciliation'],
+      permissions: ['admin.audit.view', 'marketplace.finance.view'] } });
+    fixture.detectChanges();
+    expect(links().includes('/admin/token-reviews')).toBe(API_CONFIG.useBackend);
+    expect(links().includes('/admin/reconciliation')).toBe(API_CONFIG.useBackend);
   });
 
   it('finds current-portal navigation from global search and opens it', async () => {

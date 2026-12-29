@@ -1,0 +1,118 @@
+<header>
+  <h1>{{ tr('Finance reconciliation','वित्तीय मिलान') }}</h1>
+  <p>{{ tr('Read only · Freight is paid directly to the carrier. Fees and tokens are separate.','केवल देखने के लिए · भाड़ा सीधे वाहक को दिया जाता है। शुल्क और टोकन अलग हैं।') }}</p>
+</header>
+<form (ngSubmit)="search()">
+  <fieldset [disabled]="busy()">
+    <label>{{ tr('Booking reference','बुकिंग संदर्भ') }}
+      <input name="reference" type="search" maxlength="80" [(ngModel)]="q">
+    </label>
+    <label>{{ tr('Booking status','बुकिंग स्थिति') }}
+      <select name="status" [(ngModel)]="status">
+        <option value="">{{ tr('All bookings','सभी बुकिंग') }}</option>
+        @for (key of statuses; track key) { <option [value]="key">{{ label(key) }}</option> }
+      </select>
+    </label>
+    <label>{{ tr('Exception filter','अपवाद फ़िल्टर') }}
+      <select name="review" [(ngModel)]="review" (ngModelChange)="status = ''">
+        <option value="">{{ tr('All records','सभी रिकॉर्ड') }}</option>
+        @for (key of reviews; track key) {
+          <option [value]="key">{{ label(key === 'unissued' ? 'fee_not_issued' : key) }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit">{{ tr('Search','खोजें') }}</button>
+  </fieldset>
+</form>
+@if (busy()) { <p role="status">{{ tr('Loading balances…','शेष राशि लोड हो रही है…') }}</p> }
+@if (failed()) { <p role="alert">{{ tr('Cannot load balances. Check Finance access and search again.','राशियाँ लोड नहीं हुईं। वित्त अनुमति जाँचें और फिर खोजें।') }}</p> }
+@if (data(); as report) {
+  <div class="bar">
+    <strong role="status">{{ tr('Matching bookings','मिलती बुकिंग') }} · {{ report.total }}</strong>
+    <label><input type="checkbox" [checked]="flagged()" (change)="flagged.set(!flagged())">
+      {{ tr('Only flagged on this page','इस पृष्ठ पर केवल चिह्नित') }}</label>
+  </div>
+  @if (rows().length) {
+    <div class="metrics">
+      <div>{{ tr('Confirmed freight','पुष्ट भाड़ा') }}<b>{{ money(summary().included ? summary().confirmed : null) }}</b></div>
+      <div>{{ tr('Unpaid freight','बकाया भाड़ा') }}<b>{{ money(summary().included ? summary().unpaid : null) }}</b></div>
+      <div>{{ tr('Reserved within unpaid','बकाया में आरक्षित') }}<b>{{ money(summary().included ? summary().reserved : null) }}</b></div>
+      <div>{{ tr('Flagged bookings','चिह्नित बुकिंग') }}<b>{{ summary().flags }} / {{ rows().length }}</b></div>
+    </div>
+    <p>{{ tr('Freight totals cover visible rows with a calculated balance','भाड़े का योग केवल गणना वाली दिखाई गई बुकिंग का है') }} · {{ summary().included }} / {{ rows().length }}</p>
+  }
+  @for (row of rows(); track row.reference) {
+    <details>
+      <summary>
+        <span><strong>{{ row.reference }}</strong> · {{ label(row.status) }}</span>
+        <span>{{ tr('Gross freight','सकल भाड़ा') }} <b>{{ money(row.gross) }}</b></span>
+        <span>{{ tr('Unpaid freight','बकाया भाड़ा') }} <b>{{ money(row.freight?.unpaid) }}</b></span>
+        <span class="flags">
+          @for (issue of row.issues; track issue) { <span>{{ label(issue) }}</span> }
+          @empty { <small>{{ tr('No flags','कोई संकेत नहीं') }}</small> }
+        </span>
+      </summary>
+      <div class="sections">
+        <section>
+          <h2>{{ tr('Direct freight','प्रत्यक्ष भाड़ा') }}</h2>
+          @if (row.freight; as f) {
+            <dl>
+              <dt>{{ tr('Basis','आधार') }} · {{ label(row.allocation) }}</dt><dd>{{ money(f.basis) }}</dd>
+              <dt>{{ tr('Cargo offset','कार्गो कटौती') }}</dt><dd>{{ money(f.cargo_offset) }}</dd>
+              <dt>{{ tr('Confirmed','पुष्ट') }}</dt><dd>{{ money(f.confirmed) }}</dd>
+              <dt>{{ tr('Of which admin verified','जिसमें एडमिन द्वारा सत्यापित') }}</dt><dd>{{ money(f.admin_confirmed) }}</dd>
+              <dt>{{ tr('Released after review','समीक्षा के बाद मुक्त') }}</dt><dd>{{ money(f.released) }}</dd>
+              <dt>{{ tr('Reserved','आरक्षित') }}</dt><dd>{{ money(f.reserved) }}</dd>
+              <dt>{{ tr('Of which disputed','जिसमें विवादित') }}</dt><dd>{{ money(f.disputed) }}</dd>
+              <dt>{{ tr('Unreserved balance','अनारक्षित शेष') }}</dt><dd>{{ money(f.available) }}</dd>
+            </dl>
+          } @else { <p>{{ tr('Balance unavailable for this state or under review.','इस स्थिति में शेष उपलब्ध नहीं या समीक्षा जारी है।') }}</p> }
+        </section>
+        @for (party of parties; track party) {
+          @let side = row.sides[party];
+          <section>
+            <h2>{{ label(party) }}</h2>
+            <dl>
+              <dt>{{ tr('Booking token','बुकिंग टोकन') }}</dt><dd>{{ money(side.token_amount) }} · {{ label(side.token_state) }}</dd>
+              @if (side.decision) { <dt>{{ tr('Latest decision','नवीनतम निर्णय') }}</dt><dd>{{ label(side.decision) }}</dd> }
+              <dt>{{ tr('Fee on booking','बुकिंग शुल्क') }}</dt><dd>{{ money(side.expected_fee) }}</dd>
+              <dt>{{ tr('Statement','विवरण') }}</dt><dd>{{ side.fee ? label(side.fee.status) : label('mismatch') }}</dd>
+              @if (side.fee && side.fee.status !== 'unissued') {
+                <dt>{{ tr('Net credits','शुद्ध क्रेडिट') }}</dt><dd>{{ money(side.fee.credit) }}</dd>
+                <dt>{{ tr('Net collections','शुद्ध वसूली') }}</dt><dd>{{ money(side.fee.verified) }}</dd>
+                <dt>{{ tr('Collection reversals','वसूली वापसी') }}</dt><dd>{{ money(side.fee.reversed) }}</dd>
+                <dt>{{ tr('Pending review','समीक्षा लंबित') }}</dt><dd>{{ money(side.fee.pending) }}</dd>
+                <dt>{{ tr('Unpaid fees','बकाया शुल्क') }}</dt><dd>{{ money(side.fee.unpaid) }}</dd>
+              }
+            </dl>
+          </section>
+        }
+        <section>
+          <h2>{{ tr('Extra charges','अतिरिक्त शुल्क') }}</h2>
+          <dl>
+            <dt>{{ tr('Approved','स्वीकृत') }}</dt><dd>{{ money(row.extras?.approved) }}</dd>
+            <dt>{{ tr('Confirmed','पुष्ट') }}</dt><dd>{{ money(row.extras?.confirmed) }}</dd>
+            <dt>{{ tr('Reserved','आरक्षित') }}</dt><dd>{{ money(row.extras?.reserved) }}</dd>
+            <dt>{{ tr('Outstanding','बकाया') }}</dt><dd>{{ money(row.extras?.unpaid) }}</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>{{ tr('Separate compensation','अलग मुआवज़ा') }}</h2>
+          <dl>
+            <dt>{{ tr('Awarded','स्वीकृत राशि') }}</dt><dd>{{ money(row.compensation?.awarded) }}</dd>
+            <dt>{{ tr('Confirmed','पुष्ट') }}</dt><dd>{{ money(row.compensation?.confirmed) }}</dd>
+            <dt>{{ tr('Reserved','आरक्षित') }}</dt><dd>{{ money(row.compensation?.reserved) }}</dd>
+            <dt>{{ tr('Outstanding','बकाया') }}</dt><dd>{{ money(row.compensation?.outstanding) }}</dd>
+          </dl>
+        </section>
+      </div>
+    </details>
+  } @empty { <p>{{ tr('No matching rows on this page.','इस पृष्ठ पर कोई मिलान नहीं मिला।') }}</p> }
+  @if (report.last_page > 1 || report.page > 1) {
+    <footer>
+      <button [disabled]="report.page <= 1" (click)="load(report.page-1)">{{ tr('Previous','पिछला') }}</button>
+      {{ report.page }} / {{ report.last_page }}
+      <button [disabled]="report.page >= report.last_page" (click)="load(report.page+1)">{{ tr('Next','अगला') }}</button>
+    </footer>
+  }
+}

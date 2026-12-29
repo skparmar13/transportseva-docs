@@ -5,11 +5,19 @@ import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
-for (const scenario of ['cancellation','continue','freight']) {
+for (const journey of ['cancellation','continue','freight','transporter-poster','transporter-carrier','transporter-pair','driver-access']) {
+const driverJourney = journey === 'driver-access';
+const transporter = journey.startsWith('transporter-');
+const scenario = transporter || driverJourney ? 'freight' : journey;
+const ownerPortal = journey === 'transporter-poster' || journey === 'transporter-pair' ? 'transporter' : 'shipper';
+const carrierPortal = journey === 'transporter-carrier' || journey === 'transporter-pair' ? 'transporter' : 'truck-owner';
 const continuing = scenario === 'continue';
-test(continuing ? 'isolated in-transit dispute and continue trip' : scenario === 'cancellation' ? 'isolated cancellation and admin resolution' :
+test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' :
+  transporter ? 'isolated '+journey+' through freight reconciliation' :
+  continuing ? 'isolated in-transit dispute and continue trip' : scenario === 'cancellation' ? 'isolated cancellation and admin resolution' :
   'isolated booking from posting through final freight reconciliation', async ({ browser, baseURL }) => {
   test.skip(baseURL !== 'http://localhost:4311', 'Local production build only');
+  test.skip((transporter || driverJourney) && process.env.TS_BROWSER_QA !== '1', 'Dedicated browser QA schema only');
   test.setTimeout(900000);
   const fixture = resolve('e2e/support/isolated-booking.php');
   const password = randomBytes(18).toString('hex');
@@ -19,7 +27,7 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     CORS_ALLOWED_ORIGINS: baseURL, MAIL_MAILER: 'array', QUEUE_CONNECTION: 'null',
     CACHE_STORE: 'array', SESSION_DRIVER: 'array', TS_PAYMENT_PROVIDER: 'mock',
     TS_DIRECT_FREIGHT_ALLOCATION: 'gross' };
-  const {run, registration, driverId, booking: seeded} = JSON.parse(execFileSync('php', [fixture,scenario], {env, input: password, encoding:'utf8'}));
+  const {run, registration, driverId, booking: seeded} = JSON.parse(execFileSync('php', [fixture,journey], {env, input: password, encoding:'utf8'}));
   const api = 'http://127.0.0.1:8097/api';
   const phpOptions = execFileSync('php',['-m'],{encoding:'utf8'}).includes('Zend OPcache')
     ? [] : ['-d','zend_extension=php_opcache.dll'];
@@ -27,7 +35,7 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     '-S','127.0.0.1:8097',fixture], {env, windowsHide:true, stdio:'ignore'});
   try {
     await expect.poll(() => server.exitCode === null && server.pid !== undefined).toBe(true);
-    async function login(role: string) {
+    async function login(role: string, account = role) {
       const page = await browser.newPage({baseURL});
       page.setDefaultTimeout(60000);
       await page.route('**/runtime-config.js', route => route.fulfill({contentType:'application/javascript',
@@ -36,10 +44,10 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
         ? route.continue() : route.abort());
       const staff = role === 'admin';
       await page.goto(staff ? '/auth/staff/login' : '/auth/login');
-      await page.locator(staff ? 'input[name=email]' : '[name=identifier]').fill(role+'-'+run+'@example.test');
+      await page.locator(staff ? 'input[name=email]' : '[name=identifier]').fill(account+'-'+run+'@example.test');
       await page.locator('[name=password]').fill(password);
       await page.getByRole('button',{name:staff ? /sign in to staff console/i : /^log in$/i}).click();
-      await expect(page).toHaveURL('/'+(role==='customer'?'shipper':role)+'/dashboard',{timeout:45000});
+      await expect(page).toHaveURL(role === 'driver' ? '/driver/trips' : '/'+(role==='customer'?'shipper':role)+'/dashboard',{timeout:45000});
       return page;
     }
     function submission(page: Page, path: string, status: number) {
@@ -49,8 +57,9 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
           return (await response.json()).data;
         });
     }
-    const owner = await login('customer');
-    const carrier = await login('truck-owner');
+    const ownerRole = ownerPortal === 'shipper' ? 'customer' : ownerPortal;
+    const owner = await login(ownerRole, journey === 'transporter-pair' ? 'transporter-poster' : ownerRole);
+    const carrier = await login(carrierPortal);
     if (scenario !== 'freight') {
       const bookingPath = '/bookings?booking='+seeded.uuid;
       const base = '/marketplace-bookings/'+seeded.uuid;
@@ -122,7 +131,7 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
       }
       return;
     }
-    await owner.goto('/shipper/post-load');
+    await owner.goto('/'+ownerPortal+'/post-load');
     const submit = owner.locator('form button[type=submit]');
     await owner.locator('input#pickup-city').fill('Noida');
     await owner.locator('input#drop-city').fill('Jaipur');
@@ -135,8 +144,9 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     await budget.fill('20000');
     await expect(submit).toBeEnabled();
     const [load] = await Promise.all([submission(owner,'/loads',201), submit.click()]);
+    expect(load.posted_by_role).toBe(ownerPortal);
     const path = '/loads/'+load.uuid+'/applications';
-    await carrier.goto('/truck-owner/load-board/'+load.uuid);
+    await carrier.goto('/'+carrierPortal+'/load-board/'+load.uuid);
     await carrier.getByRole('button',{name:/apply for this load/i}).click();
     const vehicle = carrier.locator('select[name=vehicleRegNumber]');
     await vehicle.selectOption(registration);
@@ -146,7 +156,8 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     const [application] = await Promise.all([submission(carrier,path,201),
       carrier.getByRole('button',{name:/submit application/i}).click()]);
     const selected = path+'/'+application.uuid;
-    await owner.goto('/shipper/load-board/'+load.uuid);
+    expect(application.applicant_role).toBe(carrierPortal);
+    await owner.goto('/'+ownerPortal+'/load-board/'+load.uuid);
     const accept = owner.getByRole('button',{name:/accept.*19,000/i});
     await accept.click();
     const modal = owner.locator('app-modal').filter({hasText:'Agreed freight'});
@@ -161,8 +172,10 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     expect(accepted.status).toBe('accepted');
     expect(booking.status).toBe('awaiting_tokens');
     expect(Number(booking.gross_freight)).toBe(19000);
-    for (const [page,portal] of [[owner,'shipper'],[carrier,'truck-owner']] as const) {
-      await page.goto('/'+portal+'/bookings?booking='+booking.uuid);
+    const bookingUrl = (portal: string) =>
+      '/'+portal+'/'+(portal === 'transporter' ? 'requests' : 'bookings')+'?booking='+booking.uuid;
+    for (const [page,portal] of [[owner,ownerPortal],[carrier,carrierPortal]] as const) {
+      await page.goto(bookingUrl(portal));
       const card = page.locator('.card-body').filter({hasText:booking.booking_reference}).first();
       await expect(card).toContainText(load.load_id,{timeout:60000});
       await expect(card).toContainText('Steel coils');
@@ -177,7 +190,7 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
       expect(agreement.status === 'agreed').toBe(page === carrier);
     }
     const orders = '/marketplace-bookings/'+booking.uuid+'/token-orders';
-    for (const [page,portal,party] of [[owner,'shipper','owner'],[carrier,'truck-owner','provider']] as const) {
+    for (const [page,portal,party] of [[owner,ownerPortal,'owner'],[carrier,carrierPortal,'provider']] as const) {
       await page.goto('/'+portal+'/load-board/'+load.uuid);
       const pay = page.getByRole('button',{name:/^Pay token$/i});
       await expect(pay).toBeVisible({timeout:60000});
@@ -203,8 +216,8 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     }
     const base = '/marketplace-bookings/'+booking.uuid;
     async function open(page: Page) {
-      const portal = page === carrier ? 'truck-owner' : 'shipper';
-      await page.goto('/'+portal+'/bookings?booking='+booking.uuid);
+      const portal = page === carrier ? carrierPortal : ownerPortal;
+      await page.goto(bookingUrl(portal));
       const card = page.locator('.card-body').filter({hasText:booking.booking_reference}).first();
       await expect(card).toBeVisible({timeout:60000});
       return card;
@@ -224,6 +237,55 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     await card.getByRole('button',{name:'Assign Driver',exact:true}).click();
     await carrier.locator('select[name=driverIdInput]').selectOption(driverId);
     expect((await act(carrier,'Assign')).workflow.driver_assignment.driver_uuid).toBe(driverId);
+    const driver = driverJourney ? await login('driver') : null;
+    const driverRecord = '/truck-owner/drivers/'+driverId;
+    const driverTrip = '/account/driver/trips/'+booking.uuid;
+    const driverRow = '[data-trip-row="'+booking.uuid+'"]';
+    let linkId: string;
+    async function driverRequest(path: string, status = 200, upload = false) {
+      if (!driver) throw new Error('Expected signed-in QA driver');
+      const result = await driver.evaluate(async ({url, upload}) => {
+        const body = new FormData();
+        if (upload) {
+          body.set('kind','receipt');
+          body.set('files[0]',new Blob(['Synthetic QA driver evidence'],{type:'text/plain'}),'qa.txt');
+        }
+        const response = await fetch(url,{method: upload ? 'POST' : 'GET', body:upload ? body : undefined,
+          headers:{Accept:'application/json',Authorization:'Bearer '+localStorage.getItem('transportseva.access_token')}});
+        return {status:response.status,data:response.ok && response.headers.get('content-type')?.includes('json')
+          ? (await response.json()).data : null};
+      },{url:api+path,upload});
+      expect(result.status,path).toBe(status);
+      return result.data;
+    }
+    async function saveAccess(page: Page, path: string) {
+      const form = page.locator('[data-driver-link-form]');
+      await form.locator('[name=linkPassword]').fill(password);
+      await form.locator('[name=linkAttested]').check();
+      const [result] = await Promise.all([submission(page,path,200),
+        form.getByRole('button',{name:'Save driver access',exact:true}).click()]);
+      return result;
+    }
+    if (driver) {
+      await carrier.goto(driverRecord);
+      await carrier.getByRole('button',{name:'Create driver invitation',exact:true}).click();
+      const invitation = await saveAccess(carrier,'/account/drivers/'+driverId+'/account-links');
+      linkId = invitation.link.uuid;
+      await driverRequest(driverTrip,404);
+      expect((await driverRequest('/account/driver/trips')).totals.total).toBe(0);
+      await driver.goto('/driver/carrier-links');
+      await driver.getByRole('button',{name:'Accept carrier invitation',exact:true}).click();
+      await driver.locator('[name=invitationCode]').fill(invitation.invitation_code);
+      const consent = await saveAccess(driver,'/account/driver/carrier-links/accept');
+      expect(consent.effective_access).toBe(true);
+      await expect(driver.locator('[data-driver-link]')).toContainText('Operational access active');
+      await driver.goto('/driver/trips');
+      await expect(driver.locator(driverRow)).toBeVisible({timeout:60000});
+      await driver.locator(driverRow).locator('a').first().click();
+      await expect(driver).toHaveURL('/driver/trips/'+booking.uuid);
+      await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference);
+      await expect(driver.locator('[data-trip-booking-link]')).toHaveCount(0);
+    }
     await open(carrier);
     expect((await act(carrier,'Mark Loading Completed')).workflow.loading_completed_at).toBeTruthy();
     await open(owner);
@@ -264,6 +326,12 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     const shipperCard = await open(owner);
     await expect(shipperCard.locator('[data-life-group=trip]')).toContainText(/in transit/i);
     const receiptPath = base+'/delivery/records';
+    if (driver) {
+      const detail = await driverRequest(driverTrip);
+      expect(detail.trip.agreed_freight).toBeNull();
+      expect(detail.trip.delivery).toBeNull();
+      await driverRequest(receiptPath,403,true);
+    }
     async function deliveryPanel(page: Page) {
       const bookingCard = await open(page);
       await bookingCard.getByRole('button',{name:/^Delivery and proof of delivery/i}).click();
@@ -291,6 +359,12 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     await form.locator('[name=delivery-attested]').check();
     const [receipt] = await Promise.all([submission(carrier,receiptPath,201),
       form.getByRole('button',{name:'Save delivery evidence'}).click()]);
+    if (driver) {
+      const pending = await driverRequest(driverTrip);
+      expect(pending.pod.status).toBe('pending_approval');
+      expect(pending.pod.file_name).toBeNull();
+      expect(pending.pod.download_available).toBe(false);
+    }
     const reviewPanel = await deliveryPanel(owner);
     const row = reviewPanel.locator('[data-delivery-record="'+receipt.uuid+'"]');
     await expect(row).toContainText(reference,{timeout:60000});
@@ -298,6 +372,29 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
     const [review] = await Promise.all([submission(owner,receiptPath+'/'+receipt.uuid+'/review',200),
       row.getByRole('button',{name:'Accept clean final POD',exact:true}).click()]);
     expect(review.summary.status).toBe('delivered_clean');
+    if (driver) {
+      await driver.goto('/driver/pod');
+      await expect(driver.getByRole('heading',{name:'POD Status',exact:true})).toBeVisible();
+      await expect(driver.locator(driverRow)).toContainText(/approved/i,{timeout:60000});
+      await driver.locator(driverRow).locator('a').first().click();
+      await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference);
+      await expect(driver.getByRole('button',{name:'Download original POD'})).toHaveCount(0);
+      await driverRequest(base+'/pod/download',403);
+      await carrier.goto(driverRecord);
+      await carrier.getByRole('button',{name:'End this access link',exact:true}).click();
+      await carrier.locator('[name=linkReason]').fill('Synthetic QA completed delivery access ended.');
+      await saveAccess(carrier,'/driver-account-links/'+linkId!+'/revoke');
+      await driverRequest(driverTrip,404);
+      await driver.reload();
+      await expect(driver.locator('app-shipper-trip-details [role=alert]')).toBeVisible({timeout:60000});
+      await expect(driver.locator('[data-trip-reference]')).toHaveCount(0);
+      expect((await driverRequest('/account/driver/trips')).totals.total).toBe(0);
+      await driver.goto('/driver/pod');
+      await expect(driver.getByRole('heading',{name:'POD Status',exact:true})).toBeVisible();
+      await expect(driver.locator(driverRow)).toHaveCount(0);
+      await open(carrier);
+      return;
+    }
     const payments = base+'/direct-payments';
     async function ledger(page: Page, received: number) {
       const panel = (await open(page)).locator('[data-direct-payments]');
@@ -336,7 +433,7 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
       await ledger(page,19000);
       const finalCard = await open(page);
       await expect(finalCard.locator('[data-life-group=trip]')).toContainText('Delivered');
-      const portal = page === owner ? 'shipper' : 'truck-owner';
+      const portal = page === owner ? ownerPortal : carrierPortal;
       const side = page === owner ? 'owner' : 'provider';
       await page.goto('/'+portal+'/payments');
       const feeRow = page.locator('[data-fee-row="'+booking.uuid+'-'+side+'"]');
@@ -348,7 +445,7 @@ test(continuing ? 'isolated in-transit dispute and continue trip' : scenario ===
       await expect(token).toHaveCount(1,{timeout:60000});
       await expect(token).toContainText(page === owner ? 'Load poster' : 'Carrier');
       await expect(token.locator('.status-pill')).toHaveText('Paid');
-      await expect(token.locator('a')).toHaveAttribute('href','/'+portal+'/bookings?booking='+booking.uuid);
+      await expect(token.locator('a')).toHaveAttribute('href',bookingUrl(portal));
     }
   } finally {
     server.kill();

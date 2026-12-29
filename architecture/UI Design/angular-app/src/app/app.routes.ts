@@ -88,6 +88,8 @@ export const routes: Routes = [
       { path: 'receipt-reviews', title: 'Disputed Receipt Reviews | TransportSeva', loadComponent: () => import('./features/recipient-payments/receipt-review-queue.component').then(m => m.ReceiptReviewQueueComponent) },
       { path: 'bank-reviews', title: 'Recipient Bank Reviews | TransportSeva', loadComponent: () => import('./features/recipient-payments/recipient-bank-review.component').then(m => m.RecipientBankReviewComponent) },
       ...(API_CONFIG.useBackend ? [
+        { path: 'reconciliation', title: 'Finance Reconciliation | TransportSeva', loadComponent: () => import('./features/payments/reconciliation.component').then(m => m.ReconciliationComponent) },
+        { path: 'token-reviews', title: 'Disputed Booking Tokens | TransportSeva', loadComponent: () => import('./features/payments/token-review.component').then(m => m.TokenReviewComponent) },
         { path: 'companies', pathMatch: 'full' as const, redirectTo: 'access' },
         { path: 'settings', pathMatch: 'full' as const, redirectTo: 'access' },
       ] : [

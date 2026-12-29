@@ -40,6 +40,10 @@ export const PORTAL_CONFIGS: Record<PortalRole, PortalConfig> = {
         {label:'Cargo Award Reversals',labelKey:'nav.cargoAwardReversals',icon:'i-shield',path:'cargo-award-reversals'},
         { label: 'Extra-charge receipt reviews', labelKey: 'nav.extraReceiptReviews', icon: 'i-shield', path: 'extra-receipt-reviews' },
           { label: 'Compensation settlements', labelKey: 'nav.compensation', icon: 'i-invoice', path: 'compensation' },
+        ...(API_CONFIG.useBackend ? [
+          { label: 'Finance reconciliation', labelKey: 'nav.reconciliation', icon: 'i-invoice', path: 'reconciliation' },
+          { label: 'Disputed booking tokens', labelKey: 'nav.tokenReviews', icon: 'i-invoice', path: 'token-reviews' },
+        ] : []),
         { label: 'Platform Fee Reconciliation', labelKey: 'nav.feeBilling', icon: 'i-invoice', path: 'fee-billing' },
         { label: 'Recipient Bank Reviews', labelKey: 'nav.bankReviews', icon: 'i-shield', path: 'bank-reviews' },
         { label: 'Dashboard', labelKey: 'nav.dashboard', icon: 'i-grid', path: 'dashboard' },

@@ -966,6 +966,8 @@ export const EN: Record<string, string> = {
   'nav.extraReceiptReviews': 'Extra-charge receipt reviews',
   'nav.compensation': 'Compensation settlements',
   'nav.platformFees': 'Platform fees',
+  'nav.reconciliation': 'Finance reconciliation',
+  'nav.tokenReviews': 'Disputed booking tokens',
   'nav.feeBilling': 'Platform Fee Reconciliation',
   'nav.receiptReviews': 'Disputed Receipt Reviews',
   'nav.bankReviews': 'Recipient Bank Reviews',

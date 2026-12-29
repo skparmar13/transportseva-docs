@@ -1,7 +1,21 @@
 {
-  "reviewDate": "27/12/2026",
+  "reviewDate": "29/12/2026",
   "mode": "Backend-enabled local application; source wiring assessment, not production sign-off",
   "groups": [
+    {
+      "files": ["payments/reconciliation"],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "admin/reconciliation",
+      "note": "Finance-only, read-only booking reconciliation with distinct freight, fees, adjustments, token states and exceptions."
+    },
+    {
+      "files": ["payments/token-review"],
+      "status": "api_connected",
+      "priority": "P1",
+      "anchor": "admin/token-reviews",
+      "note": "Finance Manager only. Read-only per-party dispute decisions, token state, exception filtering and server pagination."
+    },
     {
       "files": [
         "driver/carrier-links/driver-carrier-links"

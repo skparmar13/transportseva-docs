@@ -1,10 +1,74 @@
 # TransportSeva progress and continuation plan
 
-Updated **28/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated **29/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
 ## Current status and remaining work
+
+**29 December 2026. [Fresh onboarding and KYC acceptance](audit/FRESH_ONBOARDING_2026-12-29.md) passed locally.**
+All four roles completed API signup and verification. Both driver-specific signup
+steps now require a matching invitation. The combined Laravel run passed 26
+tests with 472 assertions. Browser signup and external delivery remain unverified.
+
+**29 December 2026. [Ordinary cancellation refund recovery](audit/CANCELLATION_REFUNDS_2026-12-29.md) implemented locally.**
+Eight new fake-provider cases passed. The combined run passed 30 Laravel tests
+and 282 assertions. Verify the provider's missing-refund response and concurrent
+sessions before live activation. Disputed refunds remain blocked.
+
+**29 December 2026. [Cashfree webhook safeguards](audit/CASHFREE_WEBHOOK_2026-12-29.md) implemented locally.**
+The webhook, cancellation and booking lifecycle selection passed 22 Laravel
+tests with 217 assertions. Provider sandbox acceptance remains pending.
+
+**29 December 2026. [Full product readiness review](audit/PRODUCT_READINESS_2026-12-29.md) complete. Hold public launch.**
+All 26 source checks passed across 145 routes.
+Next, close the staff review and booking recovery coverage gaps.
+Staging and Finance approvals remain pending.
+
+**29 December 2026. [Finance reconciliation dashboard](audit/FINANCE_DASHBOARD_2026-12-29.md) complete locally.**
+Finance Managers can inspect booking balances and exceptions at
+`/admin/reconciliation`. The API matched the six completed QA bookings.
+The [accounting architecture](deployment/ACCOUNTING_JOURNAL_AND_EXPORT.md)
+is drafted for owner review. Seven synthetic preview tests passed.
+The [isolated accounting export rehearsal](deployment/accounting-rehearsal.test.mjs)
+passed five consecutive runs. Six journals reconciled at ₹4,621 per side.
+The [Finance approval checklist](deployment/ACCOUNTING_INTEGRATION_APPROVAL.md)
+and [12-rule register](deployment/accounting-mapping-review.csv) are ready.
+Advanced recovery testing passed five consecutive runs with overlapping batches,
+worker termination, rejection holds and duplicate replay. Six unique journals
+reconciled. The [closed-period rehearsal](deployment/accounting-periods.test.mjs)
+covers late entries, independent approvals, duplicate requests and audit history
+in isolated SQLite. The [concurrent close and calendar tests](deployment/accounting-boundaries.test.mjs)
+verified both lock orders. All 16 accounting tests passed under three host
+timezones. The [opening balance rehearsal](deployment/accounting-cutover.test.mjs)
+matched snapshot and historical replay balances at ₹1,021 receivable.
+Both modes recovered from three worker interruption points. Source and journal
+checks detected gaps despite matching balances. The [backup rehearsal](deployment/ACCOUNTING_JOURNAL_AND_EXPORT.md)
+restored both modes, replayed two later transactions each and reconciled
+₹1,021 receivable with no duplicates. The [fallback tests](deployment/accounting-cutover.test.mjs)
+recovered from earlier verified copies and blocked incomplete recovery.
+All 39 accounting tests passed in isolated QA.
+Finance review and destination selection remain pending.
+Posting, external delivery and live payments remain disabled.
+
+**29 December 2026. [Financial reconciliation and journal gap analysis](audit/FINANCIAL_RECONCILIATION_2026-12-29.md) complete.**
+SQL and Laravel agreed on ₹19,000 outstanding across six completed synthetic
+bookings. This is the driver journey that ended before receipt reporting.
+No fee statements were issued for the ₹13,452 recorded in completed booking
+terms. The read-only dashboard now shows these amounts separately.
+
+**29 December 2026. [Driver acceptance](audit/DRIVER_ACCEPTANCE_2026-12-29.md) passed locally.**
+Verified consent, trip visibility, carrier POD submission, driver status-only
+access and revocation. Fixed pending final receipt status.
+
+**28 December 2026. [Transporter browser acceptance](audit/TRANSPORTER_ACCEPTANCE_2026-12-28.md) passed.**
+Three role pairings completed through POD approval and zero outstanding freight.
+Driver acceptance followed on 29 December.
+
+**28 December 2026. Finance token review completed locally.**
+[Verification and access rules](audit/FINANCE_TOKEN_REVIEW_2026-12-28.md).
+The [updated inventory](audit/progress-route-inventory-2026-12-28.json)
+contains 144 screens, including 143 API-connected routes.
 
 **28 December 2026. Local deployment rehearsal passed.** The
 [runbook](deployment/STAGING_AND_RESTORE_PLAN.md) records the synthetic
@@ -178,10 +242,13 @@ guard tests. No signed-in Laravel sessions or live payments were used.
 | 1 | Screen inventory, legacy finance and GPS access | Backend mode excludes 19 prototype routes. |
 | 2 | Release screen and access review | Onboarding, Admin and Company redirects complete. No active screens classified as mixed or prototype. |
 | 3 | Staff and security acceptance | Finance, Support, private KYC/POD downloads and account recovery checked locally. Repeat with deployed services in staging. |
-| 4 | Performance and production build | Passed at 654.19 kB. The existing 500 kB warning remains. |
+| 4 | Performance and production build | Passed at 654.98 kB. The existing 500 kB warning remains. |
 | 5 | Local regression | Complete across isolated runs. Keep the 25 legacy cases in their dedicated test profile. |
-| 6 | Staging and operations | Local recovery and frontend configuration rehearsal passed. Await approved target, service credentials, staff mappings and recovery owners. Verify TLS, workers, alerts, KYC and key recovery, and full release rollback on staging. |
-| Separate scope | Financial accounting, tax invoices and live integrations | Journal posting remains open. Tax invoices require approval. SMS/email, live payment execution and GPS are deferred. |
+| 6 | Finance token review | Complete locally. The read-only worklist links dispute decisions to current token status. |
+| 7 | Transporter and driver journeys | All three transporter pairings and the driver consent, POD and revocation journey passed locally. |
+| 8 | Staging and operations | Local recovery and frontend configuration rehearsal passed. Await approved target, service credentials, staff mappings and recovery owners. Verify TLS, workers, alerts, KYC and key recovery, and full release rollback on staging. |
+| 9 | Financial reconciliation | Dashboard and exception reporting complete locally. Repeat staff access checks and measure query performance on staging. |
+| Separate scope | Financial accounting, tax invoices and live integrations | Shadow journal and export proposal drafted. Owner approval pending before writes. Tax invoices require approval. SMS/email, live payment execution and GPS are deferred. |
 
 See [local acceptance evidence](#start-the-next-context-here) and the
 [staging plan](deployment/STAGING_AND_RESTORE_PLAN.md). Update this summary
@@ -746,8 +813,8 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 > chose Continue. Both portals reopened the original trip with matching return
 > links. Both tokens remained paid. The first navigation check exceeded 12s,
 > then passed with the trip suite's 60s timeout. Pre-trip cancellation also passed.
-> Next, validate the approved staging host, origins, isolated database and persistent volume, verify supervised workers and alerts, then rehearse a full restore and rollback. Keep legacy modules disabled in V1.
-> Staging acceptance and restore rehearsal remain open.
+> Next locally, test Admin compliance rejection, corrected KYC submission, approval and marketplace access with isolated QA accounts. Keep live provider actions and journal posting off.
+> When staging is available, validate the target and workers, then rehearse full recovery and rollback.
 > Preserve existing work and main transportseva records.
 
 Reference release tooling:

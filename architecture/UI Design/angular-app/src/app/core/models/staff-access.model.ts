@@ -24,6 +24,8 @@ export function staffHomePath(access: StaffAccess | null | undefined): string {
 
 // Display/navigation only: the API independently authorizes every request.
 export function staffRouteAllowed(access: StaffAccess | null | undefined, path: string): boolean {
+  if (path === 'token-reviews' || path === 'reconciliation') return !!access?.ready && access.role_code === 'FINANCE_MANAGER'
+    && access.routes.includes(path) && access.permissions.includes('marketplace.finance.view');
   // These demo screens have no backend staff workflow, even for Super Admin.
   if (path === 'companies' || path === 'settings') return false;
   if (path === 'cms') return !!access?.ready && access.role_code === 'SUPER_ADMIN'

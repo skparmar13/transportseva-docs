@@ -1,6 +1,6 @@
 # TransportSeva V1 backend development plan
 
-Current progress and next-context handoff (28/12/2026)
+Current progress and next-context handoff (29/12/2026)
 [PROGRESS_AND_NEXT_STEPS.md](PROGRESS_AND_NEXT_STEPS.md). This contains the ordered
 remaining backlog, latest evidence, data-preservation notes and restart instructions.
 
@@ -15,6 +15,42 @@ booking and POD authorization, monitoring queries and a frontend configuration
 rollback. Full staging recovery and cross-version rollback remain open.
 
 ## Current implementation status
+
+The [Finance token review](audit/FINANCE_TOKEN_REVIEW_2026-12-28.md) is
+complete locally. [Transporter acceptance](audit/TRANSPORTER_ACCEPTANCE_2026-12-28.md)
+passed for all three role pairings. [Driver acceptance](audit/DRIVER_ACCEPTANCE_2026-12-29.md)
+passed after correcting pending final POD status. The
+[financial audit](audit/FINANCIAL_RECONCILIATION_2026-12-29.md) reconciled
+the completed browser bookings and examined legacy ledger capabilities.
+The [Finance dashboard](audit/FINANCE_DASHBOARD_2026-12-29.md) is complete
+locally. The [accounting architecture](deployment/ACCOUNTING_JOURNAL_AND_EXPORT.md)
+proposes a shadow journal and controlled export. Seven synthetic tests passed.
+The [isolated export rehearsal](deployment/accounting-rehearsal.test.mjs)
+passed five consecutive runs. The [Finance approval checklist](deployment/ACCOUNTING_INTEGRATION_APPROVAL.md)
+and 12-rule register are ready for review. No accounting destination is selected.
+Advanced recovery passed five consecutive runs covering overlapping batches,
+worker termination, rejection recovery and replay. The [period tests](deployment/accounting-periods.test.mjs)
+cover backdating, reviewed adjustments, period locks and audit history in isolated QA.
+The [boundary tests](deployment/accounting-boundaries.test.mjs) verified both close/post
+orders and local date transitions in SQLite. All 16 tests passed in three host timezones.
+The [cutover rehearsal](deployment/accounting-cutover.test.mjs) verified opening
+balances, overlapping history, duplicate prevention and cross-cutover corrections.
+Restart recovery passed for both cutover modes before and after commit, including
+source completeness and journal identity checks. Backup restoration and replay
+passed in both modes. Seven fallback scenarios verified backup selection,
+transaction recovery and refusal of incomplete restores. All 39 accounting
+tests passed in isolated QA. Production disaster recovery remains unverified.
+The [29 December product review](audit/PRODUCT_READINESS_2026-12-29.md)
+identified [webhook safeguards](audit/CASHFREE_WEBHOOK_2026-12-29.md), now implemented
+locally with 22 tests and 217 assertions passing across three suites.
+[Cancellation refund recovery](audit/CANCELLATION_REFUNDS_2026-12-29.md) now
+passes the combined 30-test selection with 282 assertions.
+[Fresh onboarding and KYC acceptance](audit/FRESH_ONBOARDING_2026-12-29.md)
+passed 26 tests with 472 assertions. Next, Admin compliance review and
+resubmission, then checkout and linked-booking recovery. Use local
+fixtures while staging and Finance approvals remain pending.
+Keep the report read-only while posting rules await approval.
+The [product audit](audit/PRODUCT_READINESS_2026-12-28.md) defines release gates.
 
 This section is the current roadmap. The phases below originated as an earlier
 architecture proposal; their existence is not evidence that a screen or external
@@ -370,7 +406,7 @@ charge reports or linked corrections block the change.
 | Order | Remaining item | Required result |
 | --- | --- | --- |
 | 1 | Remaining financial corrections and approved tax invoicing | Extra-charge, direct-freight and compensation receipt finding corrections and platform-fee reversals now use two-admin approval and dependency blocking. Cargo-award reversals now retain original records and block dependent records. Explicit linked replacement claims are now implemented; sources remain closed to implicit reopening. The owner explicitly deferred statutory tax invoices pending approved billing identity and tax treatment. Token refund/retention execution remains separate from recording a decision. |
-| 2 | Remaining screen cutover within the chosen release scope | Replace or keep disabled the remaining prototypes, including Company/Driver Documents and remaining Company/workspace screens. Driver Trips now uses consented assignments and the Driver dashboard redirects there. Public marketing figures and Company/workspace prototypes need explicit scope decisions. Use the [screen assessments](audit/screen-assessments.json), not a blanket “all screens working” claim. |
+| 2 | Signed-in screen acceptance | All 145 active routes have reviewed source wiring. Transporter and driver journeys passed locally. Repeat on staging and verify Finance access. Leave Company tenancy and Offline Customers out of V1 unless approved. |
 | 3 | Staging and release acceptance | Provision approved infrastructure, supervise queues/scheduler, configure private storage and monitoring, restore DB plus files/keys in isolation, and execute security, performance and complete role/route acceptance on staging. Review non-local staff grants and lockout recovery before enforcement. See the [staging/restore plan](deployment/STAGING_AND_RESTORE_PLAN.md). |
 | Deferred by owner | Real external-service activation | Actual SMS/email delivery, live token/payment-provider execution and physical AIS-140 moving-device validation require providers/infrastructure and authorised real tests. They remain deferred; controlled local tests do not establish production delivery, transfers or real GPS operation. |
 

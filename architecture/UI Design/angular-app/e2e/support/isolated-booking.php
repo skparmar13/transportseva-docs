@@ -43,7 +43,8 @@ if (($argv[1] ?? '') === 'release-reviewer') {
 if (($argv[1] ?? '') === 'review') {
     $booking = MarketplaceBooking::where('uuid', $argv[2])->sole();
     $owner = User::where('uuid', $booking->provider_uuid)->sole();
-    if (!password_verify($password, $owner->password) || !preg_match('/^truck-owner-[a-z0-9]{12}@example\.test$/', $owner->email)) {
+    $carrierRole = $releaseBrowser && $owner->isTransporter() ? 'transporter' : 'truck-owner';
+    if (!password_verify($password, $owner->password) || !preg_match('/^'.$carrierRole.'-[a-z0-9]{12}@example\.test$/', $owner->email)) {
         throw new RuntimeException('Expected this run’s synthetic carrier.');
     }
     $vehicle = MarketplaceVehicle::where('owner_uuid', $owner->uuid)
@@ -57,18 +58,34 @@ if (($argv[1] ?? '') === 'review') {
     return;
 }
 $run = strtolower(Str::random(12));
+$driverJourney = ($argv[1] ?? '') === 'driver-access';
+if ($driverJourney && !$releaseBrowser) {
+    throw new RuntimeException('Driver acceptance requires the browser QA schema.');
+}
+$driverPhone = '79'.random_int(10000000, 99999999);
 $inTransit = ($argv[1] ?? '') === 'continue';
 $needsReviewer = $inTransit || ($argv[1] ?? '') === 'cancellation';
-foreach ($needsReviewer ? ['admin','customer','truck-owner'] : ['customer','truck-owner'] as $role) {
+$roles = match ($argv[1] ?? '') {
+    'driver-access' => ['driver', 'customer', 'truck-owner'],
+    'transporter-poster' => ['transporter', 'truck-owner'],
+    'transporter-carrier' => ['customer', 'transporter'],
+    'transporter-pair' => ['transporter', 'transporter'],
+    default => $needsReviewer ? ['admin','customer','truck-owner'] : ['customer','truck-owner'],
+};
+if (in_array('transporter', $roles, true) && !$releaseBrowser) {
+    throw new RuntimeException('Transporter acceptance requires the browser QA schema.');
+}
+foreach ($roles as $index => $role) {
+    $account = ($argv[1] ?? '') === 'transporter-pair' && $index === 0 ? 'transporter-poster' : $role;
     $user = new User();
     $user->forceFill([
-        'uuid' => (string) Str::uuid(), 'email' => "$role-$run@example.test",
+        'uuid' => (string) Str::uuid(), 'email' => "$account-$run@example.test",
         'first_name' => 'Booking', 'last_name' => 'Tester',
-        'phone' => '9'.random_int(100000000,999999999), 'user_type' => $role,
+        'phone' => $role === 'driver' ? '+91'.$driverPhone : '9'.random_int(100000000,999999999), 'user_type' => $role,
         'password' => $password, 'status' => 'active', 'is_verified' => true,
         'profile_completed_at' => now(), 'email_verified_at' => now(),
     ])->save();
-    $actors[$role] = $user;
+    $actors[$account] = $user;
 }
 if ($needsReviewer) {
     $owner = $actors['customer'];
@@ -128,7 +145,7 @@ MarketplaceVehicle::query()->create([
 $driverId = (string) Str::uuid();
 MarketplaceDriver::create([
     'uuid' => $driverId, 'owner_uuid' => $user->uuid, 'name' => 'QA Dispatch Driver',
-    'phone' => '9'.random_int(100000000,999999999), 'license_number' => 'QADL'.strtoupper($run),
+    'phone' => $driverPhone, 'license_number' => 'QADL'.strtoupper($run),
     'status' => 'available', 'created_by' => $user->uuid,
 ]);
 echo json_encode(compact('run','registration','driverId'));

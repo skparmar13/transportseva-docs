@@ -1,0 +1,13 @@
+rule_id,source,trigger,debit_symbol,credit_symbol,debit_gl_code,credit_gl_code,dimensions,decision,reviewer,decision_date,evidence_ref
+F01,platform_fee_statements,Owner issue original_amount,fee_receivable,fee_control,,,,PENDING,,,
+F02,platform_fee_statements,Provider issue original_amount,fee_receivable,fee_control,,,,PENDING,,,
+F03,platform_fee_decisions,Final confirmed_amount only,collection_clearing,fee_receivable,,,,PENDING,,,
+F04,platform_fee_adjustments,Approved credit,fee_control,fee_receivable,,,,PENDING,,,
+F05,platform_fee_adjustments,Checked credit_reversal,original_credit,original_debit,,,,PENDING,,,
+F06,platform_fee_adjustments,Checked collection_reversal,original_credit,original_debit,,,,PENDING,,,
+T01,verified_provider_movement,Verified capture,provider_clearing,token_control,,,,PENDING,,,
+T02,verified_provider_movement,Verified full refund linked to capture,token_control,provider_clearing,,,,PENDING,,,
+X01,direct_freight,Receipts and freight adjustments,evidence_only,evidence_only,,,,PENDING,,,
+X02,platform_fee_reports,Pending or rejected amounts,evidence_only,evidence_only,,,,PENDING,,,
+X03,booking_token_orders,Status or decision without movement,evidence_only,evidence_only,,,,PENDING,,,
+X04,unmapped,Retention or partial refunds or chargebacks or settlement fees,hold,hold,,,,PENDING,,,
