@@ -9,6 +9,7 @@ import { TranslatePipe } from '../../../core/i18n';
 import { API_CONFIG } from '../../../core/api/api-config';
 import { ApiAuthService } from '../../../core/api/api-auth.service';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/api/api-error';
+import { bookingReturn } from '../../../core/guards/booking-return';
 
 @Component({
   selector: 'app-login',
@@ -76,7 +77,9 @@ export class LoginComponent {
           const role = this.backendRole(user.role ?? user.roles?.[0] ?? '');
           this.session.setBackendUser(user);
           this.session.setRole(role);
-          this.router.navigate([this.session.portal().basePath, this.session.homePath()]);
+          const target = bookingReturn(this.route.snapshot.queryParamMap.get('returnUrl') ?? '', role);
+          if (target) this.router.navigateByUrl(target);
+          else this.router.navigate([this.session.portal().basePath, this.session.homePath()]);
         },
         error: (error) => {
           this.submitting.set(false);

@@ -31,7 +31,10 @@ export class BookingDispatchComponent {
     const base = this.session.portal().basePath;
     if (kind === 'booking_vehicle') return [base, this.session.role() === 'transporter' ? 'requests' : 'bookings'];
     const segment = kind === 'driver' ? 'drivers' : 'vehicles';
-    return [base, ...(this.session.role() === 'transporter' ? ['fleet', segment] : [segment]), id];
+    if (this.session.role() === 'transporter') {
+      return kind === 'driver' ? [base, 'fleet', 'drivers', id] : [base, 'fleet', id];
+    }
+    return [base, segment, id];
   }
   start() {
     if (!this.canStart() || !this.providerSide() || !this.checks()?.ready || !this.attested || this.routeNote.trim().length < 10 || this.busy()) return;

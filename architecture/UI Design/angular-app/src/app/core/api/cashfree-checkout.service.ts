@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, from, switchMap, throwError } from 'rxjs';
+import { Observable, from, switchMap, throwError, timeout } from 'rxjs';
 
 interface CashfreeSdk {
   checkout(options: { paymentSessionId: string; redirectTarget?: '_self' | '_blank' | '_modal' }): Promise<unknown>;
@@ -16,6 +16,7 @@ export class CashfreeCheckoutService {
   open(paymentSessionId: string, mode: 'sandbox' | 'production' = 'sandbox'): Observable<unknown> {
     if (!paymentSessionId) return throwError(() => new Error('Missing Cashfree payment session.'));
     return this.loadSdk().pipe(
+      timeout(20000),
       switchMap(() => {
         if (!window.Cashfree) return throwError(() => new Error('Cashfree checkout SDK unavailable.'));
         return from(window.Cashfree({ mode }).checkout({ paymentSessionId, redirectTarget: '_modal' }));
@@ -35,8 +36,9 @@ export class CashfreeCheckoutService {
       const script = document.createElement('script');
       script.src = this.scriptUrl; script.async = true;
       script.onload = () => { subscriber.next(); subscriber.complete(); };
-      script.onerror = () => subscriber.error(new Error('Cashfree SDK failed to load.'));
+      script.onerror = () => { script.remove(); subscriber.error(new Error('Cashfree SDK failed to load.')); };
       document.head.appendChild(script);
+      return () => { if (!window.Cashfree) script.remove(); };
     });
   }
 }

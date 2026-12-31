@@ -30,6 +30,25 @@ describe('Finance reconciliation', () => {
     ]});
   });
 
+  it('keeps a reversed owner collection separate from carrier collections and pending reports', () => {
+    const owner = {...side,expected_fee:100300,fee:{status:'collection_not_recorded',
+      credit:0,verified:0,reversed:50000,pending:0,unpaid:100300}};
+    const provider = {...side,expected_fee:100300,fee:{status:'awaiting_review',
+      credit:0,verified:30000,reversed:0,pending:12550,unpaid:70300}};
+    const item = {...row,sides:{owner,provider},issues:['owner_fee_unpaid','provider_fee_unpaid','provider_fee_pending']};
+    get.and.returnValue(of({data:{items:[item],page:1,last_page:1,total:1}}));
+    const fixture = TestBed.createComponent(ReconciliationComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const values = (label: string) => Array.from(root.querySelectorAll('dt'))
+      .filter(term => term.textContent?.trim() === label)
+      .map(term => term.nextElementSibling?.textContent?.trim());
+    expect(values('Net collections')).toEqual(['₹0.00','₹300.00']);
+    expect(values('Collection reversals')).toEqual(['₹500.00','₹0.00']);
+    expect(values('Pending review')).toEqual(['₹0.00','₹125.50']);
+    expect(values('Unpaid fees')).toEqual(['₹1,003.00','₹703.00']);
+  });
+
   it('separates reservations, fees and adjustments and excludes unavailable balances', () => {
     const fixture = TestBed.createComponent(ReconciliationComponent);
     fixture.detectChanges();

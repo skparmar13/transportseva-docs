@@ -1,7 +1,7 @@
 import express from 'express';
 import { resolve } from 'node:path';
 
-const browser = resolve('dist/angular-app/browser');
+const browser = resolve(process.env.TS_CHECKOUT_QA_BUILD === '1' ? 'dist/checkout-qa/browser' : 'dist/angular-app/browser');
 const app = express();
 app.get('/runtime-config.js', (_, res) => res.type('js').send(
   'window.TRANSPORTSEVA_CONFIG={apiBaseUrl:"http://127.0.0.1:8098/api",useBackend:true,paymentProvider:"mock"};'

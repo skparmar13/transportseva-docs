@@ -1,10 +1,39 @@
 # TransportSeva progress and continuation plan
 
-Updated **29/12/2026**, Asia/Calcutta. Start here in a new context window, then
+Updated **31/12/2026**, Asia/Calcutta. Start here in a new context window, then
 read [the development plan](BACKEND_DEVELOPMENT_PLAN.md). This file records local
 implementation evidence and pending work; it is not production acceptance.
 
 ## Current status and remaining work
+
+**31 December 2026. [Release regression](audit/RELEASE_REGRESSION_2026-12-31.md) passed locally. Hold public launch.**
+All 1,084 Laravel cases, 971 Angular tests and 29 source and checker tests passed.
+Chrome passed 21 checks first time and one on retry. Both driver checks passed
+again without retries. Production initial size was 655.90 kB.
+
+**31 December 2026. [Platform fee reconciliation](audit/FEE_COLLECTION_RECONCILIATION_2026-12-31.md) passed locally.**
+Both parties' statements matched the Finance endpoint through partial collections,
+collection reversal and credit reversal. Laravel passed 74 tests with 706 assertions.
+Four Angular dashboard tests passed separately in Chrome Headless.
+
+**31 December 2026. [Driver invitation and access edge cases](audit/DRIVER_INVITATION_EDGES_2026-12-31.md) passed locally.**
+Chrome verified phone mismatch, expiry, replacement consent and active-trip revocation.
+Laravel passed 28 tests with 180 assertions. The carrier retained the active trip.
+
+**31 December 2026. [Transporter LR and dispatch](audit/TRANSPORTER_DISPATCH_2026-12-30.md) passed locally.**
+Fixed the vehicle document link. Chrome covered assignment, loading, LR issue,
+staff review of six documents, departure restrictions and shipper visibility.
+The related Laravel suites passed 66 tests with 498 assertions.
+
+**30 December 2026. [Interrupted checkout and booking recovery](audit/CHECKOUT_RECOVERY_2026-12-30.md) passed locally.**
+48 Laravel tests, 74 Angular tests and three isolated Chrome portal journeys passed.
+Production build initial size was 655.90 kB. Integrated staging and Cashfree sandbox
+acceptance remain pending.
+
+**30 December 2026. [Admin KYC review and resubmission](audit/ADMIN_KYC_2026-12-30.md) passed locally.**
+The API preserves the previous submission on storage failure and enforces the
+admin form's minimum feedback length. All 26 selected Laravel tests passed
+with 729 assertions and five Angular component tests passed.
 
 **29 December 2026. [Fresh onboarding and KYC acceptance](audit/FRESH_ONBOARDING_2026-12-29.md) passed locally.**
 All four roles completed API signup and verification. Both driver-specific signup
@@ -22,7 +51,7 @@ tests with 217 assertions. Provider sandbox acceptance remains pending.
 
 **29 December 2026. [Full product readiness review](audit/PRODUCT_READINESS_2026-12-29.md) complete. Hold public launch.**
 All 26 source checks passed across 145 routes.
-Next, close the staff review and booking recovery coverage gaps.
+Carrier LR and dispatch browser coverage passed on 31 December.
 Staging and Finance approvals remain pending.
 
 **29 December 2026. [Finance reconciliation dashboard](audit/FINANCE_DASHBOARD_2026-12-29.md) complete locally.**
@@ -813,7 +842,7 @@ redirects to Trips. Legacy shared Trips now serves Company, not Driver.
 > chose Continue. Both portals reopened the original trip with matching return
 > links. Both tokens remained paid. The first navigation check exceeded 12s,
 > then passed with the trip suite's 60s timeout. Pre-trip cancellation also passed.
-> Next locally, test Admin compliance rejection, corrected KYC submission, approval and marketplace access with isolated QA accounts. Keep live provider actions and journal posting off.
+> Next locally, investigate trip detail loading latency. Recheck on approved staging during deployment and rollback rehearsal. Keep live provider actions and journal posting off.
 > When staging is available, validate the target and workers, then rehearse full recovery and rollback.
 > Preserve existing work and main transportseva records.
 

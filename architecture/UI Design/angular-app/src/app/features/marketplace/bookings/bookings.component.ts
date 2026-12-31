@@ -15,7 +15,9 @@ import { ApiMarketplaceBooking, ApiMarketplaceDriver, ApiMarketplaceService, Api
 import { CashfreeCheckoutService } from '../../../core/api/cashfree-checkout.service';
 import { apiErrorMessage } from '../../../core/api/api-error';
 import { formatDateTime } from '../../../core/utils/date-format';
-import { Subscription, switchMap, timeout, TimeoutError, timer } from 'rxjs';
+import { Subscription, retry, throwError, timeout, TimeoutError, timer } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { payBookingToken } from '../../../core/api/booking-checkout';
 import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BookingDirectPaymentsComponent } from '../../recipient-payments/booking-direct-payments.component';
@@ -156,14 +158,25 @@ export class BookingsComponent {
         this.loadError.set('The linked booking is unavailable or access is not permitted.');
       };
       if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(uuid)) return unavailable();
-      this.request = this.apiMarketplace.getMarketplaceBooking(uuid).pipe(timeout(30_000), takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.request = this.apiMarketplace.getMarketplaceBooking(uuid).pipe(
+        timeout(15_000),
+        retry({ count: 1, delay: error => error instanceof TimeoutError ||
+          (error instanceof HttpErrorResponse && [0, 502, 503, 504].includes(error.status))
+          ? timer(500) : throwError(() => error) }),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe({
         next: booking => {
           if (booking.uuid !== uuid) return unavailable();
           this.backendBookings.set([booking]);
           this.loading.set(false);
           this.schedulePanels();
         },
-        error: unavailable,
+        error: error => {
+          unavailable();
+          if (error instanceof TimeoutError || (error instanceof HttpErrorResponse && [0, 502, 503, 504].includes(error.status))) {
+            this.loadError.set('The booking could not be loaded. Check your connection and retry.');
+          }
+        },
       });
       return;
     }
@@ -427,9 +440,20 @@ export class BookingsComponent {
     return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(paise / 100);
   }
 
+  protected canResumeToken(booking: MarketplaceBooking): boolean {
+    const row = this.backendBookings().find(item => item.uuid === booking.id);
+    if (!row || row.status !== 'awaiting_tokens' || !row.viewer_side ||
+        (row.commercial_agreement?.required && row.commercial_agreement.status !== 'agreed')) return false;
+    const owner = row.viewer_side === 'owner';
+    const status = owner ? row.owner_token_status : row.provider_token_status;
+    const amount = Number(owner ? row.owner_token_amount : row.provider_token_amount);
+    return status === 'awaiting_payment' && Number.isFinite(amount) && amount > 0
+      && this.mySide(booking) === (owner ? 'owner' : 'counterparty');
+  }
+
   protected openPayDeposit(booking: MarketplaceBooking): void {
     const side = this.mySide(booking);
-    if (!side) return;
+    if (!side || this.processingPayment() || (this.backendEnabled && !this.canResumeToken(booking))) return;
     const amount = side === 'owner' ? booking.ownerDeposit.amount : booking.counterpartyDeposit.amount;
     this.payingBooking.set({ id: booking.id, side, amount });
     this.payMethod.set('upi');
@@ -442,21 +466,16 @@ export class BookingsComponent {
 
   protected confirmPayDeposit(): void {
     const target = this.payingBooking();
-    if (!target) return;
+    if (!target || this.processingPayment()) return;
     if (API_CONFIG.useBackend) {
       this.paymentError.set(false);
       this.processingPayment.set(true);
-      this.apiMarketplace.createTokenOrder(target.id).pipe(
-        switchMap((order) => this.apiMarketplace.createTokenCheckout(target.id, order.uuid)),
-        switchMap((checkout) => API_CONFIG.paymentProvider === 'mock'
-          ? this.apiMarketplace.verifyTokenPayment(target.id, checkout.order.uuid)
-          : this.cashfreeCheckout.open(checkout.payment_session_id).pipe(
-            switchMap(() => this.apiMarketplace.verifyTokenPayment(target.id, checkout.order.uuid)),
-          )),
+      payBookingToken(this.apiMarketplace, this.cashfreeCheckout, target.id, target.side === 'owner' ? 'owner' : 'provider').pipe(
+        takeUntilDestroyed(this.destroyRef),
       ).subscribe({
         next: (result) => {
           this.processingPayment.set(false);
-          const paid = result.order.status === 'paid';
+          const paid = result.status === 'paid';
           if (paid) {
             this.payingBooking.set(null);
             this.reloadBackendBookings();

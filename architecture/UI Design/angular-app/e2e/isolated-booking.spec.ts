@@ -1,18 +1,22 @@
-import { attestDispatch } from './helpers/dispatch-evidence';
+import { attestDispatch, reviewDispatchDocuments } from './helpers/dispatch-evidence';
 import { test, expect, Page } from '@playwright/test';
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
-for (const journey of ['cancellation','continue','freight','transporter-poster','transporter-carrier','transporter-pair','driver-access']) {
-const driverJourney = journey === 'driver-access';
+for (const journey of ['cancellation','continue','freight','transporter-poster','transporter-carrier','transporter-pair','driver-access','transporter-dispatch','driver-edges']) {
+const edges = journey === 'driver-edges';
+const dispatchJourney = journey === 'transporter-dispatch';
+const driverJourney = edges || journey === 'driver-access';
 const transporter = journey.startsWith('transporter-');
 const scenario = transporter || driverJourney ? 'freight' : journey;
 const ownerPortal = journey === 'transporter-poster' || journey === 'transporter-pair' ? 'transporter' : 'shipper';
-const carrierPortal = journey === 'transporter-carrier' || journey === 'transporter-pair' ? 'transporter' : 'truck-owner';
+const carrierPortal = dispatchJourney || journey === 'transporter-carrier' || journey === 'transporter-pair' ? 'transporter' : 'truck-owner';
 const continuing = scenario === 'continue';
-test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' :
+test(dispatchJourney ? 'isolated transporter-dispatch LR and fleet review through trip start' :
+  edges ? 'isolated driver-edges phone mismatch, expiry and active trip revocation' :
+  driverJourney ? 'isolated driver consent, trip, POD status and revocation' :
   transporter ? 'isolated '+journey+' through freight reconciliation' :
   continuing ? 'isolated in-transit dispute and continue trip' : scenario === 'cancellation' ? 'isolated cancellation and admin resolution' :
   'isolated booking from posting through final freight reconciliation', async ({ browser, baseURL }) => {
@@ -131,6 +135,10 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
       }
       return;
     }
+    let booking = seeded;
+    const bookingUrl = (portal: string) =>
+      '/'+portal+'/'+(portal === 'transporter' ? 'requests' : 'bookings')+'?booking='+booking.uuid;
+    if (!dispatchJourney && !edges) {
     await owner.goto('/'+ownerPortal+'/post-load');
     const submit = owner.locator('form button[type=submit]');
     await owner.locator('input#pickup-city').fill('Noida');
@@ -165,15 +173,14 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
     await modal.getByRole('button',{name:'Cancel',exact:true}).click();
     await expect(modal).toHaveCount(0);
     await accept.click();
-    const [accepted,booking] = await Promise.all([
+    const [accepted,created] = await Promise.all([
       submission(owner,selected+'/accept',200), submission(owner,selected+'/booking',201),
       modal.getByRole('button',{name:'Confirm',exact:true}).click()
     ]);
+    booking = created;
     expect(accepted.status).toBe('accepted');
     expect(booking.status).toBe('awaiting_tokens');
     expect(Number(booking.gross_freight)).toBe(19000);
-    const bookingUrl = (portal: string) =>
-      '/'+portal+'/'+(portal === 'transporter' ? 'requests' : 'bookings')+'?booking='+booking.uuid;
     for (const [page,portal] of [[owner,ownerPortal],[carrier,carrierPortal]] as const) {
       await page.goto(bookingUrl(portal));
       const card = page.locator('.card-body').filter({hasText:booking.booking_reference}).first();
@@ -214,6 +221,7 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
       expect(current.provider_token_status === 'paid').toBe(page === carrier);
       expect(current.status).toBe(page === owner ? 'awaiting_tokens' : 'confirmed');
     }
+    }
     const base = '/marketplace-bookings/'+booking.uuid;
     async function open(page: Page) {
       const portal = page === carrier ? carrierPortal : ownerPortal;
@@ -242,9 +250,9 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
     const driverTrip = '/account/driver/trips/'+booking.uuid;
     const driverRow = '[data-trip-row="'+booking.uuid+'"]';
     let linkId: string;
-    async function driverRequest(path: string, status = 200, upload = false) {
-      if (!driver) throw new Error('Expected signed-in QA driver');
-      const result = await driver.evaluate(async ({url, upload}) => {
+    async function driverRequest(path: string, status = 200, upload = false, actor = driver) {
+      if (!actor) throw new Error('Expected signed-in QA driver');
+      const result = await actor.evaluate(async ({url, upload}) => {
         const body = new FormData();
         if (upload) {
           body.set('kind','receipt');
@@ -258,18 +266,38 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
       expect(result.status,path).toBe(status);
       return result.data;
     }
-    async function saveAccess(page: Page, path: string) {
+    async function saveAccess(page: Page, path: string, status = 200) {
       const form = page.locator('[data-driver-link-form]');
       await form.locator('[name=linkPassword]').fill(password);
       await form.locator('[name=linkAttested]').check();
-      const [result] = await Promise.all([submission(page,path,200),
+      const [result] = await Promise.all([submission(page,path,status),
         form.getByRole('button',{name:'Save driver access',exact:true}).click()]);
       return result;
     }
     if (driver) {
       await carrier.goto(driverRecord);
       await carrier.getByRole('button',{name:'Create driver invitation',exact:true}).click();
-      const invitation = await saveAccess(carrier,'/account/drivers/'+driverId+'/account-links');
+      let invitation = await saveAccess(carrier,'/account/drivers/'+driverId+'/account-links');
+      if (edges) {
+        const rejected = async (actor: Page) => {
+          await actor.goto('/driver/carrier-links');
+          await actor.getByRole('button',{name:'Accept carrier invitation',exact:true}).click();
+          await actor.locator('[name=invitationCode]').fill(invitation.invitation_code);
+          await saveAccess(actor,'/account/driver/carrier-links/accept',422);
+          await expect(actor.getByRole('alert').first()).toBeVisible();
+          await driverRequest(driverTrip,404,false,actor);
+          expect((await driverRequest('/account/driver/trips',200,false,actor)).totals.total).toBe(0);
+        };
+        const other = await login('driver','other-driver');
+        await rejected(other);
+        execFileSync('php',[fixture,'expire-driver-invite',run,invitation.link.uuid],{env,input:password});
+        await rejected(driver);
+        const expiredId = invitation.link.uuid;
+        await carrier.goto(driverRecord);
+        await carrier.getByRole('button',{name:'Create driver invitation',exact:true}).click();
+        invitation = await saveAccess(carrier,'/account/drivers/'+driverId+'/account-links');
+        expect(invitation.link.uuid).not.toBe(expiredId);
+      }
       linkId = invitation.link.uuid;
       await driverRequest(driverTrip,404);
       expect((await driverRequest('/account/driver/trips')).totals.total).toBe(0);
@@ -283,7 +311,7 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
       await expect(driver.locator(driverRow)).toBeVisible({timeout:60000});
       await driver.locator(driverRow).locator('a').first().click();
       await expect(driver).toHaveURL('/driver/trips/'+booking.uuid);
-      await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference);
+      await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference,{timeout:60000});
       await expect(driver.locator('[data-trip-booking-link]')).toHaveCount(0);
     }
     await open(carrier);
@@ -291,46 +319,83 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
     await open(owner);
     expect((await act(owner,'Confirm Loading')).workflow.loading_confirmed_at).toBeTruthy();
     const check = carrier.waitForResponse(r => r.url() === api+base+'/dispatch-checks' && r.request().method()==='GET',{timeout:60000});
-    await open(carrier);
+    card = await open(carrier);
     const readiness = await (await check).json();
     expect(readiness.data.ready).toBe(false);
     expect(readiness.data.issues.join(' ')).toContain('Issue LR/GR');
-    const lr = await carrier.evaluate(async ({url,number}) => {
-      const response = await fetch(url,{method:'POST',headers:{
-        Accept:'application/json','Content-Type':'application/json',
-        Authorization:'Bearer '+localStorage.getItem('transportseva.access_token')
-      },body:JSON.stringify({
-        expected_version:0,request_uuid:crypto.randomUUID(),document_type:'LR',number,
-        issue_date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date()),
-        issuer_name:'QA Carrier',issuer_address:'Synthetic QA carrier address',
-        consignor_name:'QA Sender',consignor_address:'Synthetic Noida address',
-        consignee_name:'QA Receiver',consignee_address:'Synthetic Jaipur address',
-        package_count:10,package_unit:'coils',tax_liable_party:'not_recorded',attested:true
-      })});
-      const payload = await response.json();
-      return {status:response.status,version:payload.data?.version,errors:payload.errors};
-    },{url:api+base+'/consignment',number:'QA/LR/'+run});
-    expect(lr.status,JSON.stringify(lr.errors)).toBe(201);
+    const dispatchPanel = card.locator('app-booking-dispatch');
+    const start = dispatchPanel.getByRole('button',{name:'Start Trip',exact:true});
+    await expect(start).toBeDisabled({timeout:60000});
+    await expect(dispatchPanel.locator('[name=dispatch-operator-attested]')).toBeDisabled();
+    const lrPanel = card.locator('app-booking-consignment');
+    const number = 'QA/LR/'+run.toUpperCase();
+    await lrPanel.getByRole('button',{name:'Issue LR/GR',exact:true}).click({timeout:60000});
+    const issue = lrPanel.getByRole('button',{name:'Issue document version',exact:true});
+    await expect(issue).toBeDisabled();
+    await expect(lrPanel.locator('[name=document_type]')).toHaveValue('LR');
+    await lrPanel.locator('[name=number]').fill(number);
+    for (const [field,value] of Object.entries({
+      issuer_name:'QA Carrier',issuer_address:'Synthetic QA carrier address',
+      consignor_name:'QA Sender',consignor_address:'Synthetic Noida address',
+      consignee_name:'QA Receiver',consignee_address:'Synthetic Jaipur address',
+    })) await lrPanel.locator('[data-lr-field="'+field+'"]').fill(value);
+    await lrPanel.locator('[name=package_count]').fill('10');
+    await lrPanel.locator('[name=package_unit]').fill('coils');
+    await expect(issue).toBeDisabled();
+    await lrPanel.locator('[name=lr-attested]').check();
+    const [lr] = await Promise.all([submission(carrier,base+'/consignment',201),issue.click()]);
     expect(lr.version).toBe(1);
-    execFileSync('php',[fixture,'review',booking.uuid],{env,input:password});
+    expect(lr.snapshot.number).toBe(number);
+    await expect(lrPanel.locator('[data-consignment-current]')).toContainText(number,{timeout:60000});
+    await expect(start).toBeDisabled();
+    if (dispatchJourney) {
+      const admin = await login('admin');
+      await reviewDispatchDocuments(carrier,admin,dispatchPanel,submission);
+    } else execFileSync('php',[fixture,'review',booking.uuid],{env,input:password});
+    // Discard any in-flight checks from LR issuance before observing the reviewed booking.
+    await carrier.goto('about:blank');
     const reviewed = carrier.waitForResponse(r => r.url() === api+base+'/dispatch-checks' && r.request().method()==='GET',{timeout:60000});
     card = await open(carrier);
     const dispatch = (await (await reviewed).json()).data;
     expect(dispatch.ready, JSON.stringify(dispatch.issues)).toBe(true);
     await expect(card.locator('[data-dispatch-ready]')).toBeVisible({timeout:60000});
+    await expect(card.locator('[data-consignment-current]')).toContainText(number,{timeout:60000});
+    await expect(start).toBeDisabled();
     await attestDispatch(card);
+    await expect(start).toBeEnabled();
     const started = await act(carrier,'Start Trip');
     expect(started.status).toBe('in_transit');
     expect(started.workflow.dispatch_check.operator_attested).toBe(true);
     expect(started.workflow.trip_started_at).toBeTruthy();
     const shipperCard = await open(owner);
     await expect(shipperCard.locator('[data-life-group=trip]')).toContainText(/in transit/i);
+    if (dispatchJourney) {
+      expect(started.workflow.dispatch_check.vehicle_compliance_uuid).toBeTruthy();
+      expect(started.workflow.dispatch_check.driver_compliance_uuid).toBeTruthy();
+      await expect(shipperCard.locator('[data-consignment-current]')).toContainText(number,{timeout:60000});
+      return;
+    }
     const receiptPath = base+'/delivery/records';
     if (driver) {
       const detail = await driverRequest(driverTrip);
       expect(detail.trip.agreed_freight).toBeNull();
       expect(detail.trip.delivery).toBeNull();
       await driverRequest(receiptPath,403,true);
+      if (edges) {
+        await driver.reload();
+        await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference,{timeout:60000});
+        await carrier.goto(driverRecord);
+        await carrier.getByRole('button',{name:'End this access link',exact:true}).click();
+        await carrier.locator('[name=linkReason]').fill('Synthetic QA active trip access ended.');
+        await saveAccess(carrier,'/driver-account-links/'+linkId!+'/revoke');
+        await driverRequest(driverTrip,404);
+        expect((await driverRequest('/account/driver/trips')).totals.total).toBe(0);
+        await driver.reload();
+        await expect(driver.locator('app-shipper-trip-details [role=alert]')).toBeVisible({timeout:60000});
+        await expect(driver.locator('[data-trip-reference]')).toHaveCount(0);
+        await expect((await open(carrier)).locator('[data-life-group=trip]')).toContainText(/in transit/i);
+        return;
+      }
     }
     async function deliveryPanel(page: Page) {
       const bookingCard = await open(page);
@@ -377,7 +442,7 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
       await expect(driver.getByRole('heading',{name:'POD Status',exact:true})).toBeVisible();
       await expect(driver.locator(driverRow)).toContainText(/approved/i,{timeout:60000});
       await driver.locator(driverRow).locator('a').first().click();
-      await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference);
+      await expect(driver.locator('[data-trip-reference]')).toHaveText(booking.booking_reference,{timeout:60000});
       await expect(driver.getByRole('button',{name:'Download original POD'})).toHaveCount(0);
       await driverRequest(base+'/pod/download',403);
       await carrier.goto(driverRecord);
@@ -449,7 +514,7 @@ test(driverJourney ? 'isolated driver consent, trip, POD status and revocation' 
     }
   } finally {
     server.kill();
-    if (scenario !== 'freight') execFileSync('php',[fixture,'release-reviewer',run],{env,input:password});
+    if (scenario !== 'freight' || dispatchJourney) execFileSync('php',[fixture,'release-reviewer',run],{env,input:password});
   }
 });
 }

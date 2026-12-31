@@ -24,7 +24,13 @@ Reviewed the reports linked below and inspected current routes, navigation, driv
 Update after review — [Priority 1 implemented locally](CASHFREE_WEBHOOK_2026-12-29.md).
 [Priority 2 implemented locally](CANCELLATION_REFUNDS_2026-12-29.md).
 [Priority 3 onboarding and KYC submission](FRESH_ONBOARDING_2026-12-29.md)
-passed locally at API level. Staff rejection and resubmission are next.
+passed locally at API level. [Staff rejection and resubmission](ADMIN_KYC_2026-12-30.md)
+passed locally on 30 December. [Checkout and booking recovery](CHECKOUT_RECOVERY_2026-12-30.md)
+passed isolated testing. [Carrier LR and dispatch](TRANSPORTER_DISPATCH_2026-12-30.md)
+passed on 31 December. [Driver invitation and access edge cases](DRIVER_INVITATION_EDGES_2026-12-31.md)
+also passed locally. [Fee statement reconciliation](FEE_COLLECTION_RECONCILIATION_2026-12-31.md)
+passed locally. [Release regression](RELEASE_REGRESSION_2026-12-31.md) passed locally.
+Investigate trip detail loading latency and confirm performance on approved staging.
 The payment findings below describe the pre-fix code. Provider acceptance remains open.
 
 Priority reflects potential impact. The sequence below separates source findings from acceptance coverage that still needs evidence.

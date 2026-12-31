@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ApiAuthService } from './api-auth.service';
 import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
 import { API_CONFIG } from './api-config';
+import { expiredBookingReturn } from '../guards/booking-return';
 
 /**
  * Access tokens are intentionally short lived (15 minutes). Keep one shared
@@ -35,13 +36,13 @@ export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
       || request.url.includes('/auth/signup')
       || request.url.includes('/auth/mpin');
     if (isRefreshRequest || isAuthLifecycleRequest) {
-      clearExpiredSession(router);
+      clearExpiredSession(router, request.url);
       return throwError(() => error);
     }
 
     const refreshToken = localStorage.getItem('transportseva.refresh_token');
     if (!refreshToken) {
-      clearExpiredSession(router);
+      clearExpiredSession(router, request.url);
       return throwError(() => error);
     }
 
@@ -55,20 +56,20 @@ export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
       catchError((refreshError: unknown) => {
         // A network/server failure does not prove that the refresh token expired.
         if (refreshError instanceof HttpErrorResponse && (refreshError.status === 401 || refreshError.status === 403)) {
-          clearExpiredSession(router);
+          clearExpiredSession(router, request.url);
         }
         return throwError(() => refreshError);
       }),
       switchMap(() => {
         const newToken = localStorage.getItem('transportseva.access_token');
         if (!newToken) {
-          clearExpiredSession(router);
+          clearExpiredSession(router, request.url);
           return throwError(() => error);
         }
         return next(request.clone({ setHeaders: { Authorization: 'Bearer ' + newToken } })).pipe(
           catchError((retryError: unknown) => {
             // A denied business action (403) is not a rejected session.
-            if (retryError instanceof HttpErrorResponse && retryError.status === 401) clearExpiredSession(router);
+            if (retryError instanceof HttpErrorResponse && retryError.status === 401) clearExpiredSession(router, request.url);
             return throwError(() => retryError);
           }),
         );
@@ -77,9 +78,12 @@ export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
   }));
 };
 
-function clearExpiredSession(router: Router): void {
+function clearExpiredSession(router: Router, request: string): void {
   localStorage.removeItem('transportseva.access_token');
   localStorage.removeItem('transportseva.refresh_token');
   localStorage.removeItem('transportseva.api_user');
-  if (!router.url.startsWith('/auth/')) void router.navigate(['/auth/login'], { queryParams: { reason: 'session-expired' } });
+  const returnUrl = expiredBookingReturn(router.url, request);
+  if (!router.url.startsWith('/auth/')) void router.navigate(['/auth/login'], {
+    queryParams: { reason: 'session-expired', ...(returnUrl ? { returnUrl } : {}) },
+  });
 }

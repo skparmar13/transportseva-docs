@@ -109,6 +109,11 @@
                 }
                 @if (backendEnabled && session.role() !== 'admin') {
                   <app-booking-commercial-terms [bookingUuid]="booking.id" [loadPath]="[session.portal().basePath, 'load-board', booking.loadId]" (changed)="retryBookings()" />
+                  @if (canResumeToken(booking)) {
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="processingPayment()" (click)="openPayDeposit(booking)">
+                      {{ 'bookings.deposit.payYours' | t:{ amount: mySide(booking) === 'owner' ? booking.ownerDeposit.amount : booking.counterpartyDeposit.amount } }}
+                    </button>
+                  }
                   <app-booking-direct-payments [bookingUuid]="booking.id" [revision]="booking.status + '|' + (booking.loadingConfirmedAt ?? '') + '|' + (booking.pod?.status ?? '') + '|' + booking.settlementPlan.length + '|' + (cargoRevision()[booking.id] ?? 0) + '|' + (receiptRevision()[booking.id] ?? 0)" [correction]="receiptCorrections()[booking.id] ?? null" (managed)="directState(booking.id, $event)" (lifecycleChange)="updateLifecycle(booking.id, $event)" />
                 }
                 @if (backendEnabled) {
@@ -574,6 +579,10 @@
     <p style="font-size:13.5px;color:var(--color-text-muted);margin-bottom:14px;">
       {{ 'bookings.pay.intro' | t:{ amount: p.amount } }}
     </p>
+    @if (paymentError()) {
+      <p role="alert" class="form-error">{{ (backendEnabled ? 'bookings.pay.uncertain' : 'bookings.pay.failed') | t }}</p>
+    }
+    @if (!backendEnabled) {
     <div class="field">
       <label>{{ 'bookings.pay.method' | t }}</label>
       <div style="display:flex;gap:10px;">
@@ -601,6 +610,7 @@
           <input type="text" class="input" [placeholder]="'bookings.pay.cvvPlaceholder' | t" [ngModel]="cardCvv()" (ngModelChange)="cardCvv.set($event)" name="cardCvv" />
         </div>
       </div>
+    }
     }
     <div modal-footer style="display:flex;gap:10px;justify-content:flex-end;width:100%;">
       <button type="button" class="btn btn-outline" (click)="payingBooking.set(null)">{{ 'common.cancel' | t }}</button>

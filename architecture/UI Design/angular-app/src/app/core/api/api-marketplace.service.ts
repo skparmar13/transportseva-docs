@@ -420,8 +420,8 @@ export class ApiMarketplaceService {
     return this.api.post<ApiTokenOrder>(`marketplace-bookings/${encodeURIComponent(bookingUuid)}/token-orders`, {}).pipe(map((response) => response.data));
   }
 
-  createTokenCheckout(bookingUuid: string, orderUuid: string): Observable<{ payment_session_id: string; provider_order_id: string; order: ApiTokenOrder }> {
-    return this.api.post<{ payment_session_id: string; provider_order_id: string; order: ApiTokenOrder }>(`marketplace-bookings/${encodeURIComponent(bookingUuid)}/token-orders/${encodeURIComponent(orderUuid)}/checkout`, {}).pipe(map((response) => response.data));
+  createTokenCheckout(bookingUuid: string, orderUuid: string): Observable<{ payment_session_id: string | null; provider_order_id: string; order: ApiTokenOrder }> {
+    return this.api.post<{ payment_session_id: string | null; provider_order_id: string; order: ApiTokenOrder }>(`marketplace-bookings/${encodeURIComponent(bookingUuid)}/token-orders/${encodeURIComponent(orderUuid)}/checkout`, {}).pipe(map((response) => response.data));
   }
 
   requestTokenRefund(bookingUuid: string, orderUuid: string): Observable<ApiTokenOrder> {

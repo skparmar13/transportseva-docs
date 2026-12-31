@@ -45,3 +45,61 @@ export async function attestDispatch(card: Locator) {
   await p.locator('input[name=dispatch-operator-attested]').check();
   await p.locator('textarea[name=dispatch-route-note]').fill('Synthetic local QA route, load, driver and vehicle check.');
 }
+
+/** Use the isolated carrier and reviewer sessions to submit and approve real form versions. */
+export async function reviewDispatchDocuments(carrier: Page, admin: Page, panel: Locator,
+  submission: (page: Page, path: string, status: number) => Promise<any>) {
+  expect(process.env.TS_BROWSER_QA).toBe('1');
+  const bookingUrl = carrier.url();
+  expect(bookingUrl).toMatch(/^http:\/\/localhost:4311\/transporter\/requests\?booking=/);
+  const until = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date(Date.now()+365*86400000));
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  for (const kind of ['vehicle','driver']) {
+    const link = panel.getByRole('link',{name:kind === 'vehicle' ? 'Vehicle documents' : 'Driver documents'});
+    const href = await link.getAttribute('href');
+    const prefix = kind === 'driver' ? '/transporter/fleet/drivers/' : '/transporter/fleet/';
+    expect(href).toMatch(new RegExp('^'+prefix+'[a-f0-9-]{36}$'));
+    const asset = href!.split('/').pop();
+    await link.click();
+    const form = carrier.locator('app-asset-compliance');
+    await form.getByRole('button',{name:'Submit dispatch documents'}).click();
+    const rows = form.locator('[data-document-kind]');
+    await expect(rows.first()).toBeVisible();
+    const keys: string[] = [];
+    for (const row of await rows.all()) {
+      const key = (await row.getAttribute('data-document-kind'))!;
+      keys.push(key);
+      await row.locator('input[type=file]').setInputFiles({name:'QA-'+key+'.png',mimeType:'image/png',buffer:png});
+      await row.locator('input[type=date]').fill(until);
+    }
+    const [version] = await Promise.all([
+      submission(carrier,'/fleet-compliance/'+kind+'/'+asset,201),
+      form.getByRole('button',{name:'Submit evidence for review'}).click()
+    ]);
+    expect(version.status).toBe('pending');
+    expect(Object.keys(version.documents).sort()).toEqual(keys.sort());
+    await carrier.goto(bookingUrl);
+    await expect(panel.getByRole('button',{name:'Start Trip',exact:true})).toBeDisabled({timeout:60000});
+
+    await admin.goto('/admin/kyc?fleet='+version.uuid);
+    const review = admin.locator('app-fleet-compliance-review');
+    const approve = review.getByRole('button',{name:'Approve fleet evidence'});
+    await expect(approve).toBeDisabled({timeout:60000});
+    await expect(review.getByRole('button',{name:'Download evidence'})).toHaveCount(keys.length);
+    if (kind === 'vehicle') {
+      await review.locator('[name=review-gvw]').fill('35000');
+      await review.locator('[name=review-unladen]').fill('12000');
+      await review.locator('[name=review-payload]').fill('20');
+    } else {
+      await review.getByRole('checkbox',{name:'Open Body Truck',exact:true}).check();
+    }
+    await review.locator('[name=fleet-review-note]').fill('Synthetic QA evidence reviewed for isolated browser acceptance.');
+    await review.locator('[name=fleet-evidence-reference]').fill('QA-'+version.uuid);
+    await review.locator('[name=fleet-review-attested]').check();
+    const [approved] = await Promise.all([
+      submission(admin,'/admin/marketplace-kyc/assets/'+version.uuid+'/review',200),approve.click()
+    ]);
+    expect(approved.status).toBe('approved');
+    expect(approved.uuid).toBe(version.uuid);
+  }
+}

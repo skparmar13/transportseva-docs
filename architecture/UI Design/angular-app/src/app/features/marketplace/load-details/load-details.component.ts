@@ -2,7 +2,8 @@ import { BusinessKycBadgeComponent } from '../business-kyc-badge.component';
 import { SafetyReportComponent } from '../safety/safety-report.component';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval, switchMap, timeout, TimeoutError } from 'rxjs';
+import { interval, timeout, TimeoutError } from 'rxjs';
+import { payBookingToken as checkoutToken } from '../../../core/api/booking-checkout';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -402,32 +403,20 @@ export class LoadDetailsComponent {
 
   protected payBookingToken(applicationId: string): void {
     const booking = this.backendBookingForApplication(applicationId);
-    if (!booking || this.tokenSubmittingApplicationId() === applicationId) return;
+    if (!booking || this.tokenSubmittingApplicationId() !== null) return;
     if (this.tokenPaymentState(applicationId) !== 'due') return;
 
     this.tokenErrors.update((current) => ({ ...current, [applicationId]: '' }));
     this.tokenNotices.update((current) => ({ ...current, [applicationId]: '' }));
     this.tokenSubmittingApplicationId.set(applicationId);
     // The server returns the existing order for this party on retry.
-    this.apiMarketplace.createTokenOrder(booking.uuid).pipe(
-      switchMap((order) => {
-        if (order.status !== 'awaiting_payment' || order.booking_uuid !== booking.uuid
-          || order.party_role !== (this.isOwner() ? 'owner' : 'provider')) {
-          this.reloadBackendData();
-          throw new Error('Token status changed. Check the latest booking status.');
-        }
-        return this.apiMarketplace.createTokenCheckout(booking.uuid, order.uuid);
-      }),
-      switchMap((checkout) => API_CONFIG.paymentProvider === 'mock'
-        ? this.apiMarketplace.verifyTokenPayment(booking.uuid, checkout.order.uuid)
-        : this.cashfreeCheckout.open(checkout.payment_session_id).pipe(
-          switchMap(() => this.apiMarketplace.verifyTokenPayment(booking.uuid, checkout.order.uuid)),
-        )),
+    checkoutToken(this.apiMarketplace, this.cashfreeCheckout, booking.uuid, this.isOwner() ? 'owner' : 'provider').pipe(
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      next: (result) => {
+      next: (order) => {
         this.tokenSubmittingApplicationId.set(null);
-        if (result.order.status === 'paid') {
-          this.tokenNotices.update((current) => ({ ...current, [applicationId]: `Booking token paid successfully (${formatCurrencyAmount(result.order.amount)}).` }));
+        if (order.status === 'paid') {
+          this.tokenNotices.update((current) => ({ ...current, [applicationId]: `Booking token paid successfully (${formatCurrencyAmount(order.amount)}).` }));
           this.reloadBackendData();
         } else {
           this.tokenErrors.update((current) => ({ ...current, [applicationId]: 'Payment is not confirmed. Check the status before trying again.' }));

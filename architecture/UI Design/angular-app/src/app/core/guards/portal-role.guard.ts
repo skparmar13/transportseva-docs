@@ -7,6 +7,7 @@ import { API_CONFIG } from '../api/api-config';
 import { PortalSessionCheckService } from './portal-session-check.service';
 import { catchError, map, of } from 'rxjs';
 import { staffRouteAllowed } from '../models/staff-access.model';
+import { bookingReturn } from './booking-return';
 
 /**
  * Route guard factory — activates the given portal role on the mock
@@ -19,8 +20,9 @@ export function setPortalRole(role: PortalRole): CanActivateFn {
     const session = inject(SessionService);
     const router = inject(Router);
     if (!API_CONFIG.useBackend) { session.setRole(role); return true; }
+    const returnUrl = bookingReturn(state.url, role);
     if (typeof localStorage === 'undefined' || !localStorage.getItem('transportseva.access_token')) {
-      return router.createUrlTree(['/auth/login']);
+      return router.createUrlTree(['/auth/login'], returnUrl ? { queryParams: { returnUrl } } : {});
     }
     return inject(PortalSessionCheckService).verify().pipe(
       map((user) => {
@@ -46,7 +48,7 @@ export function setPortalRole(role: PortalRole): CanActivateFn {
       // Keep tokens on a transient failure; do not mislabel it as expiry or
       // sign the user out. Login offers an explicit session-check retry.
       catchError((error) => of(router.createUrlTree(['/auth/login'], { queryParams: error instanceof HttpErrorResponse && error.status === 401
-        ? { reason: 'session-expired' }
+        ? { reason: 'session-expired', ...(returnUrl ? { returnUrl } : {}) }
         : { reason: 'access-check-failed', returnUrl: state.url } }))),
     );
   };

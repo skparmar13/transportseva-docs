@@ -1,6 +1,6 @@
 # TransportSeva V1 backend development plan
 
-Current progress and next-context handoff (29/12/2026)
+Current progress and next-context handoff (30/12/2026)
 [PROGRESS_AND_NEXT_STEPS.md](PROGRESS_AND_NEXT_STEPS.md). This contains the ordered
 remaining backlog, latest evidence, data-preservation notes and restart instructions.
 
@@ -46,8 +46,15 @@ locally with 22 tests and 217 assertions passing across three suites.
 [Cancellation refund recovery](audit/CANCELLATION_REFUNDS_2026-12-29.md) now
 passes the combined 30-test selection with 282 assertions.
 [Fresh onboarding and KYC acceptance](audit/FRESH_ONBOARDING_2026-12-29.md)
-passed 26 tests with 472 assertions. Next, Admin compliance review and
-resubmission, then checkout and linked-booking recovery. Use local
+passed 26 tests with 472 assertions. [Admin KYC review and resubmission](audit/ADMIN_KYC_2026-12-30.md)
+passed 26 Laravel tests with 729 assertions and five Angular tests.
+[Checkout and linked-booking recovery](audit/CHECKOUT_RECOVERY_2026-12-30.md)
+passed 48 Laravel tests, 74 Angular tests and three isolated Chrome journeys.
+[Transporter LR and dispatch](audit/TRANSPORTER_DISPATCH_2026-12-30.md) passed in Chrome on 31 December.
+[Driver invitation and active-trip access](audit/DRIVER_INVITATION_EDGES_2026-12-31.md) passed in Chrome and Laravel.
+[Platform fee reconciliation](audit/FEE_COLLECTION_RECONCILIATION_2026-12-31.md) passed 74 Laravel and four Angular tests.
+[Release regression](audit/RELEASE_REGRESSION_2026-12-31.md) passed locally across all three backend profiles, Angular, Chrome and the production build.
+Next, investigate trip detail loading latency. Use local
 fixtures while staging and Finance approvals remain pending.
 Keep the report read-only while posting rules await approval.
 The [product audit](audit/PRODUCT_READINESS_2026-12-28.md) defines release gates.

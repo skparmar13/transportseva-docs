@@ -34,6 +34,16 @@ if (PHP_SAPI === 'cli-server') {
 }
 $password = trim(stream_get_contents(STDIN));
 if (strlen($password) < 20) throw new RuntimeException('Missing fixture password');
+if (($argv[1] ?? '') === 'expire-driver-invite') {
+    if (!$releaseBrowser) throw new RuntimeException('Browser QA only');
+    $carrier = User::where('email','truck-owner-'.$argv[2].'@example.test')->where('user_type','truck-owner')->sole();
+    if (!password_verify($password,$carrier->password)) throw new RuntimeException('Wrong QA carrier');
+    $changed = $db->table('driver_account_links')->where('owner_uuid',$carrier->uuid)
+        ->where('uuid',$argv[3])->where('status','pending')->whereNull('user_uuid')
+        ->update(['expires_at'=>now()->subMinute()]);
+    if ($changed !== 1) throw new RuntimeException('Missing pending QA invitation');
+    return;
+}
 if (($argv[1] ?? '') === 'release-reviewer') {
     $reviewer = User::where('email', 'admin-'.$argv[2].'@example.test')->where('user_type','admin')->sole();
     if (!password_verify($password, $reviewer->password)) throw new RuntimeException('Wrong QA reviewer');
@@ -58,17 +68,21 @@ if (($argv[1] ?? '') === 'review') {
     return;
 }
 $run = strtolower(Str::random(12));
-$driverJourney = ($argv[1] ?? '') === 'driver-access';
+$edges = ($argv[1] ?? '') === 'driver-edges';
+$driverJourney = $edges || ($argv[1] ?? '') === 'driver-access';
 if ($driverJourney && !$releaseBrowser) {
     throw new RuntimeException('Driver acceptance requires the browser QA schema.');
 }
 $driverPhone = '79'.random_int(10000000, 99999999);
 $inTransit = ($argv[1] ?? '') === 'continue';
-$needsReviewer = $inTransit || ($argv[1] ?? '') === 'cancellation';
+$dispatch = ($argv[1] ?? '') === 'transporter-dispatch';
+$needsReviewer = $inTransit || $dispatch || ($argv[1] ?? '') === 'cancellation';
 $roles = match ($argv[1] ?? '') {
     'driver-access' => ['driver', 'customer', 'truck-owner'],
+    'driver-edges' => ['driver','driver','customer','truck-owner'],
     'transporter-poster' => ['transporter', 'truck-owner'],
     'transporter-carrier' => ['customer', 'transporter'],
+    'transporter-dispatch' => ['admin', 'customer', 'transporter'],
     'transporter-pair' => ['transporter', 'transporter'],
     default => $needsReviewer ? ['admin','customer','truck-owner'] : ['customer','truck-owner'],
 };
@@ -77,17 +91,19 @@ if (in_array('transporter', $roles, true) && !$releaseBrowser) {
 }
 foreach ($roles as $index => $role) {
     $account = ($argv[1] ?? '') === 'transporter-pair' && $index === 0 ? 'transporter-poster' : $role;
+    if ($edges && $index === 0) $account = 'other-driver';
     $user = new User();
     $user->forceFill([
         'uuid' => (string) Str::uuid(), 'email' => "$account-$run@example.test",
         'first_name' => 'Booking', 'last_name' => 'Tester',
-        'phone' => $role === 'driver' ? '+91'.$driverPhone : '9'.random_int(100000000,999999999), 'user_type' => $role,
+        'phone' => $account === 'other-driver' ? '+9178'.random_int(10000000,99999999)
+            : ($role === 'driver' ? '+91'.$driverPhone : '9'.random_int(100000000,999999999)), 'user_type' => $role,
         'password' => $password, 'status' => 'active', 'is_verified' => true,
         'profile_completed_at' => now(), 'email_verified_at' => now(),
     ])->save();
     $actors[$account] = $user;
 }
-if ($needsReviewer) {
+if ($needsReviewer || $edges) {
     $owner = $actors['customer'];
     $load = \Modules\Booking\Models\Load::create([
         'uuid'=>(string)Str::uuid(),'load_reference'=>'QA-L-'.$run,'posted_by_uuid'=>$owner->uuid,
@@ -96,7 +112,7 @@ if ($needsReviewer) {
     ]);
     $application = \Modules\Booking\Models\LoadApplication::create([
         'uuid'=>(string)Str::uuid(),'application_reference'=>'QA-A-'.$run,'load_uuid'=>$load->uuid,
-        'applicant_uuid'=>$user->uuid,'applicant_role'=>'truck-owner','applicant_name'=>'QA Carrier',
+        'applicant_uuid'=>$user->uuid,'applicant_role'=>$dispatch ? 'transporter' : 'truck-owner','applicant_name'=>'QA Carrier',
         'vehicle_reg_number'=>'QA'.strtoupper($run),'vehicle_type'=>'Open Body Truck','availability'=>'Today',
         'quoted_amount'=>19000,'status'=>'accepted',
     ]);
@@ -111,7 +127,7 @@ if ($needsReviewer) {
             'loading_completed_at'=>now()->subMinutes(25)->toIso8601String(),
             'loading_confirmed_at'=>now()->subMinutes(20)->toIso8601String(),
             'trip_started_at'=>now()->subMinutes(15)->toIso8601String(),
-        ] : [],
+        ] : ($dispatch || $edges ? ['delivery_policy_version'=>1] : []),
     ]);
     foreach (['owner'=>$owner,'provider'=>$user] as $side=>$party) {
         \Modules\Booking\Models\BookingTokenOrder::create([
@@ -119,13 +135,15 @@ if ($needsReviewer) {
             'party_role'=>$side,'amount'=>1000,'currency'=>'INR','status'=>'paid',
         ]);
     }
-    if ($releaseBrowser && ! $db->table('roles')->where('name','Admin')->exists()) {
+    if ($needsReviewer && $releaseBrowser && ! $db->table('roles')->where('name','Admin')->exists()) {
         $db->table('roles')->insert(['uuid'=>(string)Str::uuid(), 'name'=>'Admin', 'status'=>true]);
     }
-    $role = \Modules\Role\Models\Role::where('name','Admin')->where('status',true)->sole();
-    $actors['admin']->roles()->attach($role->uuid);
-    echo json_encode(['run'=>$run, 'booking'=>$booking->only(['uuid','booking_reference'])]);
-    return;
+    if ($needsReviewer) $role = \Modules\Role\Models\Role::where('name','Admin')->where('status',true)->sole();
+    if ($needsReviewer && !$dispatch) {
+        $actors['admin']->roles()->attach($role->uuid);
+        echo json_encode(['run'=>$run, 'booking'=>$booking->only(['uuid','booking_reference'])]);
+        return;
+    }
 }
 // Synthetic recipient for the isolated reporting flow. No bank provider is involved.
 \App\Models\RecipientBankAccount::create([
@@ -148,4 +166,9 @@ MarketplaceDriver::create([
     'phone' => $driverPhone, 'license_number' => 'QADL'.strtoupper($run),
     'status' => 'available', 'created_by' => $user->uuid,
 ]);
-echo json_encode(compact('run','registration','driverId'));
+if ($dispatch || $edges) {
+    if ($dispatch) $actors['admin']->roles()->attach($role->uuid);
+    echo json_encode(compact('run','registration','driverId') + ['booking'=>$booking->only(['uuid','booking_reference'])]);
+} else {
+    echo json_encode(compact('run','registration','driverId'));
+}

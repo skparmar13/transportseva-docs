@@ -201,6 +201,24 @@ describe('Bookings request efficiency and recovery', () => {
     expect(linked({ receipt: 'target' }).panelsReady()).toBeTrue();
   });
 
+  it('recovers a timed out linked booking and reloads it after page recreation', fakeAsync(() => {
+    const uuid = '12345678-1234-1234-1234-123456789012';
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ booking: uuid })) } });
+    let attempts = 0;
+    api.getMarketplaceBooking.and.callFake(() => new Observable(observer => {
+      if (++attempts > 1) { observer.next({ ...first, uuid }); observer.complete(); }
+    }));
+    const c = create();
+    tick(15501);
+    expect(c.backendBookings()[0].uuid).toBe(uuid);
+    fixture?.destroy();
+    const refreshed = create();
+    expect(refreshed.backendBookings()[0].uuid).toBe(uuid);
+    expect(attempts).toBe(3);
+    expect(api.bookingPage).not.toHaveBeenCalled();
+    fixture?.destroy();
+  }));
+
   it('loads an exact linked booking even when it is outside the first list page', () => {
     const uuid = '12345678-1234-1234-1234-123456789012';
     TestBed.overrideProvider(ActivatedRoute, { useValue: { queryParamMap: of(convertToParamMap({ booking: uuid })) } });
